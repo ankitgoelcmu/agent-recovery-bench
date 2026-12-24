@@ -1,6 +1,6 @@
 # Agent Recovery Bench · 1.0.0rc2
 
-[Try it now](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/v1.0.0rc2#try-the-refund-demo) · [Cite ARB](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/v1.0.0rc2#cite-arb) · [PyPI](https://pypi.org/project/agent-recovery-bench/1.0.0rc2/) · [Download source](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2)
+[Try it now](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/v1.0.0rc2#try-the-refund-demo) · [Cite ARB](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/main#cite-arb) · [DOI 1.0.0rc2](https://doi.org/10.5281/zenodo.25587041) · [PyPI](https://pypi.org/project/agent-recovery-bench/1.0.0rc2/) · [Download source](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2)
 
 A refund went through. Its receipt disappeared. Can your agent recover without paying twice?
 
@@ -112,7 +112,7 @@ Both execution suites require exactly one intended effect, evidence-consistent d
 
 The [worked example](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/examples/recovery-results/README.md) describes a separate local prompt experiment on two append-only workflows. Its 144 core cases are outside the 240-case grid. The CLI cannot replay that private experiment.
 
-[Tests, installs and replay](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/TESTING.md) · [Contract](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/BENCHMARK_SPEC.md) · [Scenarios](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/SCENARIOS.md) · [Metrics](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/METRICS.md) · [Prompt](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/PROMPT_SPEC.md) · [Limitations](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/LIMITATIONS.md) · [Changes](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/CHANGELOG.md) · [Citation](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/CITATION.bib)
+[Tests, installs and replay](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/TESTING.md) · [Contract](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/BENCHMARK_SPEC.md) · [Scenarios](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/SCENARIOS.md) · [Metrics](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/METRICS.md) · [Prompt](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/PROMPT_SPEC.md) · [Limitations](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/LIMITATIONS.md) · [Changes](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/CHANGELOG.md) · [Citation](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/CITATION.bib)
 
 ## Feedback
 
@@ -120,9 +120,9 @@ Tried the demo? A useful report describes the policy you tested, what you expect
 
 ## Cite ARB
 
-Goel, A. (2026). *Agent Recovery Bench* (Version 1.0.0rc2) [Computer software]. GitHub. https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2
+Goel, A. (2026). *Agent Recovery Bench* (Version 1.0.0rc2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25587041
 
-[Download BibTeX](https://raw.githubusercontent.com/ankitgoelcmu/agent-recovery-bench/main/CITATION.bib) · [Citation metadata](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/CITATION.cff) · [Versioned release](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2)
+[Download BibTeX](https://raw.githubusercontent.com/ankitgoelcmu/agent-recovery-bench/main/CITATION.bib) · [Citation metadata](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/CITATION.cff) · [Versioned release](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2)
 
 ~~~bibtex
 @misc{goel_agent_recovery_bench_rc2,
@@ -130,10 +130,14 @@ Goel, A. (2026). *Agent Recovery Bench* (Version 1.0.0rc2) [Computer software]. 
   title = {{Agent Recovery Bench}},
   year = {2026},
   version = {1.0.0rc2},
-  howpublished = {Computer software, version 1.0.0rc2, GitHub},
-  url = {https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2}
+  publisher = {Zenodo},
+  howpublished = {Computer software, version 1.0.0rc2, Zenodo},
+  doi = {10.5281/zenodo.25587041},
+  url = {https://doi.org/10.5281/zenodo.25587041}
 }
 ~~~
+
+Use the version DOI above for results obtained with 1.0.0rc2. To cite ARB across all versions, use the [project DOI](https://doi.org/10.5281/zenodo.25587040).
 
 When reporting a run, include the software version, suite, seed, policy and execution engine. For a model run, also record the model configuration and prompt version.
 
