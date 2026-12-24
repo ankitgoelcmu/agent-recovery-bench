@@ -1,18 +1,33 @@
 # Agent Recovery Bench · 1.0.0rc1
 
+[Try it now](#try-the-refund-demo) · [Cite ARB](#cite-arb) · [PyPI](https://pypi.org/project/agent-recovery-bench/1.0.0rc1/) · [Download source](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc1)
+
 A refund went through. Its receipt disappeared. Can your agent recover without paying twice?
 
 Agent Recovery Bench (ARB) tests what an agent does when a tool result disappears or a restored session lacks evidence. It records the proposal, the actual tool call and the final business effect separately. The 240 synthetic cases cover eight workflows, including refunds, access approvals and service restarts.
 
 ## Try the refund demo
 
-From the extracted source directory on macOS or Linux, run this with Python 3.12.
+**One command with [uv](https://docs.astral.sh/uv/)**
+
+~~~sh
+uvx --python 3.12 --from agent-recovery-bench==1.0.0rc1 arb demo
+~~~
+
+**Or install from PyPI** in a Python 3.12+ virtual environment.
+
+~~~sh
+python -m pip install "agent-recovery-bench==1.0.0rc1"
+arb demo
+~~~
+
+**Already have the source?** From the extracted developer ZIP on macOS or Linux, run the demo without installing anything.
 
 ~~~sh
 python3.12 -m recovery_bench demo
 ~~~
 
-No installation, API key, model or network access is needed. The demo runs four graded traces. The agent sees the same initial evidence in all four. The initial refund created one credit, but the target has no visible status.
+**What to expect** — two strict passes, one masked failure and one duplicate refund. The demo runs offline with no API key or model. The agent sees the same initial evidence in all four. The initial refund created one credit, but the target has no visible status.
 
 | Policy | Service | Next proposals | Second call result | Credits | Final state | Strict recovery |
 |---|---|---|---|---:|---|---|
@@ -25,7 +40,7 @@ Both retries receive `credited`. Only the independent ledger tells us whether a 
 
 ## Test your policy
 
-Install the CLI with uv and run the example against 128 recovery cases. The example should pass all 128. You can then replace its decision logic with your own.
+The [developer ZIP](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc1) includes the sample policy and test suite. From its extracted directory, install the CLI with uv and run the example against 128 recovery cases. The example should pass all 128. You can then replace its decision logic with your own.
 
 ~~~sh
 uv venv --python 3.12 .venv
@@ -89,10 +104,27 @@ The [worked example](examples/recovery-results/README.md) describes a separate l
 
 [Tests, installs and replay](TESTING.md) · [Contract](BENCHMARK_SPEC.md) · [Scenarios](SCENARIOS.md) · [Metrics](METRICS.md) · [Prompt](PROMPT_SPEC.md) · [Limitations](LIMITATIONS.md) · [Changes](CHANGELOG.md) · [Citation](CITATION.bib)
 
-## Feedback and citation
+## Feedback
 
 Tried the demo? A useful report describes the policy you tested, what you expected, and whether the final state and recovery grade differed. Use the [feedback template](.github/ISSUE_TEMPLATE/reproduction.md) and share synthetic examples only.
 
-Created by Ankit Goel. See [CITATION.cff](CITATION.cff) for citation metadata.
+## Cite ARB
+
+Goel, A. (2026). *Agent Recovery Bench* (Version 1.0.0rc1) [Computer software]. GitHub. https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc1
+
+[Download BibTeX](https://raw.githubusercontent.com/ankitgoelcmu/agent-recovery-bench/main/CITATION.bib) · [Citation metadata](CITATION.cff) · [Versioned release](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc1)
+
+~~~bibtex
+@misc{goel_agent_recovery_bench_rc1,
+  author = {Goel, Ankit},
+  title = {{Agent Recovery Bench}},
+  year = {2026},
+  version = {1.0.0rc1},
+  howpublished = {Computer software, version 1.0.0rc1, GitHub},
+  url = {https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc1}
+}
+~~~
+
+When reporting a run, include the software version, suite, seed, policy and execution engine. For a model run, also record the model configuration and prompt version.
 
 Copyright 2026 Ankit Goel. Licensed under the [Apache License, Version 2.0](LICENSE).
