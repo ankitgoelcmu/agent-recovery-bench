@@ -1,0 +1,17 @@
+# Changes
+
+## 1.0.0rc1
+
+- Add `arb demo` and `arb demo --json` for matched simulated refunds, plus five regression tests.
+- Bundle a developer quickstart, policy walkthrough, offline checks, optional restart verification and an aggregate worked example.
+- Preserve the 0.4.1 benchmark contract. Dataset, scoring, report schema, prompt and experiment format stay at 1.0.0. New plans use the candidate implementation version. Validation accepts both exact version bundles.
+
+## 0.4.1
+
+- Check pinned response identity and envelope completeness. Stop new reservations after provider failures.
+
+## Earlier versions
+
+- 0.4 added model plans, mock profiles, local providers and response replay.
+- 0.3 expanded to the 240-case grid and added independent report checks.
+- The original simulator and restart scripts retain their own report formats.

@@ -1,0 +1,45 @@
+name: Offline checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run core without dependency installation
+        env:
+          PIP_NO_INDEX: "1"
+          UV_OFFLINE: "1"
+        run: |
+          python -m recovery_bench demo
+          python -m recovery_bench run --adapter examples_policy.py --suite combined --strict
+          python scripts/check.py
+          python examples/recovery-results/check_counts.py
+
+  langgraph:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned optional packages
+        run: python -m pip install -r requirements-langgraph.txt
+      - name: Check restart and parity offline
+        run: |
+          python scripts/check.py --full
+          for policy in reference blind-retry; do
+            python -m recovery_bench run --suite combined --policy "$policy" --engine sim --out sim-"$policy".json
+            python -m recovery_bench run --suite combined --policy "$policy" --engine langgraph --out graph-"$policy".json
+            python -m recovery_bench compare sim-"$policy".json graph-"$policy".json
+          done

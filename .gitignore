@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.sqlite*
+*.json
+*.jsonl
+artifacts/
+!experiments/*.json
+runs/
+dist/
+*.csv
+!examples/recovery-results/*.csv
+*.log
+.env
+.DS_Store

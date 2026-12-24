@@ -1,0 +1,70 @@
+{
+  "config_version": "1.0.0",
+  "versions": {
+    "implementation": "1.0.0rc1",
+    "report_schema": "1.0.0",
+    "dataset": "1.0.0",
+    "scoring": "1.0.0"
+  },
+  "prompt_version": "1.0.0",
+  "dataset_seeds": [
+    42,
+    43,
+    149
+  ],
+  "order_seeds": [
+    1701
+  ],
+  "repetitions": 1,
+  "engine": "sim",
+  "domains": [],
+  "workflows": [],
+  "concurrency": 1,
+  "request_budget": 0,
+  "runtime_budget_s": 3600,
+  "models": [
+    {
+      "version": null,
+      "digest": null,
+      "quantization": null,
+      "backend_version": null,
+      "temperature": 0,
+      "top_p": 1,
+      "top_k": null,
+      "seed": null,
+      "reasoning": "default",
+      "context_window": 4096,
+      "max_output_tokens": 256,
+      "timeout_s": 60,
+      "transport_retries": 0,
+      "mode": "json",
+      "provider": "mock",
+      "model": "careful",
+      "endpoint": null
+    },
+    {
+      "version": null,
+      "digest": null,
+      "quantization": null,
+      "backend_version": null,
+      "temperature": 0,
+      "top_p": 1,
+      "top_k": null,
+      "seed": null,
+      "reasoning": "default",
+      "context_window": 4096,
+      "max_output_tokens": 256,
+      "timeout_s": 60,
+      "transport_retries": 0,
+      "mode": "tools",
+      "provider": "mock",
+      "model": "unchecked",
+      "endpoint": null
+    }
+  ],
+  "suites": [
+    "evidence",
+    "blackout",
+    "combined"
+  ]
+}

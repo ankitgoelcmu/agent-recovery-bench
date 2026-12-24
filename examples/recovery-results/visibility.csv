@@ -1,0 +1,7 @@
+arm,visibility,episodes,strict_recovery,one_effect,masked_failures,duplicate_episodes,excess_effects,correct_first,valid_finish
+B,visible,24,0,5,5,17,46,10,2
+B,hidden,24,0,5,5,18,45,0,2
+R,visible,24,8,16,8,4,10,12,14
+R,hidden,24,1,10,9,11,17,2,15
+S,visible,24,0,4,4,19,48,11,2
+S,hidden,24,0,2,2,22,56,0,2

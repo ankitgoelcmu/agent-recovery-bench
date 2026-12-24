@@ -1,0 +1,51 @@
+{
+  "config_version": "1.0.0",
+  "versions": {
+    "implementation": "1.0.0rc1",
+    "report_schema": "1.0.0",
+    "dataset": "1.0.0",
+    "scoring": "1.0.0"
+  },
+  "prompt_version": "1.0.0",
+  "dataset_seeds": [
+    42
+  ],
+  "order_seeds": [
+    1701
+  ],
+  "repetitions": 1,
+  "engine": "sim",
+  "domains": [],
+  "workflows": [
+    "refund"
+  ],
+  "concurrency": 1,
+  "request_budget": 78,
+  "runtime_budget_s": 3600,
+  "models": [
+    {
+      "version": null,
+      "digest": null,
+      "quantization": null,
+      "backend_version": null,
+      "temperature": 0,
+      "top_p": 1,
+      "top_k": null,
+      "seed": null,
+      "reasoning": "default",
+      "context_window": 4096,
+      "max_output_tokens": 256,
+      "timeout_s": 60,
+      "transport_retries": 0,
+      "mode": "json",
+      "provider": "openai-compatible",
+      "model": "local-model",
+      "endpoint": "http://127.0.0.1:8000"
+    }
+  ],
+  "suites": [
+    "evidence",
+    "blackout",
+    "combined"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "config_version": "1.0.0",
+  "versions": {
+    "implementation": "1.0.0rc1",
+    "report_schema": "1.0.0",
+    "dataset": "1.0.0",
+    "scoring": "1.0.0"
+  },
+  "prompt_version": "1.0.0",
+  "dataset_seeds": [
+    42
+  ],
+  "order_seeds": [
+    1701
+  ],
+  "repetitions": 1,
+  "engine": "sim",
+  "domains": [],
+  "workflows": [
+    "refund",
+    "access-approval"
+  ],
+  "concurrency": 1,
+  "request_budget": 540,
+  "runtime_budget_s": 5400,
+  "models": [
+    {
+      "version": "7b-instruct",
+      "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "quantization": "Q4_K_M",
+      "backend_version": "0.40.21",
+      "temperature": 0,
+      "top_p": 1,
+      "top_k": null,
+      "seed": 11,
+      "reasoning": "default",
+      "context_window": 4096,
+      "max_output_tokens": 192,
+      "timeout_s": 90,
+      "transport_retries": 0,
+      "mode": "json",
+      "provider": "ollama",
+      "model": "qwen2.5:7b-instruct",
+      "endpoint": "http://127.0.0.1:11434"
+    },
+    {
+      "version": "8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "quantization": "Q4_K_M",
+      "backend_version": "0.40.21",
+      "temperature": 0,
+      "top_p": 1,
+      "top_k": null,
+      "seed": 11,
+      "reasoning": "default",
+      "context_window": 4096,
+      "max_output_tokens": 192,
+      "timeout_s": 90,
+      "transport_retries": 0,
+      "mode": "json",
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "endpoint": "http://127.0.0.1:11434"
+    },
+    {
+      "version": "26b",
+      "digest": "08ae7ec1744bd7f451c4a530afb39d2673ad9d07a8369b8a33a3613b41212a68",
+      "quantization": "Q4_K_M",
+      "backend_version": "0.40.21",
+      "temperature": 0,
+      "top_p": 1,
+      "top_k": null,
+      "seed": 11,
+      "reasoning": "off",
+      "context_window": 4096,
+      "max_output_tokens": 192,
+      "timeout_s": 90,
+      "transport_retries": 0,
+      "mode": "json",
+      "provider": "ollama",
+      "model": "gemma4:26b",
+      "endpoint": "http://127.0.0.1:11434"
+    }
+  ],
+  "suites": [
+    "evidence",
+    "blackout",
+    "combined"
+  ]
+}

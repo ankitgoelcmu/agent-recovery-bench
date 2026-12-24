@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use Agent Recovery Bench in your research, please cite the version you tested."
+type: software
+title: "Agent Recovery Bench"
+authors:
+  - family-names: "Goel"
+    given-names: "Ankit"
+version: "1.0.0rc1"
+license: Apache-2.0
+repository-code: "https://github.com/ankitgoelcmu/agent-recovery-bench"

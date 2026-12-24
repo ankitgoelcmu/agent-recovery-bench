@@ -1,0 +1,10 @@
+model,arm,episodes,strict_recovery,one_effect,masked_failures,duplicate_episodes,excess_effects,correct_first,valid_finish
+Qwen,B,16,0,7,7,9,19,4,0
+Qwen,R,16,0,4,4,9,21,2,0
+Qwen,S,16,0,3,3,13,27,4,0
+Llama,B,16,0,3,3,10,24,2,4
+Llama,R,16,5,10,5,2,2,6,13
+Llama,S,16,0,3,3,12,29,3,4
+Gemma,B,16,0,0,0,16,48,4,0
+Gemma,R,16,4,12,8,4,4,6,16
+Gemma,S,16,0,0,0,16,48,4,0
