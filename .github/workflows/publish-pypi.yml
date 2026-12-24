@@ -1,0 +1,39 @@
+name: Publish ARB 1.0.0rc1 to PyPI
+'on':
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: pypi-arb-1.0.0rc1
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'ankitgoelcmu/agent-recovery-bench' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Fetch only the two verified prerelease distributions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist
+          cd dist
+          base='https://github.com/ankitgoelcmu/agent-recovery-bench/releases/download/v1.0.0rc1'
+          for file in agent_recovery_bench-1.0.0rc1-py3-none-any.whl agent_recovery_bench-1.0.0rc1.tar.gz
+          do
+            curl --fail --silent --show-error --location --proto '=https' --retry 2 --max-time 90 --output "$file" "$base/$file"
+          done
+          sha256sum --check --strict - <<'HASHES'
+          21a952b9fbfd20c81a009187e583a7a8eee9742f313ed8c62f44b04f1f8ef0e6  agent_recovery_bench-1.0.0rc1-py3-none-any.whl
+          c48a99457f9ce66b371e20000fe2c9898c96a6701ffb12b3c048d5c77ea48c33  agent_recovery_bench-1.0.0rc1.tar.gz
+          HASHES
+      - name: Publish the verified files with PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
+          verify-metadata: true
