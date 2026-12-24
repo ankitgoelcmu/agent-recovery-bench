@@ -1,119 +1,39 @@
-name: Prepare verified ARB 1.0.0rc2
+name: Publish ARB 1.0.0rc2 to PyPI
 'on':
   workflow_dispatch:
+
 permissions: {}
-concurrency: arb-rc2
+concurrency:
+  group: pypi-arb-1.0.0rc2
+  cancel-in-progress: false
+
 jobs:
-  release:
+  publish:
     if: github.repository == 'ankitgoelcmu/agent-recovery-bench' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment: pypi
     permissions:
-      contents: write
+      contents: read
+      id-token: write
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Apply the reviewed documentation and compatibility updates
+      - name: Fetch only the two verified prerelease distributions
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = b61bc504ffa1c0deaf27caf094ee89dd4241dd08
-          python - <<'PY'
-          from pathlib import Path
-          import re
-          repo = "https://github.com/ankitgoelcmu/agent-recovery-bench"
-          blob = repo + "/blob/v1.0.0rc2/"
-          for p in [Path(f) for f in ("README.md", "pyproject.toml", "CITATION.bib", "CITATION.cff",
-                  "TESTING.md", "BENCHMARK_SPEC.md", "tests/test_demo.py", "recovery_bench/__init__.py")] + list(Path("experiments").glob("*.json")):
-              s = p.read_text().replace("1.0.0rc1","1.0.0rc2").replace("bench_rc1","bench_rc2")
-              if p.name == "README.md":
-                  def link(m):
-                      name = m[1]
-                      if name.startswith("https://"):
-                          return m[0]
-                      if name.startswith("#"):
-                          return "](" + repo + "/tree/v1.0.0rc2" + name + ")"
-                      assert Path(name).is_file(), name
-                      return "](" + blob + name + ")"
-                  s = re.sub(r"\]\(([^)\s]+)\)", link, s)
-                  s = s.replace("## Test your policy\n", """## Test your policy
-          
-          **Installed from PyPI?** In a fresh directory, download and review the sample policy before running it. It should pass all 128 combined cases.
-          
-          ~~~sh
-          curl -fsSL https://raw.githubusercontent.com/ankitgoelcmu/agent-recovery-bench/v1.0.0rc2/examples_policy.py -o my_policy.py
-          cat my_policy.py
-          arb run --adapter my_policy.py --suite combined --strict
-          ~~~
-          
-          **Using the source ZIP?**
-          """)
-              if p.name == "pyproject.toml":
-                  s = s.replace("[project.urls]\n", "[project.urls]\n" + "".join(f'{k} = "{blob}{v}"\n' for k,v in
-                      [("Documentation","TESTING.md"), ("Example","examples_policy.py"), ("Citation","CITATION.cff"), ("Changelog","CHANGELOG.md")]))
-              if p.name == "__init__.py":
-                  s = s.replace("the two complete", "the three complete").replace("(VERSIONS, {", "(VERSIONS, {**VERSIONS, 'implementation': '1.0.0rc1'},\n                      {")
-              if p.name == "test_demo.py":
-                  s = s.replace("['0.4.1', '1.0.0rc2']", "['0.4.1', '1.0.0rc1', '1.0.0rc2']")
-                  s = s.replace("import json\n", "import json\nimport re\n")
-                  s = s.replace("class Compatibility(unittest.TestCase):", r'''class Compatibility(unittest.TestCase):
-              def test_pypi_description_links(self):
-                  text = (ROOT / "README.md").read_text(encoding="utf-8")
-                  urls = re.findall(r"\]\(([^)]+)\)", text)
-                  prefix = "https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v" + VERSIONS["implementation"] + "/"
-                  for name in ("examples_policy.py", "TESTING.md", "CITATION.bib"):
-                      self.assertIn(prefix + name, urls)
-                  for url in urls:
-                      self.assertTrue(url.startswith("https://"), url)
-                      if url.startswith(prefix):
-                          self.assertTrue((ROOT / url[len(prefix):].split("#")[0]).is_file(), url)
-          ''')
-              if p.name == "TESTING.md":
-                  s = s.replace("109 tests", "110 tests").replace("passes 84", "passes 85").replace("Exact 0.4.1 plans", "Exact 0.4.1 and 1.0.0rc1 plans")
-              p.write_text(s)
-          with open("scripts/required_tests.txt","a") as f:
-              f.write("tests.test_demo.Compatibility.test_pypi_description_links\n")
-          p = Path("scripts/check.py")
-          p.write_text(p.read_text().replace("< 109:", "< 110:"))
-          p = Path("CHANGELOG.md")
-          p.write_text(p.read_text().replace("## 1.0.0rc1", """## 1.0.0rc2
-          
-          - Fix documentation and example links on PyPI. Add a regression test for package description links.
-          - Add a standalone example for PyPI users and versioned project links.
-          - Keep 1.0.0rc1 and 0.4.1 plans and reports compatible. Scoring, prompts and scenarios are unchanged.
-          
-          ## 1.0.0rc1"""))
-          PY
-          git add -u
-          git diff --cached --check
-          test "$(git ls-files --stage -- . ':!.github/workflows/publish-pypi.yml' | sha256sum | cut -d' ' -f1)" = 0206b0c8bf412ee71acfd257931e4a6bb049a3ff08532a1a31b13628de2ebaee
-      - name: Test the offline benchmark and verify both binary hashes
-        shell: bash
-        run: |
-          set -euo pipefail
-          python scripts/check.py
-          python -m pip install uv==0.13.15
-          uv build
+          mkdir dist
           cd dist
+          base='https://github.com/ankitgoelcmu/agent-recovery-bench/releases/download/v1.0.0rc2'
+          for file in agent_recovery_bench-1.0.0rc2-py3-none-any.whl agent_recovery_bench-1.0.0rc2.tar.gz
+          do
+            curl --fail --silent --show-error --location --proto '=https' --retry 2 --max-time 90 --output "$file" "$base/$file"
+          done
           sha256sum --check --strict - <<'HASHES'
           44a1a903a16732ac028bb5d525c9005f1f3183653d948c0eddaa1fbde80c1d3d  agent_recovery_bench-1.0.0rc2-py3-none-any.whl
           b8fd8ea660c5c5d98654613ba546e6946b9e6286746bb3e063a48b1e7817cd9c  agent_recovery_bench-1.0.0rc2.tar.gz
           HASHES
-          python -m pip install --no-index *.whl
-          arb demo
-          arb run --adapter ../examples_policy.py --suite combined --strict
-      - name: Publish the tested GitHub prerelease
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Fix PyPI documentation and example links for ARB 1.0.0rc2'
-          git archive --format=zip --prefix=agent-recovery-bench-1.0.0rc2/ -o dist/agent-recovery-bench-1.0.0rc2.zip HEAD -- . ':!.github/workflows/publish-pypi.yml'
-          (cd dist && sha256sum *.whl *.tar.gz *.zip > SHA256SUMS && cat SHA256SUMS)
-          git push origin HEAD:main
-          gh release create v1.0.0rc2 --target "$(git rev-parse HEAD)" --prerelease --title "Agent Recovery Bench 1.0.0rc2" --notes "Fixes PyPI documentation and example links. Adds a standalone example for pip users and link regression coverage. Scoring, prompts and scenarios are unchanged. Existing rc1 reports remain compatible." dist/*.whl dist/*.tar.gz dist/*.zip dist/SHA256SUMS
+      - name: Publish the verified files with PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
+          verify-metadata: true
