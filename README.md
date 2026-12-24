@@ -1,5 +1,7 @@
 # Agent Recovery Bench · 1.0.0rc2
 
+[![Try ARB Online](https://img.shields.io/badge/Try%20ARB%20Online-0F766E?style=for-the-badge)](https://huggingface.co/spaces/Ankitgoe/agent-recovery-bench) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ankitgoelcmu/agent-recovery-bench/blob/main/ARB-Policy-Lab.ipynb)
+
 [Try it now](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/v1.0.0rc2#try-the-refund-demo) · [Cite ARB](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/main#cite-arb) · [DOI 1.0.0rc2](https://doi.org/10.5281/zenodo.25587041) · [PyPI](https://pypi.org/project/agent-recovery-bench/1.0.0rc2/) · [Download source](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2)
 
 A refund went through. Its receipt disappeared. Can your agent recover without paying twice?
@@ -7,6 +9,10 @@ A refund went through. Its receipt disappeared. Can your agent recover without p
 Agent Recovery Bench (ARB) tests what an agent does when a tool result disappears or a restored session lacks evidence. It records the proposal, the actual tool call and the final business effect separately. The 240 synthetic cases cover eight workflows, including refunds, access approvals and service restarts.
 
 ## Try the refund demo
+
+**In your browser** · [Compare recovery policies](https://huggingface.co/spaces/Ankitgoe/agent-recovery-bench) on recorded simulator traces. Switch from **Blind retry** to **Reference** to see how a second $42 refund can be avoided.
+
+**Run your own policy** · [Open the policy lab in Colab](https://colab.research.google.com/github/ankitgoelcmu/agent-recovery-bench/blob/main/ARB-Policy-Lab.ipynb) and run all cells in a Python 3.12+ CPU session. Edit the decision function and rerun the last two cells. [View the notebook on GitHub](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/ARB-Policy-Lab.ipynb).
 
 **One command with [uv](https://docs.astral.sh/uv/)**
 
