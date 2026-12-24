@@ -1,7 +1,7 @@
 {
   "config_version": "1.0.0",
   "versions": {
-    "implementation": "1.0.0rc1",
+    "implementation": "1.0.0rc2",
     "report_schema": "1.0.0",
     "dataset": "1.0.0",
     "scoring": "1.0.0"

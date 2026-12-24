@@ -38,7 +38,7 @@ inventory = Path(__file__).with_name('required_tests.txt')
 if not inventory.is_file():
     raise SystemExit('Missing required test inventory')
 required = set(inventory.read_text(encoding='utf8').splitlines())
-if len(required) < 109:
+if len(required) < 110:
     raise SystemExit('Incomplete required test inventory')
 if unittest.defaultTestLoader.errors:
     raise SystemExit('Incomplete discovery\n' + '\n'.join(unittest.defaultTestLoader.errors))

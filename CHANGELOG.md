@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0rc2
+
+- Fix documentation and example links on PyPI. Add a regression test for package description links.
+- Add a standalone example for PyPI users and versioned project links.
+- Keep 1.0.0rc1 and 0.4.1 plans and reports compatible. Scoring, prompts and scenarios are unchanged.
+
 ## 1.0.0rc1
 
 - Add `arb demo` and `arb demo --json` for matched simulated refunds, plus five regression tests.

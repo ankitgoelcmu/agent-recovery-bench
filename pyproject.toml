@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "agent-recovery-bench"
-version = "1.0.0rc1"
+version = "1.0.0rc2"
 description = "Offline synthetic recovery benchmark"
 readme = "README.md"
 authors = [{name = "Ankit Goel"}]
@@ -14,6 +14,10 @@ requires-python = ">=3.12"
 dependencies = []
 
 [project.urls]
+Documentation = "https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/TESTING.md"
+Example = "https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/examples_policy.py"
+Citation = "https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/CITATION.cff"
+Changelog = "https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/CHANGELOG.md"
 Repository = "https://github.com/ankitgoelcmu/agent-recovery-bench"
 Issues = "https://github.com/ankitgoelcmu/agent-recovery-bench/issues"
 

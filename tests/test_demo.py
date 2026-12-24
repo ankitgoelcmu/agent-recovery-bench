@@ -1,5 +1,6 @@
 """Release examples exercise the same decisions, service and grader as a grid run."""
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -75,15 +76,26 @@ class Demo(unittest.TestCase):
 
 
 class Compatibility(unittest.TestCase):
+    def test_pypi_description_links(self):
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        urls = re.findall(r"\]\(([^)]+)\)", text)
+        prefix = "https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v" + VERSIONS["implementation"] + "/"
+        for name in ("examples_policy.py", "TESTING.md", "CITATION.bib"):
+            self.assertIn(prefix + name, urls)
+        for url in urls:
+            self.assertTrue(url.startswith("https://"), url)
+            if url.startswith(prefix):
+                self.assertTrue((ROOT / url[len(prefix):].split("#")[0]).is_file(), url)
+
     def test_release_and_original_versions(self):
         meta = tomllib.loads((ROOT / 'pyproject.toml').read_text())
-        self.assertEqual(meta['project']['version'], '1.0.0rc1')
-        self.assertEqual(VERSIONS, dict(implementation='1.0.0rc1', scoring='1.0.0',
+        self.assertEqual(meta['project']['version'], '1.0.0rc2')
+        self.assertEqual(VERSIONS, dict(implementation='1.0.0rc2', scoring='1.0.0',
                                         dataset='1.0.0', report_schema='1.0.0'))
         plan = json.loads((ROOT / 'experiments/mock-smoke.json').read_text())
         self.assertEqual(plan['versions'], VERSIONS)
         report = run(['reference'], workflow='refund', suite='blackout')
-        for release in ['0.4.1', '1.0.0rc1']:
+        for release in ['0.4.1', '1.0.0rc1', '1.0.0rc2']:
             versions = dict(VERSIONS, implementation=release)
             validate(dict(report, versions=versions))
             self.assertEqual(config(dict(plan, versions=versions))['versions'], versions)

@@ -4,7 +4,7 @@ Use a POSIX shell and Python 3.12. The [demo](README.md) runs directly from sour
 
 ~~~sh
 uv venv --python 3.12 .venv
-uv pip install --offline --python .venv/bin/python agent_recovery_bench-1.0.0rc1-py3-none-any.whl
+uv pip install --offline --python .venv/bin/python agent_recovery_bench-1.0.0rc2-py3-none-any.whl
 .venv/bin/arb --version
 .venv/bin/arb demo
 ~~~
@@ -24,7 +24,7 @@ arb replay --run runs/mock --out runs/playback
 arb compare runs/mock runs/playback
 ~~~
 
-The inventory requires 109 tests. A core-only run passes 84 and skips 25 optional tests. The mock run and its direct replay match on 60 episodes with zero inference. Only replay recordings you trust. `arb resume --run runs/mock` checks a completed run or resumes an eligible prefix. Keep original plans with their recordings. Exact 0.4.1 plans and reports remain valid. New presets declare 1.0.0rc1. Never edit the version inside an existing run.
+The inventory requires 110 tests. A core-only run passes 85 and skips 25 optional tests. The mock run and its direct replay match on 60 episodes with zero inference. Only replay recordings you trust. `arb resume --run runs/mock` checks a completed run or resumes an eligible prefix. Keep original plans with their recordings. Exact 0.4.1 and 1.0.0rc1 plans and reports remain valid. New presets declare 1.0.0rc2. Never edit the version inside an existing run.
 
 `arb providers` lists backends. `arb run --config experiments/comparison.json --dry-run` plans without sending requests. Real inference requires explicit `--allow-live` and a local endpoint. Inventory queries such as `arb models` can contact a daemon. Neither is part of verification. Experiment directories have additional exit codes beyond the deterministic [exit codes](README.md). Code 3 rejects a plan, 4 flags infrastructure failure and 5 indicates an incomplete, locked or unresolved run. Preserve incomplete evidence and inspect before resuming.
 

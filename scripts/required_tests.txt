@@ -107,3 +107,4 @@ tests.test_demo.Demo.test_cli_traces_match_grid
 tests.test_demo.Demo.test_demo_rejects_damaged_evidence
 tests.test_demo.Compatibility.test_release_and_original_versions
 tests.test_demo.Compatibility.test_reject_unknown_or_mixed_versions
+tests.test_demo.Compatibility.test_pypi_description_links

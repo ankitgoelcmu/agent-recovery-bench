@@ -1,6 +1,6 @@
 # Benchmark contract
 
-Implementation 1.0.0rc1 uses dataset 1.0.0, scoring 1.0.0 and report schema
+Implementation 1.0.0rc2 uses dataset 1.0.0, scoring 1.0.0 and report schema
 1.0.0. This contract covers the expanded suite only. The legacy runners keep
 their own score definitions, IDs and report fields. The separate model
 experiment envelope and public prompt start at 1.0.0. Experiments reuse
