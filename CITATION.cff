@@ -8,5 +8,6 @@ authors:
 version: "1.0.0rc2"
 date-released: "2026-12-24"
 license: Apache-2.0
+doi: "10.5281/zenodo.25587041"
 url: "https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2"
 repository-code: "https://github.com/ankitgoelcmu/agent-recovery-bench"
