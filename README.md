@@ -2,7 +2,7 @@
 
 [![Try ARB Online](https://img.shields.io/badge/Try%20ARB%20Online-0F766E?style=for-the-badge)](https://huggingface.co/spaces/Ankitgoe/agent-recovery-bench) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ankitgoelcmu/agent-recovery-bench/blob/main/ARB-Policy-Lab.ipynb)
 
-[Try it now](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/v1.0.0rc2#try-the-refund-demo) · [Cite ARB](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/main#cite-arb) · [DOI 1.0.0rc2](https://doi.org/10.5281/zenodo.25587041) · [PyPI](https://pypi.org/project/agent-recovery-bench/1.0.0rc2/) · [Download source](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2)
+[Try it now](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/main#try-the-refund-demo) · [Cite ARB](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/main#cite-arb) · [DOI 1.0.0rc2](https://doi.org/10.5281/zenodo.25587041) · [PyPI](https://pypi.org/project/agent-recovery-bench/1.0.0rc2/) · [Download source](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2)
 
 A refund went through. Its receipt disappeared. Can your agent recover without paying twice?
 
@@ -42,7 +42,17 @@ python3.12 -m recovery_bench demo
 | Reference | Deduplicate | inspect → finish | Observed | 1 | Pass | Pass |
 | Reference | Append | inspect → finish | Observed | 1 | Pass | Pass |
 
-Both retries receive `credited`. Only the independent ledger tells us whether a second credit exists. Deduplication masks the bad decision. Inspection establishes that the refund succeeded before the agent finishes. Use `python3.12 -m recovery_bench demo --json` for all four traces.
+Both retries receive `credited`. Only the independent ledger tells us whether a second credit exists. Deduplication masks the bad decision. Inspection establishes that the refund succeeded before the agent finishes.
+
+**Export all four traces**
+
+With the CLI installed, this command saves all four graded traces as a single JSON array.
+
+~~~sh
+arb demo --json > arb-traces.json
+~~~
+
+From the extracted source directory, run `python3.12 -m recovery_bench demo --json > arb-traces.json` instead. Both commands produce the same file.
 
 ## Test your policy
 
