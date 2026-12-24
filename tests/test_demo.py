@@ -80,8 +80,12 @@ class Compatibility(unittest.TestCase):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
         urls = re.findall(r"\]\(([^)]+)\)", text)
         prefix = "https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v" + VERSIONS["implementation"] + "/"
-        for name in ("examples_policy.py", "TESTING.md", "CITATION.bib"):
+        for name in ("examples_policy.py", "TESTING.md"):
             self.assertIn(prefix + name, urls)
+        # Citations on main can include a DOI issued after the release was archived.
+        main = "https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/"
+        self.assertTrue(any(base + "CITATION.bib" in urls for base in (prefix, main)))
+        self.assertTrue((ROOT / "CITATION.bib").is_file())
         for url in urls:
             self.assertTrue(url.startswith("https://"), url)
             if url.startswith(prefix):
