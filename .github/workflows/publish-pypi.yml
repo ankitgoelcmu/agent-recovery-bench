@@ -4,7 +4,7 @@ concurrency: pypi-arb-1.0.0rc3
 permissions: {}
 env:
   TAG: v1.0.0rc3
-  SOURCE: 806b427fddf34787a0c28defe47bfe0ee63dc98ab7914f828c1507c0067d7c39
+  SOURCE: 8269d178c9044f0851764fdbdcc6d55038a9417d8950b40095075e3a1f0b3aaa
 jobs:
   verify:
     if: github.repository == 'ankitgoelcmu/agent-recovery-bench' && github.ref == 'refs/heads/main'
@@ -69,6 +69,14 @@ jobs:
           p = Path("README.md")
           intro = p.read_text().split('## Cite ARB')[0].replace(*version)
           intro = intro.replace("· 1.0.0rc3\n","· 1.0.0rc3\n\n<a id=\"agent-recovery-bench--100rc2\"></a>\n")
+          intro = intro.replace('[![Try ARB Online]', """### Who is ARB for?
+
+          - **AI engineers** building reliable tool-using agents.
+          - **Platform teams** testing agent recovery and retry policies.
+          - **Researchers** studying agent reliability and failure recovery.
+          - **Security engineers** evaluating unintended business effects.
+
+          [![Try ARB Online]""")
           p.write_text(intro + """## Cite ARB
 
           Goel, A. (2026). *Agent Recovery Bench* (Version 1.0.0rc3) [Computer software]. [GitHub release](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc3).
