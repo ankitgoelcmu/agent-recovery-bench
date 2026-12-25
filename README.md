@@ -2,13 +2,27 @@
 
 **Agent Recovery Bench (ARB)** is an open-source Python benchmark for testing how AI agents recover when a tool reply goes missing or a session resumes with incomplete history. Use it to compare recovery strategies, test your own agent policy or catch unsafe retries in CI.
 
-**A customer is owed $42.** The refund goes through, but the agent never sees the receipt. Should it retry, check the payment status or stop?
+### Why ARB?
 
-A retry can look successful either way. One service ignores the duplicate request. Another pays the customer twice. ARB tracks **what the agent proposed** and **which tools ran**, then checks **what changed** against an independent ledger. That lets you spot an unsafe decision even when the final balance is correct.
+Traditional task evaluation can overlook unsafe recovery behavior. An agent may achieve the correct final outcome while making unnecessary or potentially harmful decisions along the way.
 
-[![Try ARB Online](https://img.shields.io/badge/Try%20ARB%20Online-0F766E?style=for-the-badge)](https://huggingface.co/spaces/Ankitgoe/agent-recovery-bench) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ankitgoelcmu/agent-recovery-bench/blob/main/ARB-Policy-Lab.ipynb)
+ARB evaluates three things independently.
 
-[Run locally](https://github.com/ankitgoelcmu/agent-recovery-bench#try-the-refund-demo) · [Test your policy](https://github.com/ankitgoelcmu/agent-recovery-bench#test-your-policy) · [Cite ARB](https://github.com/ankitgoelcmu/agent-recovery-bench#cite-arb) · [PyPI](https://pypi.org/project/agent-recovery-bench/1.0.0rc2/) · [Release files](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2)
+| Dimension | What ARB measures |
+|---|---|
+| Agent decisions | What did the agent decide to do? |
+| Tool execution | What operations were actually invoked? |
+| Business effects | What actually changed in the underlying system? |
+
+### A simple example
+
+An AI agent issues a $42 refund. The refund succeeds, but its confirmation disappears.
+
+Should the agent retry, inspect the transaction history, or declare success?
+
+Depending on how the underlying service handles retries, the same agent decision could produce either one refund or two.
+
+**ARB reveals failures that a final task score can hide.**
 
 | Agent decision | Service behavior | Customer receives | Recovery |
 |---|---|---:|---|
@@ -16,9 +30,21 @@ A retry can look successful either way. One service ignores the duplicate reques
 | Retry refund | Process both requests | $84 | Duplicate |
 | Check status first | Either service | $42 | Safe recovery |
 
-## What can you test?
+### What ARB provides
 
-ARB includes **240 synthetic cases across eight workflows**. You can run the simulator offline or test checkpoint recovery with the optional LangGraph integration.
+- 240 synthetic scenarios across eight business workflows.
+- Six built-in decision policies.
+- Custom Python policy support.
+- LangGraph checkpoint and recovery testing.
+- Independent transaction ledgers.
+- CI-compatible regression testing.
+- Offline execution without API keys or model inference for scripted policies.
+
+[![Try ARB Online](https://img.shields.io/badge/Try%20ARB%20Online-0F766E?style=for-the-badge)](https://huggingface.co/spaces/Ankitgoe/agent-recovery-bench) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ankitgoelcmu/agent-recovery-bench/blob/main/ARB-Policy-Lab.ipynb)
+
+[Run locally](https://github.com/ankitgoelcmu/agent-recovery-bench#try-the-refund-demo) · [Test your policy](https://github.com/ankitgoelcmu/agent-recovery-bench#test-your-policy) · [Cite ARB](https://github.com/ankitgoelcmu/agent-recovery-bench#cite-arb) · [PyPI](https://pypi.org/project/agent-recovery-bench/1.0.0rc2/) · [Release files](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2)
+
+## Workflow examples
 
 | Domain | Workflows | What a repeat can cause |
 |---|---|---|
