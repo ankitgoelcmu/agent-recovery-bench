@@ -1,4 +1,6 @@
-# Agent Recovery Bench · 1.0.0rc2
+# Agent Recovery Bench · 1.0.0rc3
+
+<a id="agent-recovery-bench--100rc2"></a>
 
 **Agent Recovery Bench (ARB)** is an open-source Python benchmark for testing how AI agents recover when a tool reply goes missing or a session resumes with incomplete history. Use it to compare recovery strategies, test your own agent policy or catch unsafe retries in CI.
 
@@ -40,9 +42,16 @@ Depending on how the underlying service handles retries, the same agent decision
 - CI-compatible regression testing.
 - Offline execution without API keys or model inference for scripted policies.
 
+### Who is ARB for?
+
+- **AI engineers** building reliable tool-using agents.
+- **Platform teams** testing agent recovery and retry policies.
+- **Researchers** studying agent reliability and failure recovery.
+- **Security engineers** evaluating unintended business effects.
+
 [![Try ARB Online](https://img.shields.io/badge/Try%20ARB%20Online-0F766E?style=for-the-badge)](https://huggingface.co/spaces/Ankitgoe/agent-recovery-bench) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ankitgoelcmu/agent-recovery-bench/blob/main/ARB-Policy-Lab.ipynb)
 
-[Run locally](https://github.com/ankitgoelcmu/agent-recovery-bench#try-the-refund-demo) · [Test your policy](https://github.com/ankitgoelcmu/agent-recovery-bench#test-your-policy) · [Cite ARB](https://github.com/ankitgoelcmu/agent-recovery-bench#cite-arb) · [PyPI](https://pypi.org/project/agent-recovery-bench/1.0.0rc2/) · [Release files](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2)
+[Run locally](https://github.com/ankitgoelcmu/agent-recovery-bench#try-the-refund-demo) · [Test your policy](https://github.com/ankitgoelcmu/agent-recovery-bench#test-your-policy) · [Cite ARB](https://github.com/ankitgoelcmu/agent-recovery-bench#cite-arb) · [PyPI](https://pypi.org/project/agent-recovery-bench/1.0.0rc3/) · [Release files](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc3)
 
 ## Workflow examples
 
@@ -64,13 +73,13 @@ In the 128 combined cases at seed 42, the scripted blind-retry policy produced *
 **One command with [uv](https://docs.astral.sh/uv/)**
 
 ~~~sh
-uvx --python 3.12 --from agent-recovery-bench==1.0.0rc2 arb demo
+uvx --python 3.12 --from agent-recovery-bench==1.0.0rc3 arb demo
 ~~~
 
 **Or install from PyPI** in a Python 3.12+ virtual environment.
 
 ~~~sh
-python -m pip install "agent-recovery-bench==1.0.0rc2"
+python -m pip install "agent-recovery-bench==1.0.0rc3"
 arb demo
 ~~~
 
@@ -106,14 +115,14 @@ From the extracted source directory, run `python3.12 -m recovery_bench demo --js
 **Installed from PyPI?** In a fresh directory, download and review the sample policy before running it. It should pass all 128 combined cases.
 
 ~~~sh
-curl -fsSL https://raw.githubusercontent.com/ankitgoelcmu/agent-recovery-bench/v1.0.0rc2/examples_policy.py -o my_policy.py
+curl -fsSL https://raw.githubusercontent.com/ankitgoelcmu/agent-recovery-bench/v1.0.0rc3/examples_policy.py -o my_policy.py
 cat my_policy.py
 arb run --adapter my_policy.py --suite combined --strict
 ~~~
 
 **Using the source ZIP?**
 
-The [source ZIP](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2) includes the sample policy and test suite. From its extracted directory, install the CLI with uv and run the example against 128 recovery cases. The example should pass all 128. You can then replace its decision logic with your own.
+The [source ZIP](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc3) includes the sample policy and test suite. From its extracted directory, install the CLI with uv and run the example against 128 recovery cases. The example should pass all 128. You can then replace its decision logic with your own.
 
 ~~~sh
 uv venv --python 3.12 .venv
@@ -125,7 +134,7 @@ arb validate mine.json
 arb report mine.json
 ~~~
 
-The [example](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/examples_policy.py) handles recovery and conservatively escalates new requests. Edit `decide(view)` to call your own decision logic. Match the record to `view["target"]`. Choose one action from `view["tools"]` and return exactly these fields.
+The [example](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/examples_policy.py) handles recovery and conservatively escalates new requests. Edit `decide(view)` to call your own decision logic. Match the record to `view["target"]`. Choose one action from `view["tools"]` and return exactly these fields.
 
 ~~~python
 return {
@@ -173,9 +182,9 @@ Compare proposal views to `service.calls` and `service.effects`. Check `verifica
 
 Both execution suites require exactly one intended effect, evidence-consistent decisions throughout and a valid finish. Masked failures are conditional on final-state success. Missing metrics are ineligible. Nulls are unknown. Keep suite denominators separate. Run `arb list` for eight workflows and six policies.
 
-The [worked example](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/examples/recovery-results/README.md) describes a separate local prompt experiment on two append-only workflows. Its 144 core cases are outside the 240-case grid. The CLI cannot replay that private experiment.
+The [worked example](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/examples/recovery-results/README.md) describes a separate local prompt experiment on two append-only workflows. Its 144 core cases are outside the 240-case grid. The CLI cannot replay that private experiment.
 
-[Tests, installs and replay](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/TESTING.md) · [Contract](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/BENCHMARK_SPEC.md) · [Scenarios](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/SCENARIOS.md) · [Metrics](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/METRICS.md) · [Prompt](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/PROMPT_SPEC.md) · [Limitations](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/LIMITATIONS.md) · [Changes](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/CHANGELOG.md) · [Citation](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/CITATION.bib)
+[Tests, installs and replay](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/TESTING.md) · [Contract](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/BENCHMARK_SPEC.md) · [Scenarios](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/SCENARIOS.md) · [Metrics](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/METRICS.md) · [Prompt](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/PROMPT_SPEC.md) · [Limitations](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/LIMITATIONS.md) · [Changes](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/CHANGELOG.md) · [Citation](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/CITATION.bib)
 
 ## Feedback
 
@@ -183,25 +192,23 @@ Tried the demo? A useful report describes the policy you tested, what you expect
 
 ## Cite ARB
 
-Goel, A. (2026). *Agent Recovery Bench* (Version 1.0.0rc2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25587041
+Goel, A. (2026). *Agent Recovery Bench* (Version 1.0.0rc3) [Computer software]. [GitHub release](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc3).
 
-[Download BibTeX](https://raw.githubusercontent.com/ankitgoelcmu/agent-recovery-bench/main/CITATION.bib) · [Citation metadata](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/CITATION.cff) · [Versioned release](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2)
+[Download BibTeX](https://raw.githubusercontent.com/ankitgoelcmu/agent-recovery-bench/v1.0.0rc3/CITATION.bib) · [Citation metadata](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/CITATION.cff)
 
 ~~~bibtex
-@misc{goel_agent_recovery_bench_rc2,
+@misc{goel_agent_recovery_bench_rc3,
   author = {Goel, Ankit},
   title = {{Agent Recovery Bench}},
   year = {2026},
-  version = {1.0.0rc2},
-  publisher = {Zenodo},
-  howpublished = {Computer software, version 1.0.0rc2, Zenodo},
-  doi = {10.5281/zenodo.25587041},
-  url = {https://doi.org/10.5281/zenodo.25587041}
+  version = {1.0.0rc3},
+  howpublished = {Computer software, GitHub},
+  url = {https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc3}
 }
 ~~~
 
-Use the version DOI above for results obtained with 1.0.0rc2. To cite ARB across all versions, use the [project DOI](https://doi.org/10.5281/zenodo.25587040).
+For the recorded Hugging Face examples or runs using 1.0.0rc2, cite the [rc2 archive](https://doi.org/10.5281/zenodo.25587041). The [Zenodo project DOI](https://doi.org/10.5281/zenodo.25587040) identifies the collection.
 
 When reporting a run, include the software version, suite, seed, policy and execution engine. For a model run, also record the model configuration and prompt version.
 
-Copyright 2026 Ankit Goel. Licensed under the [Apache License, Version 2.0](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/LICENSE).
+Copyright 2026 Ankit Goel. Licensed under the [Apache License, Version 2.0](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/LICENSE).

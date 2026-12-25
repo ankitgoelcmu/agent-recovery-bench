@@ -93,13 +93,13 @@ class Compatibility(unittest.TestCase):
 
     def test_release_and_original_versions(self):
         meta = tomllib.loads((ROOT / 'pyproject.toml').read_text())
-        self.assertEqual(meta['project']['version'], '1.0.0rc2')
-        self.assertEqual(VERSIONS, dict(implementation='1.0.0rc2', scoring='1.0.0',
+        self.assertEqual(meta['project']['version'], '1.0.0rc3')
+        self.assertEqual(VERSIONS, dict(implementation='1.0.0rc3', scoring='1.0.0',
                                         dataset='1.0.0', report_schema='1.0.0'))
         plan = json.loads((ROOT / 'experiments/mock-smoke.json').read_text())
         self.assertEqual(plan['versions'], VERSIONS)
         report = run(['reference'], workflow='refund', suite='blackout')
-        for release in ['0.4.1', '1.0.0rc1', '1.0.0rc2']:
+        for release in ['0.4.1', '1.0.0rc1', '1.0.0rc2', '1.0.0rc3']:
             versions = dict(VERSIONS, implementation=release)
             validate(dict(report, versions=versions))
             self.assertEqual(config(dict(plan, versions=versions))['versions'], versions)

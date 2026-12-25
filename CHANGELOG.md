@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0rc3
+
+- Introduce the benchmark through a lost refund receipt and show how to compare recovery policies in the playground, notebook and CLI.
+- Add package search terms and direct links to the online tools. Document how to cite rc3 and the archived rc2 traces separately.
+- Retain support for rc2, rc1 and 0.4.1 reports and plans. The dataset, prompts, policies, scoring and report schema are unchanged.
+
 ## 1.0.0rc2
 
 - Fix documentation and example links on PyPI. Add a regression test for package description links.
