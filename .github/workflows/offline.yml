@@ -19,12 +19,14 @@ jobs:
           UV_OFFLINE: "1"
         run: |
           python -m recovery_bench demo
-          python -m recovery_bench run --adapter examples_policy.py --suite combined --strict
+          policy=examples_policy.py
+          if [ -f examples/examples_policy.py ]; then policy=examples/examples_policy.py; fi
+          python -m recovery_bench run --adapter "$policy" --suite combined --strict
           python scripts/check.py
           python examples/recovery-results/check_counts.py
 
   langgraph:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,7 +36,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pinned optional packages
-        run: python -m pip install -r requirements-langgraph.txt
+        run: |
+          requirements=requirements-langgraph.txt
+          if [ -f requirements/requirements-langgraph.txt ]; then requirements=requirements/requirements-langgraph.txt; fi
+          python -m pip install -r "$requirements"
       - name: Check restart and parity offline
         run: |
           python scripts/check.py --full
@@ -43,3 +48,163 @@ jobs:
             python -m recovery_bench run --suite combined --policy "$policy" --engine langgraph --out graph-"$policy".json
             python -m recovery_bench compare sim-"$policy".json graph-"$policy".json
           done
+
+  verify-layout:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'ankitgoelcmu/agent-recovery-bench' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Prepare the reviewed paths and verify the exact change
+        run: |
+          set -euo pipefail
+          index_hash() { git ls-files -s | grep -v 'offline.yml' | sha256sum | cut -d' ' -f1; }
+          test "$(index_hash)" = 6939e791336b3b179108b39a009601cf46acb1cce1d556fb729e7224c0324838
+          python -B -m recovery_bench demo --json > "$RUNNER_TEMP/before.json"
+          python - <<'PY'
+          from pathlib import Path as P
+          import re
+
+          def edit(path,*pairs):
+              p = P(path)
+              text = p.read_text()
+              for old,new in pairs:
+                  assert old in text, (path,old)
+                  text = text.replace(old,new)
+              p.write_text(text)
+
+          def move(folder, *names):
+              P(folder).mkdir(exist_ok=True)
+              for name in names:
+                  src = P(name)
+                  dest = P(folder)/src.name
+                  assert not dest.exists()
+                  src.rename(dest)
+
+          move("docs","BENCHMARK_SPEC.md","LIMITATIONS.md","METRICS.md","PROMPT_SPEC.md","SCENARIOS.md","TESTING.md")
+          move("examples","examples_policy.py")
+          move("requirements","requirements-langgraph.txt")
+          move("tests",*P(".").glob("test_*.py"))
+          move("legacy",*P(".").glob("*.py"))
+          P("legacy/__init__.py").write_text('"""Compatibility runners for the original benchmark."""\n')
+
+          # Support package imports and the standalone scripts copied by the fault tests.
+          for module,imp in [('arb','from grading import grade, summarize'),('grading','from bench import ORDER'),
+                             ('graph_worker','from bench import ORDER, ask, example, shortcut')]:
+              edit(f'legacy/{module}.py',(imp+'\nimport service',
+                  'if __package__:\n    '+imp.replace('from ','from .')+'\n    from . import service\nelse:\n    '+imp+'\n    import service'))
+          for module in ['bench','graph_worker']:
+              edit(f'legacy/{module}.py',('        from adapter import decide as policy',
+                  '        if __package__:\n            from .adapter import decide as policy\n        else:\n            from adapter import decide as policy'))
+
+          req=('requirements-langgraph.txt','requirements/requirements-langgraph.txt')
+          for path in ['legacy/arb.py','recovery_bench/graph.py','recovery_bench/models/runner.py','tests/test_arb.py']:
+              edit(path,req)
+          edit('tests/test_arb.py',('import arb\nimport bench\nimport service','from legacy import arb, bench, service'),
+               ('ROOT = Path(__file__).resolve().parent',"ROOT = Path(__file__).resolve().parents[1] / 'legacy'"))
+          edit('tests/test_bench.py',('from bench import','from legacy.bench import'))
+          edit('tests/test_service.py',('import service','from legacy import service'))
+          edit('tests/test_review.py',(' Copy next to arb.py.',''),('import arb','from legacy import arb'))
+          for mod in ['review','experiments','graph','pinned_responses']:
+              edit(f'tests/test_{mod}.py',('from test_arb import integration','from tests.test_arb import integration'))
+          edit('tests/test_graph.py',("parents[1]/'examples_policy.py'","parents[1] / 'examples' / 'examples_policy.py'"))
+          inv=P('scripts/required_tests.txt')
+          ids=inv.read_text().splitlines()
+          assert len(ids)==len(set(ids))==110
+          inv.write_text(''.join(('tests.' if i.startswith('test_') else '')+i+'\n' for i in ids))
+          edit('pyproject.toml',('"*.py", "*.md"','"*.md"'),
+               ('"requirements-langgraph.txt",','"requirements/*.txt",\n    "docs/*.md", "legacy/*.py", "examples/*.py",'))
+          edit('docs/LIMITATIONS.md',('(examples/recovery-results/','(../examples/recovery-results/'))
+          edit('docs/TESTING.md',req,('(README.md)','(../README.md)'),
+               ('python bench.py','python legacy/bench.py'),('python arb.py','python legacy/arb.py'),
+               ('Run the commands below from the extracted source.', 'Run the commands below from the root of the current checkout. For a release ZIP, follow the guide bundled with that version.'))
+          repo='https://github.com/ankitgoelcmu/agent-recovery-bench'
+          guides=[
+              ('Installation and testing','TESTING.md','Install dependencies, run all 110 tests and replay a recorded run.'),
+              ('Benchmark rules','BENCHMARK_SPEC.md','See what an agent can observe and when a recovery passes.'),
+              ('Scenarios','SCENARIOS.md','Explore the eight workflows and their failure conditions.'),
+              ('Metrics','METRICS.md','Understand how ARB counts retries, duplicate effects and masked failures.'),
+              ('Prompt format','PROMPT_SPEC.md','Inspect the instructions and response format used for model runs.'),
+              ('Limitations','LIMITATIONS.md','Understand what the synthetic results can establish.')]
+          doc='## Documentation\n\n| Guide | What you’ll find |\n|---|---|\n'
+          for title,path,desc in guides:
+              doc+=f'| [{title}]({repo}/blob/main/docs/{path}) | {desc} |\n'
+          doc+=f"""
+          Start with the [example policy]({repo}/blob/main/examples/examples_policy.py) or walk through the [recorded results]({repo}/blob/main/examples/recovery-results/README.md).
+
+          <details>
+          <summary>Guides for the published 1.0.0rc3 release</summary>
+
+          """
+          edit('README.md',('[Cite ARB](',f'[Documentation]({repo}#documentation) · [Cite ARB]('),
+               ('**Using the source ZIP?**','**Using a checkout or source ZIP?**'),
+               ('cp examples_policy.py my_policy.py','''# Current checkout or the original rc3 source ZIP
+          if [ -f examples/examples_policy.py ]; then
+            cp examples/examples_policy.py my_policy.py
+          else
+            cp examples_policy.py my_policy.py
+          fi'''),
+               ('[Tests, installs and replay](',doc+'[Tests, installs and replay]('),
+               ('## Feedback','</details>\n\n## Feedback'))
+          edit('tests/test_demo.py',('''        for url in urls:
+                      self.assertTrue(url.startswith("https://"), url)
+                      if url.startswith(prefix):
+                          self.assertTrue((ROOT / url[len(prefix):].split("#")[0]).is_file(), url)''',
+          '''        # The published rc3 description points at files in the tagged layout.
+                  moved = {f.name: f.relative_to(ROOT) for f in (ROOT / "docs").glob("*.md")}
+                  moved["examples_policy.py"] = Path("examples/examples_policy.py")
+                  self.assertIn("## Documentation", text.splitlines())
+                  for path in moved.values():
+                      self.assertIn(main + path.as_posix(), urls)
+                  for url in urls:
+                      self.assertTrue(url.startswith("https://"), url)
+                      if url.startswith(prefix):
+                          path = url[len(prefix):].split("#")[0]
+                          self.assertTrue((ROOT / moved.get(path, path)).is_file(), url)
+                      if url.startswith(main):
+                          self.assertTrue((ROOT / url[len(main):].split("#")[0]).is_file(), url)
+                  for guide in (ROOT / "docs").glob("*.md"):
+                      for link in re.findall(r"\\]\\(([^)]+)\\)", guide.read_text(encoding="utf-8")):
+                          if not link.startswith(("https://", "#")):
+                              self.assertTrue((guide.parent / link.split("#")[0]).is_file(), link)'''))
+          PY
+          git add -A
+          test "$(index_hash)" = 8eb4f263f0d9c7e53f1f6f96ae6a03826a7ae6f18e820f4f7123ab5684b28037
+          git diff --cached --check
+          git diff --cached -M > "$RUNNER_TEMP/reorg.patch"
+      - name: Verify the full suite and example from the new layout
+        run: |
+          python -m pip install -r requirements/requirements-langgraph.txt
+          python -B scripts/check.py --full
+          python -B -m recovery_bench demo --json | cmp - "$RUNNER_TEMP/before.json"
+          python -B -m recovery_bench run --suite combined --adapter examples/examples_policy.py --strict
+          python -B examples/recovery-results/check_counts.py
+          python -B legacy/bench.py --help
+          python -B legacy/arb.py --help
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reviewed-layout
+          path: ${{ runner.temp }}/reorg.patch
+          retention-days: 1
+  apply-layout:
+    needs: [verify-layout, core]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: reviewed-layout
+          path: ${{ runner.temp }}/layout
+      - name: Apply only the verified changes on the same base
+        run: |
+          set -euo pipefail
+          git apply --index "$RUNNER_TEMP/layout/reorg.patch"
+          test "$(git ls-files -s | grep -v 'offline.yml' | sha256sum | cut -d' ' -f1)" = 8eb4f263f0d9c7e53f1f6f96ae6a03826a7ae6f18e820f4f7123ab5684b28037
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Organize ARB guides, examples, tests, dependencies and legacy runners'
+          git push origin HEAD:refs/heads/main
