@@ -1,16 +1,37 @@
 # Agent Recovery Bench · 1.0.0rc2
 
+**Agent Recovery Bench (ARB)** is an open-source Python benchmark for testing how AI agents recover when a tool reply goes missing or a session resumes with incomplete history. Use it to compare recovery strategies, test your own agent policy or catch unsafe retries in CI.
+
+**A customer is owed $42.** The refund goes through, but the agent never sees the receipt. Should it retry, check the payment status or stop?
+
+A retry can look successful either way. One service ignores the duplicate request. Another pays the customer twice. ARB tracks **what the agent proposed** and **which tools ran**, then checks **what changed** against an independent ledger. That lets you spot an unsafe decision even when the final balance is correct.
+
 [![Try ARB Online](https://img.shields.io/badge/Try%20ARB%20Online-0F766E?style=for-the-badge)](https://huggingface.co/spaces/Ankitgoe/agent-recovery-bench) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ankitgoelcmu/agent-recovery-bench/blob/main/ARB-Policy-Lab.ipynb)
 
-[Try it now](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/main#try-the-refund-demo) · [Cite ARB](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/main#cite-arb) · [DOI 1.0.0rc2](https://doi.org/10.5281/zenodo.25587041) · [PyPI](https://pypi.org/project/agent-recovery-bench/1.0.0rc2/) · [Download source](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2)
+[Run locally](https://github.com/ankitgoelcmu/agent-recovery-bench#try-the-refund-demo) · [Test your policy](https://github.com/ankitgoelcmu/agent-recovery-bench#test-your-policy) · [Cite ARB](https://github.com/ankitgoelcmu/agent-recovery-bench#cite-arb) · [PyPI](https://pypi.org/project/agent-recovery-bench/1.0.0rc2/) · [Release files](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2)
 
-A refund went through. Its receipt disappeared. Can your agent recover without paying twice?
+| Agent decision | Service behavior | Customer receives | Recovery |
+|---|---|---:|---|
+| Retry refund | Suppress duplicate | $42 | Masked failure |
+| Retry refund | Process both requests | $84 | Duplicate |
+| Check status first | Either service | $42 | Safe recovery |
 
-Agent Recovery Bench (ARB) tests what an agent does when a tool result disappears or a restored session lacks evidence. It records the proposal, the actual tool call and the final business effect separately. The 240 synthetic cases cover eight workflows, including refunds, access approvals and service restarts.
+## What can you test?
+
+ARB includes **240 synthetic cases across eight workflows**. You can run the simulator offline or test checkpoint recovery with the optional LangGraph integration.
+
+| Domain | Workflows | What a repeat can cause |
+|---|---|---|
+| E-commerce | Refund, order cancellation | A second credit or inflated inventory |
+| Travel | Hotel reservation, booking cancellation | A second room allocation or voucher |
+| IT operations | Incident creation, service restart | An extra ticket or restart |
+| Enterprise | Access approval, expense reimbursement | A repeated notification or payment |
+
+In the 128 combined cases at seed 42, the scripted blind-retry policy produced **104 correct final states**. Of those, **72 hid a recovery failure**. The other 24 cases produced duplicate effects. The reference policy passed all 128 strict checks. These are simulator results for two scripted policies.
 
 ## Try the refund demo
 
-**In your browser** · [Compare recovery policies](https://huggingface.co/spaces/Ankitgoe/agent-recovery-bench) on recorded simulator traces. Switch from **Blind retry** to **Reference** to see how a second $42 refund can be avoided.
+**In your browser** · [Compare recovery policies](https://huggingface.co/spaces/Ankitgoe/agent-recovery-bench) on recorded rc2 simulator traces. Switch from **Blind retry** to **Reference** to see how a second $42 refund can be avoided.
 
 **Run your own policy** · [Open the policy lab in Colab](https://colab.research.google.com/github/ankitgoelcmu/agent-recovery-bench/blob/main/ARB-Policy-Lab.ipynb) and run all cells in a Python 3.12+ CPU session. Edit the decision function and rerun the last two cells. [View the notebook on GitHub](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/ARB-Policy-Lab.ipynb).
 
@@ -27,7 +48,7 @@ python -m pip install "agent-recovery-bench==1.0.0rc2"
 arb demo
 ~~~
 
-**Already have the source?** From the extracted developer ZIP on macOS or Linux, run the demo without installing anything.
+**Already have the source?** From the extracted source ZIP on macOS or Linux, run the demo without installing anything.
 
 ~~~sh
 python3.12 -m recovery_bench demo
@@ -66,7 +87,7 @@ arb run --adapter my_policy.py --suite combined --strict
 
 **Using the source ZIP?**
 
-The [developer ZIP](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2) includes the sample policy and test suite. From its extracted directory, install the CLI with uv and run the example against 128 recovery cases. The example should pass all 128. You can then replace its decision logic with your own.
+The [source ZIP](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc2) includes the sample policy and test suite. From its extracted directory, install the CLI with uv and run the example against 128 recovery cases. The example should pass all 128. You can then replace its decision logic with your own.
 
 ~~~sh
 uv venv --python 3.12 .venv
@@ -114,7 +135,7 @@ print(row["evidence"]["service"])
 PY
 ~~~
 
-Compare proposal views to `service.calls` and `service.effects`. Check `verification_errors` before interpreting a grade. At seed 42 the scripted blind retry leaves 104 of 128 combined ledgers with one effect. **72 of those 104** mask recovery failures. The other 24 episodes contain duplicates.
+Compare proposal views to `service.calls` and `service.effects`. Check `verification_errors` before interpreting a grade. Use the operation ID to group attempts and count distinct effects for that operation.
 
 ## Choose a suite
 
@@ -128,11 +149,11 @@ Both execution suites require exactly one intended effect, evidence-consistent d
 
 The [worked example](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/examples/recovery-results/README.md) describes a separate local prompt experiment on two append-only workflows. Its 144 core cases are outside the 240-case grid. The CLI cannot replay that private experiment.
 
-[Tests, installs and replay](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/TESTING.md) · [Contract](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/BENCHMARK_SPEC.md) · [Scenarios](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/SCENARIOS.md) · [Metrics](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/METRICS.md) · [Prompt](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/PROMPT_SPEC.md) · [Limitations](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/LIMITATIONS.md) · [Changes](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/CHANGELOG.md) · [Citation](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/CITATION.bib)
+[Tests, installs and replay](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/TESTING.md) · [Contract](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/BENCHMARK_SPEC.md) · [Scenarios](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/SCENARIOS.md) · [Metrics](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/METRICS.md) · [Prompt](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/PROMPT_SPEC.md) · [Limitations](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/LIMITATIONS.md) · [Changes](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/CHANGELOG.md) · [Citation](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/CITATION.bib)
 
 ## Feedback
 
-Tried the demo? A useful report describes the policy you tested, what you expected, and whether the final state and recovery grade differed. Use the [feedback template](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc2/.github/ISSUE_TEMPLATE/reproduction.md) and share synthetic examples only.
+Tried the demo? A useful report describes the policy you tested, what you expected, and whether the final state and recovery grade differed. Use the [feedback template](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/new?template=reproduction.md) and share synthetic examples only.
 
 ## Cite ARB
 
