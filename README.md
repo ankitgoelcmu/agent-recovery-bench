@@ -110,6 +110,14 @@ arb demo --json > arb-traces.json
 
 From the extracted source directory, run `python3.12 -m recovery_bench demo --json > arb-traces.json` instead. Both commands produce the same file.
 
+## Interoperability with Nidhipati
+
+Maksim ([@mrpkk](https://github.com/mrpkk)) [independently reproduced the refund demo](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/1) and mapped all four `arb demo --json` traces to [Nidhipati’s Proof-of-Spend receipt fields](https://github.com/mrpkk/nidhipati/blob/4dd47111acb35f6e621889f59282463b60d55506/docs/PROOF-OF-SPEND.md#6-duplicate-refunds-and-retries--linking-attempts-to-one-receipt).
+
+In the [JSON example](https://github.com/mrpkk/nidhipati/blob/4dd47111acb35f6e621889f59282463b60d55506/examples/arb-interop.example.json), compare the second attempt in each trace. A cached retry reuses the original receipt, a duplicate refund creates a second ledger entry, and inspection confirms the refund without issuing a new receipt. Only a cached retry maps ARB’s `prior` to `dedup_of_receipt_id`.
+
+All four outcomes and the trace checksum match ARB 1.0.0rc2 and 1.0.0rc3. [Issue #2](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/2) tracks signed receipt verification.
+
 ## Test your policy
 
 **Installed from PyPI?** In a fresh directory, download and review the sample policy before running it. It should pass all 128 combined cases.
