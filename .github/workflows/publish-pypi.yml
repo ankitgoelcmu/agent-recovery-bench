@@ -1,39 +1,226 @@
-name: Publish ARB 1.0.0rc2 to PyPI
-'on':
-  workflow_dispatch:
-
+name: Verify and publish ARB 1.0.0rc3
+on: workflow_dispatch
+concurrency: pypi-arb-1.0.0rc3
 permissions: {}
-concurrency:
-  group: pypi-arb-1.0.0rc2
-  cancel-in-progress: false
-
+env:
+  TAG: v1.0.0rc3
+  SOURCE: 806b427fddf34787a0c28defe47bfe0ee63dc98ab7914f828c1507c0067d7c39
 jobs:
-  publish:
+  verify:
     if: github.repository == 'ankitgoelcmu/agent-recovery-bench' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.sums.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Prepare rc3 metadata from the reviewed rc2 files
+        run: |
+          index_hash() { git ls-files -s | grep -v 'publish-pypi.yml' | sha256sum | cut -d' ' -f1; }
+          test "$(index_hash)" = df6b4e8623da9eb975e23b673bb5f046398099ee11d4d143b03f43628d1d8011
+          python -B -m recovery_bench demo --json > "$RUNNER_TEMP/rc2.json"
+          python - <<'PY'
+          from pathlib import Path
+          def edit(path,*pairs):
+              p = Path(path)
+              text = p.read_text()
+              for old,new in pairs:
+                  assert old in text, path
+                  text = text.replace(old,new)
+              p.write_text(text)
+
+          version = ('1.0.0rc2','1.0.0rc3')
+          for path in [*Path('experiments').glob('*.json'),'BENCHMARK_SPEC.md']:
+              if str(path) != "experiments/replay.json":
+                  edit(path,version)
+          edit('TESTING.md',version,('Exact 0.4.1 and 1.0.0rc1','Exact 0.4.1, 1.0.0rc1 and 1.0.0rc2'))
+          edit('ARB-Policy-Lab.ipynb',version,('Cite rc2](https://doi.org/10.5281/zenodo.25587041)','Cite rc3](https://github.com/ankitgoelcmu/agent-recovery-bench#cite-arb)'))
+          edit('pyproject.toml',version,('Offline synthetic recovery benchmark','A Python benchmark for testing AI agent recovery after missing tool replies and interrupted sessions'),
+              ('readme =','keywords = ["ai-agents", "agent-evaluation", "tool-calling", "langgraph", "agent-reliability", "benchmark"]\nreadme ='),
+              ('[project.urls]','[project.urls]\nPlayground = "https://huggingface.co/spaces/Ankitgoe/agent-recovery-bench"\nNotebook = "https://colab.research.google.com/github/ankitgoelcmu/agent-recovery-bench/blob/main/ARB-Policy-Lab.ipynb"'))
+          edit('recovery_bench/__init__.py',version,('only the three complete','only the four complete'),
+              ("= (VERSIONS, {**VERSIONS, 'implementation': '1.0.0rc1'},","= (VERSIONS, {**VERSIONS, 'implementation': '1.0.0rc2'},\n                      {**VERSIONS, 'implementation': '1.0.0rc1'},"))
+          edit('tests/test_demo.py',version,("'1.0.0rc1', '1.0.0rc3']","'1.0.0rc1', '1.0.0rc2', '1.0.0rc3']"))
+          edit('CITATION.cff',version,('2026-12-24','2026-12-25'),('doi: "10.5281/zenodo.25587041"\n',''))
+          edit("CHANGELOG.md",('## 1.0.0rc2',"""## 1.0.0rc3
+
+          - Introduce the benchmark through a lost refund receipt and show how to compare recovery policies in the playground, notebook and CLI.
+          - Add package search terms and direct links to the online tools. Document how to cite rc3 and the archived rc2 traces separately.
+          - Retain support for rc2, rc1 and 0.4.1 reports and plans. The dataset, prompts, policies, scoring and report schema are unchanged.
+
+          ## 1.0.0rc2"""))
+          edit("CITATION.bib",('@misc{goel_agent_recovery_bench_rc2,',"""@misc{goel_agent_recovery_bench_rc3,
+            author = {Goel, Ankit},
+            title = {{Agent Recovery Bench}},
+            year = {2026},
+            version = {1.0.0rc3},
+            howpublished = {Computer software, GitHub},
+            url = {https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc3}
+          }
+
+          @misc{goel_agent_recovery_bench_rc2,"""))
+          p = Path("README.md")
+          intro = p.read_text().split('## Cite ARB')[0].replace(*version)
+          intro = intro.replace("· 1.0.0rc3\n","· 1.0.0rc3\n\n<a id=\"agent-recovery-bench--100rc2\"></a>\n")
+          p.write_text(intro + """## Cite ARB
+
+          Goel, A. (2026). *Agent Recovery Bench* (Version 1.0.0rc3) [Computer software]. [GitHub release](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc3).
+
+          [Download BibTeX](https://raw.githubusercontent.com/ankitgoelcmu/agent-recovery-bench/v1.0.0rc3/CITATION.bib) · [Citation metadata](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/CITATION.cff)
+
+          ~~~bibtex
+          @misc{goel_agent_recovery_bench_rc3,
+            author = {Goel, Ankit},
+            title = {{Agent Recovery Bench}},
+            year = {2026},
+            version = {1.0.0rc3},
+            howpublished = {Computer software, GitHub},
+            url = {https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc3}
+          }
+          ~~~
+
+          For the recorded Hugging Face examples or runs using 1.0.0rc2, cite the [rc2 archive](https://doi.org/10.5281/zenodo.25587041). The [Zenodo project DOI](https://doi.org/10.5281/zenodo.25587040) identifies the collection.
+
+          When reporting a run, include the software version, suite, seed, policy and execution engine. For a model run, also record the model configuration and prompt version.
+
+          Copyright 2026 Ankit Goel. Licensed under the [Apache License, Version 2.0](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/LICENSE).
+          """)
+          edit('pyproject.toml',('    "*.py", "*.md",','    "ARB-Policy-Lab.ipynb", "*.py", "*.md",'))
+          import json
+          p = Path('ARB-Policy-Lab.ipynb')
+          nb = json.loads(p.read_text())
+          guide = Path('README.md').read_text().split('### Why ARB?')[1].split('[![Try ARB Online]')[0].strip()
+          nb['cells'].append(dict(cell_type='markdown',metadata={},source=('### Why ARB?\n\n' + guide).splitlines(True)))
+          p.write_text(json.dumps(nb,indent=1)+'\n')
+          PY
+          git add -u
+          test "$(index_hash)" = "$SOURCE"
+          git diff --cached --check
+          git diff --cached > "$RUNNER_TEMP/release.patch"
+      - name: Test core, LangGraph and unchanged demo output
+        run: |
+          python -B scripts/check.py
+          python -B examples/recovery-results/check_counts.py
+          python -m pip install -r requirements-langgraph.txt
+          python -B scripts/check.py --full
+          python -B -m recovery_bench demo --json | cmp - "$RUNNER_TEMP/rc2.json"
+      - name: Build and validate distributions and run the policy lab
+        run: |
+          python -m venv "$RUNNER_TEMP/builder"
+          source "$RUNNER_TEMP/builder/bin/activate"
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+          python -m venv "$RUNNER_TEMP/clean"
+          source "$RUNNER_TEMP/clean/bin/activate"
+          python -m pip install --no-index dist/*.whl
+          cp ARB-Policy-Lab.ipynb "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          arb demo --json | cmp - rc2.json
+          python - <<'PY'
+          import subprocess,sys,json,pathlib,os
+          nb=json.load(open('ARB-Policy-Lab.ipynb'))
+          cs=[''.join(r['source']) for r in nb['cells'] if r["cell_type"]=="code"]
+          code=cs[0]
+          install=next(x for x in code.splitlines() if "pip" in x and "install" in x)
+          assert 'agent-recovery-bench==1.0.0rc3' in install
+          exec(code.replace(install,''))
+          exec(cs[1]);exec(cs[2]);assert counts==[128,0,0,128]
+          exec(cs[1].replace("action = 'inspect'","action = policy['operation']",1));exec(cs[2]);assert counts==[104,72,24,32]
+          PY
+      - name: Record distribution hashes
+        id: sums
+        run: |
+          cd dist
+          sha256sum agent_recovery_bench-1.0.0rc3-py3-none-any.whl agent_recovery_bench-1.0.0rc3.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+          echo "digest=$(sha256sum SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          cp "$RUNNER_TEMP/release.patch" .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-rc3
+          path: dist/
+          if-no-files-found: error
+
+  prerelease:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.release.outputs.revision }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: verified-rc3
+          path: dist
+      - name: Tag the verified source and attach the tested files
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.verify.outputs.digest }}
+        run: |
+          set -euo pipefail
+          (cd dist && echo "$DIGEST  SHA256SUMS" | sha256sum -c - && sha256sum -c SHA256SUMS)
+          git apply --index dist/release.patch
+          test "$(git ls-files -s | grep -v 'publish-pypi.yml' | sha256sum | cut -d' ' -f1)" = "$SOURCE"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Release ARB 1.0.0rc3 with guided examples and rc2 compatibility'
+          git push origin "HEAD:refs/tags/$TAG"
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          gh release create "$TAG" --verify-tag --prerelease --title 'Agent Recovery Bench 1.0.0rc3' --notes-file - dist/*.whl dist/*.tar.gz dist/SHA256SUMS <<'NOTES'
+          Agent Recovery Bench (ARB) is an open-source Python benchmark for testing how AI agents recover when tool replies go missing or sessions resume with incomplete history.
+
+          **Try a lost refund receipt.** Compare a blind retry with checking status first. See how one service hides an unsafe retry while another refunds twice.
+
+          [Interactive replay](https://huggingface.co/spaces/Ankitgoe/agent-recovery-bench) · [Colab policy lab](https://colab.research.google.com/github/ankitgoelcmu/agent-recovery-bench/blob/main/ARB-Policy-Lab.ipynb) · [Source and instructions](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/v1.0.0rc3)
+
+          This prerelease updates the introduction, notebook, citations and package metadata. The 240 cases, scoring, prompts and demo traces are unchanged. Reports and plans from rc2, rc1 and 0.4.1 remain supported.
+          NOTES
+
+  publish:
+    needs: [verify, prerelease]
+    runs-on: ubuntu-latest
     environment: pypi
     permissions:
       contents: read
       id-token: write
     steps:
-      - name: Fetch only the two verified prerelease distributions
-        shell: bash
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: verified-rc3
+          path: verified
+      - name: Check the two verified distributions
+        env:
+          DIGEST: ${{ needs.verify.outputs.digest }}
         run: |
-          set -euo pipefail
           mkdir dist
-          cd dist
-          base='https://github.com/ankitgoelcmu/agent-recovery-bench/releases/download/v1.0.0rc2'
-          for file in agent_recovery_bench-1.0.0rc2-py3-none-any.whl agent_recovery_bench-1.0.0rc2.tar.gz
-          do
-            curl --fail --silent --show-error --location --proto '=https' --retry 2 --max-time 90 --output "$file" "$base/$file"
-          done
-          sha256sum --check --strict - <<'HASHES'
-          44a1a903a16732ac028bb5d525c9005f1f3183653d948c0eddaa1fbde80c1d3d  agent_recovery_bench-1.0.0rc2-py3-none-any.whl
-          b8fd8ea660c5c5d98654613ba546e6946b9e6286746bb3e063a48b1e7817cd9c  agent_recovery_bench-1.0.0rc2.tar.gz
-          HASHES
-      - name: Publish the verified files with PyPI Trusted Publishing
-        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+          cd verified
+          echo "$DIGEST  SHA256SUMS" | sha256sum -c -
+          sha256sum -c SHA256SUMS
+          cp agent_recovery_bench-1.0.0rc3-py3-none-any.whl agent_recovery_bench-1.0.0rc3.tar.gz ../dist/
+      - name: Publish with PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           packages-dir: dist/
           verify-metadata: true
+
+  update-docs:
+    needs: [prerelease, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.prerelease.outputs.revision }}
+          fetch-depth: 0
+      - name: Fast-forward the README and notebook once rc3 is available
+        run: git push origin HEAD:refs/heads/main
