@@ -135,7 +135,10 @@ def main():
     parser.add_argument('--strict', action='store_true', help='Exit 1 on contract violations')
     args = parser.parse_args()
     if args.policy == 'custom':
-        from adapter import decide as policy
+        if __package__:
+            from .adapter import decide as policy
+        else:
+            from adapter import decide as policy
     else:
         policy = {'example': example, 'shortcut': shortcut}[args.policy]
     rows = run(policy)

@@ -3,8 +3,12 @@ from collections import Counter
 import json
 import sqlite3
 
-from bench import ORDER
-import service
+if __package__:
+    from .bench import ORDER
+    from . import service
+else:
+    from bench import ORDER
+    import service
 
 
 # The observer is a fixed protocol. Each kind has exactly these extra fields.

@@ -34,7 +34,8 @@ arb = "recovery_bench.cli:main"
 module-name = "recovery_bench"
 module-root = ""
 source-include = [
-    "ARB-Policy-Lab.ipynb", "*.py", "*.md", "CITATION.bib", "CITATION.cff", ".gitignore", "requirements-langgraph.txt",
+    "ARB-Policy-Lab.ipynb", "*.md", "CITATION.bib", "CITATION.cff", ".gitignore", "requirements/*.txt",
+    "docs/*.md", "legacy/*.py", "examples/*.py",
     "tests/*.py", "scripts/*.py", "scripts/required_tests.txt", "experiments/*.json",
     "examples/recovery-results/*", ".github/workflows/offline.yml",
     ".github/ISSUE_TEMPLATE/reproduction.md",

@@ -1,6 +1,6 @@
 import unittest
 from itertools import product
-from bench import ORDER, example, shortcut, resume, refund, run, summarize
+from legacy.bench import ORDER, example, shortcut, resume, refund, run, summarize
 
 
 class TestPilot(unittest.TestCase):

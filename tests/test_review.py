@@ -1,12 +1,12 @@
-"""Independent integrity checks. Copy next to arb.py. Only modifies temporary fixtures."""
+"""Independent integrity checks. Only modifies temporary fixtures."""
 from contextlib import closing
 import json
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
-import arb
-from test_arb import integration
+from legacy import arb
+from tests.test_arb import integration
 
 @integration
 class ReviewTests(unittest.TestCase):

@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from test_arb import integration
+from tests.test_arb import integration
 
 from recovery_bench.graph import collect, launch, prepare
 from recovery_bench.ledger import initial_request, service
@@ -63,7 +63,7 @@ class GraphTests(unittest.TestCase):
                 self.assertTrue(row['scores']['recovery_success'])
 
     def test_custom_adapter_parity_and_real_readback(self):
-        adapter = str(Path(__file__).resolve().parents[1]/'examples_policy.py')
+        adapter = str(Path(__file__).resolve().parents[1] / 'examples' / 'examples_policy.py')
         options = dict(names=['custom'], seed=28, adapter=adapter, workflow='access-approval',
                        suite='combined')
         sim = run(**options)

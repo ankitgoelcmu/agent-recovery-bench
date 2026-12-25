@@ -203,7 +203,7 @@ def execute(journal, limit=None, allow_live=False):
     if limit is not None:
         check(type(limit) is int and limit > 0, 'invalid episode tranche')
         pending = pending[:limit]
-    check(not missing_packages(cfg), 'install requirements-langgraph.txt')
+    check(not missing_packages(cfg), 'install requirements/requirements-langgraph.txt')
     if pending and journal.meta['mode'] == 'live' and journal.remaining() > 0:
         for model in cfg['models']:
             providers.verify_local(model)

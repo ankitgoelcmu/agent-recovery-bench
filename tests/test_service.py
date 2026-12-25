@@ -4,7 +4,7 @@ import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
 
-import service
+from legacy import service
 
 
 class ServiceTests(unittest.TestCase):

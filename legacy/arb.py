@@ -12,8 +12,12 @@ import sys
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from grading import grade, summarize
-import service
+if __package__:
+    from .grading import grade, summarize
+    from . import service
+else:
+    from grading import grade, summarize
+    import service
 
 VERSION = '0.2.1'
 # Existing consumers use 'version' to identify the v0.2.0 JSON format.
@@ -110,7 +114,7 @@ def main():
                 json.dump(result, out, indent=2)
                 out.write('\n')
     except PackageNotFoundError:
-        parser.error('Install the optional dependencies from requirements-langgraph.txt')
+        parser.error('Install the optional dependencies from requirements/requirements-langgraph.txt')
     except (OSError, sqlite3.Error, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
     print(json.dumps(result['metrics']))

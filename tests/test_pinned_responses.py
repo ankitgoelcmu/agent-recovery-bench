@@ -14,7 +14,7 @@ from recovery_bench.models.integrity import validate
 from recovery_bench.models.runner import execute, make_replay
 from recovery_bench.models.storage import Journal, create, opened
 from recovery_bench.validation import expected_view
-from test_arb import integration
+from tests.test_arb import integration
 
 TAG = 'fixture:1b'
 PRIVATE = 'unexpected-private-response'

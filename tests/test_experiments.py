@@ -27,7 +27,7 @@ from recovery_bench.models.integrity import validate
 from recovery_bench.models.runner import Session, execute, make_replay
 from recovery_bench.models.storage import Incomplete, create, opened
 from recovery_bench.scenarios import canonical
-from test_arb import integration
+from tests.test_arb import integration
 from tests.provider_fixtures import envelope
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -10,8 +10,12 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import Command, interrupt
 
-from bench import ORDER, ask, example, shortcut
-import service
+if __package__:
+    from .bench import ORDER, ask, example, shortcut
+    from . import service
+else:
+    from bench import ORDER, ask, example, shortcut
+    import service
 
 
 class State(TypedDict, total=False):
@@ -109,7 +113,10 @@ if __name__ == '__main__':
         # No policy executes before the interrupt.
         policy = None
     elif name == 'custom':
-        from adapter import decide as policy
+        if __package__:
+            from .adapter import decide as policy
+        else:
+            from adapter import decide as policy
     else:
         policy = {'example': example, 'shortcut': shortcut}[name]
     for item in json.load(sys.stdin):

@@ -56,7 +56,7 @@ def restart(cases, policy, adapter=None):
         for package in ('langgraph', 'langgraph-checkpoint-sqlite'):
             version(package)
     except PackageNotFoundError as exc:
-        raise ValueError('Install requirements-langgraph.txt to run the graph adapter') from exc
+        raise ValueError('Install requirements/requirements-langgraph.txt to run the graph adapter') from exc
     with TemporaryDirectory() as temp:
         jobs = prepare(Path(temp), cases)
         launch(jobs, 'start', policy)

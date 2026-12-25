@@ -11,11 +11,9 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-import arb
-import bench
-import service
+from legacy import arb, bench, service
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1] / 'legacy'
 try:
     for package in arb.PACKAGES:
         version(package)
@@ -24,7 +22,7 @@ except PackageNotFoundError:
 else:
     HAS_GRAPH = True
 
-integration = unittest.skipUnless(HAS_GRAPH, 'install requirements-langgraph.txt for restart tests')
+integration = unittest.skipUnless(HAS_GRAPH, 'install requirements/requirements-langgraph.txt for restart tests')
 
 
 def cli(directory, policy, output, strict=True):

@@ -86,10 +86,23 @@ class Compatibility(unittest.TestCase):
         main = "https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/"
         self.assertTrue(any(base + "CITATION.bib" in urls for base in (prefix, main)))
         self.assertTrue((ROOT / "CITATION.bib").is_file())
+        # The published rc3 description points at files in the tagged layout.
+        moved = {f.name: f.relative_to(ROOT) for f in (ROOT / "docs").glob("*.md")}
+        moved["examples_policy.py"] = Path("examples/examples_policy.py")
+        self.assertIn("## Documentation", text.splitlines())
+        for path in moved.values():
+            self.assertIn(main + path.as_posix(), urls)
         for url in urls:
             self.assertTrue(url.startswith("https://"), url)
             if url.startswith(prefix):
-                self.assertTrue((ROOT / url[len(prefix):].split("#")[0]).is_file(), url)
+                path = url[len(prefix):].split("#")[0]
+                self.assertTrue((ROOT / moved.get(path, path)).is_file(), url)
+            if url.startswith(main):
+                self.assertTrue((ROOT / url[len(main):].split("#")[0]).is_file(), url)
+        for guide in (ROOT / "docs").glob("*.md"):
+            for link in re.findall(r"\]\(([^)]+)\)", guide.read_text(encoding="utf-8")):
+                if not link.startswith(("https://", "#")):
+                    self.assertTrue((guide.parent / link.split("#")[0]).is_file(), link)
 
     def test_release_and_original_versions(self):
         meta = tomllib.loads((ROOT / 'pyproject.toml').read_text())
