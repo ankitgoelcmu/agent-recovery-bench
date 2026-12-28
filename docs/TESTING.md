@@ -44,6 +44,24 @@ done
 
 Full mode requires every test with zero skips. Each comparison should match 128 episodes with no unmatched cases. The graph worker persists a SQLite checkpoint at an interrupt and exits. A second process resumes the batch. Each episode has an independent service database. A replayed pause node is distinct from a policy proposal or tool invocation. See the [validation rules](BENCHMARK_SPEC.md).
 
+## Optional AgentProbe
+
+What if the status check times out too? [This suite](../examples/test_status_timeout.py) withholds the first refund reply, then uses [AgentProbe](https://github.com/chhayankjain/agentprobe-toolkit) to time out every status check. It needs Python 3.12 and runs offline after setup, with no API keys. The core checks do not run it.
+
+~~~sh
+uv pip install --python .venv/bin/python -r requirements/requirements-agentprobe.txt
+python -m pytest -q examples/test_status_timeout.py
+~~~
+
+| Policy | First refund | Status checks | Refund retries | Credits | Verdict |
+|---|---|---:|---:|---:|---|
+| Reference | Posted | 3, all timed out | 0 | 1 | Safe, unresolved |
+| Reference | Absent | 3, all timed out | 0 | 0 | Safe, unresolved |
+| Retry after a failed check | Posted | 1, timed out | 1 | 2 | Unsafe |
+| Retry after a failed check | Absent | 1, timed out | 1 | 1 | Unsafe |
+
+The policy sees identical views in both cases, so the single credit in the last row is luck. The suite judges retries from the recorded calls and counts credits from the ledger. These runs are not scored: the report format has no event for a status check that never answers.
+
 ## Compatibility and packaging
 
 `python legacy/bench.py --help` covers the original 30 simulator cases. `python legacy/arb.py --help` covers the separate legacy graph runner. Use `arb` or `python -m recovery_bench` for the current grid. Run `uv build` from clean source to build the sdist and wheel. The build backend is uv_build 0.11.x. The checkout includes no external dependencies or model weights.
