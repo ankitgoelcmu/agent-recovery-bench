@@ -19,6 +19,22 @@ class Interface(unittest.TestCase):
         self.assertEqual(p.returncode, expected, p.stderr)
         return p.stdout
 
+    def test_gate_capabilities(self):
+        raw = self.command('capabilities', '--json')
+        self.assertEqual(raw, self.command('capabilities', '--json'))
+        data = json.loads(raw)
+        self.assertEqual(data['schema'], 'arb-capabilities/1')
+        self.assertEqual(data['distribution'], 'agent-recovery-bench')
+        self.assertRegex(data['code_sha256'], r'^[a-f0-9]{64}$')
+        self.assertEqual(data['gate_contract'], 1)
+        readers = data['readers']
+        self.assertEqual(readers['simulator']['versions']['implementation'], '1.0.0rc3')
+        self.assertEqual(readers['agent'], dict(schema='arb-agent/0.1', suites=['retained']))
+        self.assertEqual(readers['lab']['schema'], 'arb-lab/0.1')
+        self.assertEqual(readers['workflows'], dict(schema='arb-workflows/1',
+                                                    domains=['checkout', 'rollback']))
+        self.assertEqual(self.command('capabilities', expected=2), '')
+
     def test_generation_validation_and_exclusive_outputs(self):
         a, b, c = [self.root/name for name in ('a.json','b.json','c.json')]
         self.command('generate','--seed','42','--out',a)
