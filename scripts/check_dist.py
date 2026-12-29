@@ -194,6 +194,8 @@ with tempfile.TemporaryDirectory() as folder:
         files.extractall(out, filter='data')
     source = out / archive.name.removesuffix('.tar.gz')
     run('README links in the source archive', *LINKS, cwd=source)
+    run('Verdict contract tests in the source archive', sys.executable, '-B', '-m',
+        'unittest', 'tests.test_verdict_contract', cwd=source)
 
     # Users installing the source archive must get the same files as wheel users.
     rebuilt = out / 'rebuilt'
@@ -220,9 +222,16 @@ with tempfile.TemporaryDirectory() as folder:
         '--isolated', 'install', '--no-deps', '--no-index', '--only-binary=:all:', '--find-links', out,
         f'agent-recovery-bench=={version}', cwd=cwd)
     run('Check for missing dependencies', python, '-I', '-m', 'pip', 'check', cwd=cwd)
-    identity = run('Installed version', arb, '--version', cwd=cwd)
-    if version not in identity:
-        raise SystemExit(f'Installed CLI did not report {version}: {identity}')
+    expected_identity = run(
+        'Checkout version identity', sys.executable, '-B', '-m', 'recovery_bench',
+        '--version', cwd=ROOT,
+    ).strip()
+    identity = run('Installed version', arb, '--version', cwd=cwd).strip()
+    if identity != expected_identity:
+        raise SystemExit(
+            f'Installed CLI identity differs from the exact checkout identity: '
+            f'{identity!r} != {expected_identity!r}'
+        )
     rows = json.loads(run('Installed demo', arb, 'demo', '--json', cwd=cwd))
     if len(rows) != 4 or any(row['verification_errors'] for row in rows):
         raise SystemExit(f'Expected four verified demo rows, got {len(rows)}')

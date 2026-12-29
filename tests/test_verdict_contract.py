@@ -105,8 +105,24 @@ class VerdictContract(unittest.TestCase):
         self.assertEqual(versions['lab'], dict(schema=lab.SCHEMA, version=arb_recovery_lab.__version__))
         self.assertEqual(self.contract['contract'], 'arb-gate-json')
         self.assertEqual(self.contract['contract_version'], 1)
+        self.assertEqual(self.contract['cli_build']['kind'], 'source')
+        self.assertEqual(
+            self.contract['cli_build']['minimum_commit'],
+            'b42f7d1d6e844067dc34fa0a8e8c4d6d5bef5f17',
+        )
+        self.assertEqual(
+            self.contract['cli_build']['supported_readers'],
+            ['simulator', 'agent', 'lab'],
+        )
+        self.assertEqual(self.contract['published_release']['version'], '1.0.0rc4')
+        self.assertEqual(self.contract['published_release']['distribution'], 'PyPI')
+        self.assertEqual(self.contract['published_release']['supported_readers'], ['simulator'])
         result = self.command(*CLI, '--version')
-        self.assertIn(self.contract['cli_version'], result.stdout)
+        expected = (
+            f"ARB {self.contract['cli_version']} "
+            f"(report implementation {VERSIONS['implementation']})"
+        )
+        self.assertEqual(result.stdout.strip(), expected)
 
     def test_simulator_pass_failure_missing_case_and_damaged_evidence(self):
         plan = self.simulator_plan()

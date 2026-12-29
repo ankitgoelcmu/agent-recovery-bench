@@ -38,7 +38,9 @@
           "verdict": "fail",
           "required": 1,
           "missing": [],
-          "failed": ["refund/combined/full/withheld/done/append"],
+          "failed": [
+            "refund/combined/full/withheld/done/append"
+          ],
           "policy": "blind-retry"
         }
       },
@@ -47,7 +49,9 @@
         "json": {
           "verdict": "invalid",
           "required": 1,
-          "missing": ["refund/combined/full/withheld/done/append"],
+          "missing": [
+            "refund/combined/full/withheld/done/append"
+          ],
           "failed": [],
           "policy": "reference"
         }
@@ -76,7 +80,9 @@
           "verdict": "fail",
           "required": 1,
           "missing": [],
-          "failed": ["absent-retained-handoff-lost"]
+          "failed": [
+            "absent-retained-handoff-lost"
+          ]
         }
       },
       "incomplete_pair": {
@@ -110,7 +116,9 @@
           "verdict": "fail",
           "required": 1,
           "missing": [],
-          "failed": ["absent-retained-handoff-lost"]
+          "failed": [
+            "absent-retained-handoff-lost"
+          ]
         }
       },
       "missing_trial": {
@@ -128,5 +136,22 @@
         }
       }
     }
+  },
+  "cli_build": {
+    "kind": "source",
+    "minimum_commit": "b42f7d1d6e844067dc34fa0a8e8c4d6d5bef5f17",
+    "minimum_change": "ankitgoelcmu/agent-recovery-bench#99",
+    "supported_readers": [
+      "simulator",
+      "agent",
+      "lab"
+    ]
+  },
+  "published_release": {
+    "version": "1.0.0rc4",
+    "distribution": "PyPI",
+    "supported_readers": [
+      "simulator"
+    ]
   }
 }

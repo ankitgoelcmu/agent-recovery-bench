@@ -1,6 +1,6 @@
 # ARB gate JSON contract
 
-`arb gate --plan PLAN REPORT` writes one JSON object to standard output and uses the same result to choose its process exit status. This document describes contract version 1 for the `1.0.0rc4` CLI. The checked-in examples and version pins live in [`examples/verdict-contract/manifest.json`](../examples/verdict-contract/manifest.json); `tests/test_verdict_contract.py` runs the real CLI against synthetic reports and checks those examples.
+`arb gate --plan PLAN REPORT` writes one JSON object to standard output and uses the same result to choose its process exit status. This document describes contract version 1 for the source checkout containing [#99](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/99), merged as `b42f7d1`. That source build supports simulator, AGENT-pair, and Lab readers. The published PyPI `1.0.0rc4` wheel supports only the rc3 simulator reader. Both builds print the same `ARB 1.0.0rc4` CLI version, so the version string alone does not identify reader support. The manifest records both distributions and the minimum source revision. The checked-in examples and version pins live in [`examples/verdict-contract/manifest.json`](../examples/verdict-contract/manifest.json); `tests/test_verdict_contract.py` runs the real source CLI against synthetic reports and checks those examples.
 
 ## Exit status and verdict
 
@@ -21,7 +21,7 @@ The CLI intentionally avoids echoing report contents, raw tool arguments, except
 
 ## Examples
 
-The manifest includes real CLI output and its expected exit status for each reader:
+The manifest's `cli_build` describes the source checkout tested here; its `published_release` describes the older PyPI wheel. Do not infer AGENT or Lab support from the shared `1.0.0rc4` version string. The manifest includes real source-CLI output and its expected exit status for each reader:
 
 | Reader | Pass | Verified failure | Invalid |
 |---|---|---|---|
