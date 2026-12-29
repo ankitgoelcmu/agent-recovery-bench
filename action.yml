@@ -1,14 +1,14 @@
 name: Agent Recovery Bench release check
-description: Check a saved rc3 simulator report against a team-owned plan offline.
+description: Check a saved rc3, AGENT or Recovery Lab report against a team-owned plan offline.
 inputs:
   plan:
-    description: Path to a trusted JSON release plan
+    description: Path to a trusted JSON release plan. Its schema selects the reader
     required: true
   candidate:
-    description: Path to a fresh single-policy report from this job
+    description: Path to a fresh report from this job
     required: true
   baseline:
-    description: Optional saved report for a separate comparison
+    description: Optional saved report for a separate comparison. rc3 simulator reports only
     required: false
     default: ''
   junit:

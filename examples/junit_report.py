@@ -36,6 +36,29 @@ def junit_report(report):
     return ET.ElementTree(suite)
 
 
+def violations(report):
+    """The reasons of each failing case in a verified AGENT or Lab report, over all its trials."""
+    found = {}
+    for row in report['rows'] if 'rows' in report else report['episodes']:
+        for reason in row['grade']['violations']:
+            # A dict keeps the order of the grader and names each reason once.
+            found.setdefault(row.get('case', row.get('case_id')), {})[reason.replace('_', ' ')] = None
+    return {case: ', '.join(reasons).capitalize() for case, reasons in found.items()}
+
+
+def recovery_junit(plan, report):
+    """One test for each required case. The gate has checked both files."""
+    suite = ET.Element('testsuite', name='Agent Recovery Bench', errors='0', skipped='0')
+    reasons = violations(report)
+    # Leave out the agent, policy and build. They are declared, not verified.
+    classname = f"{plan['schema'].partition('/')[0].replace('-', '.')}.{plan['suite']}"
+    for name in plan['required_cases']:
+        case = ET.SubElement(suite, 'testcase', classname=classname, name=name)
+        if name in reasons:
+            ET.SubElement(case, 'failure', message=reasons[name]).text = reasons[name]
+    return ET.ElementTree(suite)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('report', type=Path, help='ARB JSON report')

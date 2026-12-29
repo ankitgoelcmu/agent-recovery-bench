@@ -1,4 +1,4 @@
-"""Run the rc3 gate offline. Only verified case names and fixed text reach CI."""
+"""Run the release gate offline. Only verified case names and fixed text reach CI."""
 import os
 from pathlib import Path
 import subprocess
@@ -9,7 +9,7 @@ if __name__ == '__main__':
     # The consumer's working directory and site packages are outside the action.
     sys.path.insert(0, str(ROOT))
 
-from examples.junit_report import failure_reason, junit_report
+from examples.junit_report import failure_reason, junit_report, recovery_junit, violations
 from examples.policy_diff import policy_diff
 from examples.release_gate import check
 from recovery_bench.reporting import read
@@ -29,16 +29,17 @@ def evaluate():
     plan = Path(os.environ['ARB_PLAN']).absolute()
     candidate = Path(os.environ['ARB_CANDIDATE']).absolute()
     baseline = os.environ.get('ARB_BASELINE')
+    requirements = read(plan)
+    # The plan selects the reader. AGENT and Lab plans name their schema.
+    recovery = 'schema' in requirements
+    if recovery and baseline:
+        return 2, ['A baseline comparison needs rc3 simulator reports. Remove `baseline` for AGENT and Lab.']
     proc = subprocess.run(
         [*GATE, '--plan', plan, candidate], cwd=ROOT, capture_output=True, timeout=120)
     # An exit code alone says nothing about a failed case. Cross-check the exact
     # verdict and failing IDs against replay before displaying or exporting them.
     verdict = decode(proc.stdout)
     report = read(candidate)
-    requirements = read(plan)
-    # This action's comparison and JUnit exporter only support rc3.
-    if 'schema' in report or 'schema' in requirements:
-        return 2, []
     code, expected = check(requirements, report)
     same([proc.returncode, verdict], [code, expected], 'inconsistent gate result')
     if code == 2:
@@ -48,8 +49,11 @@ def evaluate():
     failed = expected['failed']
     lines = [f"Required: {expected['required']}. Failed: {len(failed)}."]
     if failed:
-        rows = {row['case']: row for row in report['results'][0]['rows']}
-        lines.extend(f"- `{case}` · {failure_reason(rows[case]['scores'])}" for case in failed[:5])
+        if recovery:
+            reasons = violations(report)
+        else:
+            reasons = {row['case']: failure_reason(row['scores']) for row in report['results'][0]['rows']}
+        lines.extend(f"- `{case}` · {reasons[case]}" for case in failed[:5])
         if len(failed) > 5:
             lines.append('See the remaining failures in local JUnit XML.')
     else:
@@ -62,7 +66,7 @@ def evaluate():
             lines.append(names(regressions))
 
     # Keep optional failures advisory in both the summary and the test runner.
-    tree = junit_report(report)
+    tree = recovery_junit(requirements, report) if recovery else junit_report(report)
     suite = tree.getroot()
     required = set(requirements['required_cases'])
     suite[:] = [test for test in suite if test.get('name') in required]

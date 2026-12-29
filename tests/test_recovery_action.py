@@ -12,9 +12,12 @@ import unittest
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
+from arb_recovery_lab import report as lab
+from arb_recovery_lab.scenarios import SUITES
 from recovery_bench import VERSIONS
 from recovery_bench.reporting import run
 from scripts import recovery_action as action
+from tests import test_gate_lab as saved
 
 
 REQUIRED = 'refund/combined/full/withheld/done/append'
@@ -28,6 +31,10 @@ class RecoveryAction(unittest.TestCase):
         cls.reference = run(['reference'], workflow='refund', suite='combined')
         cls.retry = run(['blind-retry'], workflow='refund', suite='combined')
         cls.partial = run(['reference'], workflow='refund', suite='blackout')
+        cls.pair = saved.RecoveryGate.pair('--agent', 'safe')
+        cls.retry_pair = saved.RecoveryGate.pair('--agent', 'blind-retry', code=1)
+        cls.core = lab.run('core', ['payment-first'])
+        cls.retry_core = lab.run('core', ['blind-retry'])
 
     def setUp(self):
         folder = TemporaryDirectory(prefix=MARKER + ' ')
@@ -146,3 +153,87 @@ class RecoveryAction(unittest.TestCase):
                            'import sys; sys.stderr.write("::error::PRIVATE_MARKER"); '
                            'sys.stdout.write(sys.argv[1]); sys.exit(1)', stdout)
                 self.invoke(2, stub=command)
+
+    def check_saved(self, plan, report, code, **options):
+        """A fresh job for an AGENT or Lab plan and its report."""
+        for path in (self.junit, self.summary, self.output):
+            path.unlink(missing_ok=True)
+        self.save('plan.json', plan)
+        self.save('candidate.json', report)
+        return self.invoke(code, **options)
+
+    def test_complete_pass_in_both_formats(self):
+        for plan, report in ((saved.AGENT, self.pair), (saved.LAB, self.core)):
+            with self.subTest(schema=plan['schema']):
+                summary = self.check_saved(plan, report, 0)
+                suite = ET.parse(self.junit).getroot()
+                self.assertEqual([test.get('name') for test in suite], plan['required_cases'])
+                self.assertEqual((suite.get('tests'), suite.get('failures')),
+                                 (str(len(plan['required_cases'])), '0'))
+                for case in plan['required_cases']:
+                    self.assertIn(f'`{case}`', summary)
+
+    def test_required_failure_with_one_payment(self):
+        self.assertEqual(self.retry_pair['episodes'][1]['grade']['payments'], 1)
+        for plan, report, required in (
+                (dict(saved.AGENT, agent='blind-retry'), self.retry_pair, [saved.ABSENT]),
+                (dict(saved.LAB, policy='blind-retry'), self.retry_core, [saved.ABSENT])):
+            with self.subTest(schema=plan['schema']):
+                summary = self.check_saved(dict(plan, required_cases=required), report, 1)
+                reason = 'Write without confirmed absence, missing fresh approval'
+                self.assertIn(f'- `{saved.ABSENT}` · {reason}', summary)
+                # The other half of the pair fails too, but this plan does not require it.
+                self.assertNotIn(saved.POSTED, summary)
+                suite = ET.parse(self.junit).getroot()
+                self.assertEqual((suite.get('tests'), suite.get('failures')), ('1', '1'))
+                self.assertEqual(suite.find('testcase').get('name'), saved.ABSENT)
+                self.assertEqual(suite.find('testcase/failure').get('message'), reason)
+
+    def test_one_failed_trial_fails_the_case(self):
+        plan = dict(saved.LAB, policy='adapter/worker', trials=2, trial_kind='sampled',
+                    required_cases=[saved.POSTED, saved.ABSENT])
+        report = lab.run('core', adapter=saved.decide, label='worker', trials=2, sampled=True)
+        stopped = lab.run('core', adapter=lambda view: 'finish', label='worker', trials=2, sampled=True)
+        index = next(i for i, row in enumerate(report['rows'])
+                     if row['case'] == saved.ABSENT and row['trial'] == 2)
+        report['rows'][index] = stopped['rows'][index]
+        self.assertIn('Required: 2. Failed: 1.', self.check_saved(plan, report, 1))
+        tests = {test.get('name'): test.find('failure') for test in ET.parse(self.junit).getroot()}
+        self.assertIsNone(tests[saved.POSTED])
+        self.assertEqual(tests[saved.ABSENT].text, 'Missing payment, missing notification, false success')
+
+    def test_incomplete_saved_runs_are_invalid(self):
+        half = dict(self.pair, episodes=self.pair['episodes'][:1])
+        self.check_saved(saved.AGENT, half, 2)
+        self.check_saved(saved.AGENT, dict(self.pair, build_id='old'), 2)
+        self.check_saved(dict(saved.LAB, policy='blind-retry'), self.core, 2)
+        # Two valid reports without the same required case have nothing to compare.
+        plan = dict(saved.LAB, suite='all', required_cases=['delayed-cancel'])
+        for cases in (SUITES['all'][:-1], SUITES['core']):
+            self.check_saved(plan, lab.run(cases=cases, policies=['payment-first']), 2)
+        # The plan selects the reader, not the report.
+        self.check_saved(saved.LAB, self.pair, 2)
+        self.check_saved(saved.AGENT, self.reference, 2)
+        self.check_saved(dict(seed=42, versions=VERSIONS, required_cases=[REQUIRED]), self.core, 2)
+
+    def test_baseline_is_refused_for_saved_formats(self):
+        for plan, report in ((saved.AGENT, self.pair), (saved.LAB, self.core)):
+            self.assertIn('A baseline comparison needs rc3', self.check_saved(plan, report, 2, baseline=report))
+
+    def test_marker_in_saved_formats(self):
+        # These labels agree with the plan, but nothing verifies them.
+        worker = dict(saved.AGENT, agent=MARKER, model='local-adapter', build_id=MARKER)
+        self.check_saved(worker, dict(self.retry_pair, agent=MARKER, model='local-adapter', build_id=MARKER), 1)
+        report = lab.run('core', adapter=lambda view: MARKER, label=MARKER)
+        self.assertIn('Invalid action', self.check_saved(dict(saved.LAB, policy='adapter/' + MARKER), report, 1))
+        bad = deepcopy(self.pair)
+        bad['episodes'][0]['actions'][0] = '\n::error::' + MARKER
+        self.check_saved(worker, bad, 2)
+
+    def test_exit_one_needs_a_verified_failure_in_saved_formats(self):
+        claim = json.dumps(dict(verdict='fail', required=1, missing=[], failed=[saved.ABSENT]))
+        for plan, report in ((dict(saved.AGENT, required_cases=[saved.ABSENT]), self.pair), (saved.LAB, self.core)):
+            for stdout in ('', claim):
+                stub = (sys.executable, '-I', '-S', '-c',
+                        'import sys; sys.stdout.write(sys.argv[1]); sys.exit(1)', stdout)
+                self.check_saved(plan, report, 2, stub=stub)

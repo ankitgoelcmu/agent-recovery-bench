@@ -247,7 +247,7 @@ arb gate --plan "$out/plan.json" "$out/partial.json"
 arb gate --plan "$out/plan.json" "$out/second.json"
 ~~~
 
-Each gate exits **2** and names `refund/combined/full/withheld/done/append`. A comparison of the two partial reports would have no difference to flag. Keep the required list independent of either report. The published rc4 gate and the GitHub Action accept only rc3 simulator reports. The current source also supports [plans for AGENT pairs and Recovery Lab reimbursement trials](GATE_LAB.md).
+Each gate exits **2** and names `refund/combined/full/withheld/done/append`. A comparison of the two partial reports would have no difference to flag. Keep the required list independent of either report. The published rc4 gate accepts only rc3 simulator reports. The current source also supports [plans for AGENT pairs and Recovery Lab reimbursement trials](GATE_LAB.md), and so does its [GitHub Action](ACTION.md).
 
 ### Tool comparison
 

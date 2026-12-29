@@ -1,7 +1,6 @@
 """Offline gate checks for the saved AGENT pair and the full reimbursement grid."""
 from copy import deepcopy
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -166,18 +165,3 @@ class RecoveryGate(unittest.TestCase):
             self.assertEqual(check(dict(plan, schema='unknown'), dict(report, schema='unknown'))[0], 2)
         self.gate(AGENT, self.core, 2)
         self.gate(LAB, self.safe, 2)
-
-    def test_rc3_action_declines_new_formats_as_invalid(self):
-        for plan, report in ((AGENT, self.safe), (LAB, self.core)):
-            with TemporaryDirectory() as tmp:
-                root = Path(tmp)
-                (root / 'plan').write_text(json.dumps(plan))
-                (root / 'candidate').write_text(json.dumps(report))
-                env = dict(os.environ, ARB_PLAN=str(root / 'plan'), ARB_CANDIDATE=str(root / 'candidate'),
-                           ARB_JUNIT=str(root / 'junit'), GITHUB_STEP_SUMMARY=str(root / 'summary'),
-                           GITHUB_OUTPUT=str(root / 'outputs'))
-                proc = subprocess.run([sys.executable, '-I', '-S', '-B', 'scripts/recovery_action.py'],
-                                      env=env, capture_output=True, text=True, timeout=30)
-                self.assertEqual(proc.returncode, 2)
-                self.assertIn('invalid run', (root / 'summary').read_text())
-                self.assertFalse((root / 'junit').exists())

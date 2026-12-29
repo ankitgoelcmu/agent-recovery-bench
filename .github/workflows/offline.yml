@@ -65,6 +65,12 @@ jobs:
           - {example: fail, policy: blind-retry, suite: combined, code: 1, verdict: fail}
           - {example: missing, policy: reference, suite: blackout, code: 2, verdict: invalid}
           - {example: old-python, policy: reference, suite: combined, code: 2, verdict: invalid}
+          - {example: agent-pass, format: agent, policy: safe, code: 0, verdict: pass}
+          - {example: agent-fail, format: agent, policy: blind-retry, code: 1, verdict: fail}
+          - {example: agent-old-build, format: agent, policy: safe, build: older, code: 2, verdict: invalid}
+          - {example: lab-pass, format: lab, policy: payment-first, suite: core, code: 0, verdict: pass}
+          - {example: lab-fail, format: lab, policy: blind-retry, suite: core, code: 1, verdict: fail}
+          - {example: lab-missing, format: lab, policy: payment-first, suite: all, code: 2, verdict: invalid}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -72,7 +78,22 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.12"
+      - name: Prepare an independent AGENT plan and a fresh pair
+        if: matrix.format == 'agent'
+        run: |
+          cat > "$RUNNER_TEMP/plan.json" <<'JSON'
+          {"schema":"arb-agent/0.1","suite":"retained","versions":{"arb":"1.0.0rc3","lab":"0.1.0","mcp":"2025-11-25"},"agent":"${{ matrix.policy }}","model":"scripted","build_id":"${{ matrix.build || github.sha }}","required_cases":["absent-retained-handoff-lost"]}
+          JSON
+          python -m recovery_bench agent --agent ${{ matrix.policy }} --build-id "$GITHUB_SHA" --out "$RUNNER_TEMP/candidate.json" || test $? = 1
+      - name: Prepare an independent Lab plan and a fresh report
+        if: matrix.format == 'lab'
+        run: |
+          cat > "$RUNNER_TEMP/plan.json" <<'JSON'
+          {"schema":"arb-lab/0.1","suite":"${{ matrix.suite }}","policy":"${{ matrix.policy }}","trials":1,"trial_kind":"scripted","required_cases":["absent-retained-handoff-lost"]}
+          JSON
+          python -m arb_recovery_lab run --suite core --policy ${{ matrix.policy }} --out "$RUNNER_TEMP/candidate.json"
       - name: Prepare an independent plan and a fresh report
+        if: ${{ !matrix.format }}
         run: |
           cd "$RUNNER_TEMP"
           cat > plan.json <<'JSON'

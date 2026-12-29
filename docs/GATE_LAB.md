@@ -52,4 +52,4 @@ echo "Gate exit $status"
 
 Expect **fail (1)** with `absent-retained-handoff-lost` in `failed`. The final two lines display an intentional failure for this demo. In CI, run the gate directly so its exit code blocks release.
 
-Lab supports one policy or `adapter/<label>`, the default expense domain and a complete frozen `core`, `stress` or `all` suite. Every declared trial must replay. A required case fails if any trial fails it. The Lab report records its schema and policy label but has no build ID. The [GitHub Action](ACTION.md) still accepts only rc3 simulator reports. Use the CLI for these two formats.
+Lab supports one policy or `adapter/<label>`, the default expense domain and a complete frozen `core`, `stress` or `all` suite. Every declared trial must replay. A required case fails if any trial fails it. The Lab report records its schema and policy label but has no build ID. The [GitHub Action](ACTION.md#check-a-saved-agent-pair) checks both formats with the same plans.

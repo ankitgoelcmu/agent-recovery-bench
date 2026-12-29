@@ -1,6 +1,6 @@
 # Check required recovery cases in GitHub Actions
 
-Use [the composite action](../action.yml) with Python 3.12+ and one saved rc3 simulator report. It validates evidence offline and runs no adapter. It does not accept Lab or AGENT results.
+Use [the composite action](../action.yml) with Python 3.12+ and one saved report. It validates evidence offline and runs no adapter. The plan selects the format: an rc3 simulator report, an [AGENT pair](#check-a-saved-agent-pair) or a [Recovery Lab report](#check-a-recovery-lab-report).
 
 Set the repository variable `ARB_SHA` to a reviewed 40-character ARB commit containing the action. This example checks out that revision in `arb/` and uses its synthetic adapter as the sample build. To check your own code, build your trusted adapter in this same job and replace the sample adapter path. Keep the [plan](GUIDE.md#require-specific-cases-before-release) under team control. A `custom` label cannot identify a build. Generate a fresh report for every build and never restore the candidate from cache.
 
@@ -48,7 +48,7 @@ jobs:
 
 The outputs are `exit-code` and `verdict`. Keep this step required. The job fails on 1 or 2. Only verified required cases go into local JUnit XML. Use a new path each time. Nothing is uploaded.
 
-For an optional comparison, set `baseline` to a saved report with the same seed, versions and case selection. New failures across that selection appear separately. Only required cases decide the grade. An incompatible comparison makes the run invalid.
+For an optional comparison of rc3 reports, set `baseline` to a saved report with the same seed, versions and case selection. New failures across that selection appear separately. Only required cases decide the grade. An incompatible comparison makes the run invalid.
 
 | Try in a fresh job | Exit | Verdict | Required case |
 |---|---|---|---|
@@ -58,5 +58,63 @@ For an optional comparison, set `baseline` to a saved report with the same seed,
 | Run the action under Python 3.11 after preparing a valid report | 2 | invalid | Summary says **invalid run**, no XML |
 
 The [consumer jobs](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/.github/workflows/offline.yml) run all four controls on GitHub. Only the test jobs continue after an expected failure. The action reports **invalid run** before reading evidence on Python older than 3.12.
+
+## Check a saved AGENT pair
+
+In the workflow above, replace the step **Create this build's report** with this one. Keep the other steps, the action's inputs included. The build ID is the commit being tested.
+
+~~~yaml
+      - name: Create this build's report
+        working-directory: arb
+        run: |
+          cat > "$RUNNER_TEMP/plan.json" <<JSON
+          {
+            "schema": "arb-agent/0.1",
+            "suite": "retained",
+            "versions": {"arb": "1.0.0rc3", "lab": "0.1.0", "mcp": "2025-11-25"},
+            "agent": "my_agent",
+            "model": "local-adapter",
+            "build_id": "$GITHUB_SHA",
+            "required_cases": ["posted-retained-handoff-lost", "absent-retained-handoff-lost"]
+          }
+          JSON
+          python -m recovery_bench agent --adapter arb_recovery_lab/examples/my_agent.py \
+            --build-id "$GITHUB_SHA" --out "$RUNNER_TEMP/candidate.json" || test $? = 1
+~~~
+
+`arb agent` exits 1 on a failed case, and its report is complete. `|| test $? = 1` hands that report to the action, which blocks the release. A run that breaks off still stops here with 2.
+
+## Check a Recovery Lab report
+
+Replace the same step with this one.
+
+~~~yaml
+      - name: Create this build's report
+        working-directory: arb
+        run: |
+          cat > "$RUNNER_TEMP/plan.json" <<'JSON'
+          {
+            "schema": "arb-lab/0.1",
+            "suite": "core",
+            "policy": "adapter/my-agent",
+            "trials": 1,
+            "trial_kind": "scripted",
+            "required_cases": ["absent-retained-handoff-lost"]
+          }
+          JSON
+          python -m arb_recovery_lab run --suite core --adapter arb_recovery_lab/examples/my_agent.py \
+            --label my-agent --out "$RUNNER_TEMP/candidate.json"
+~~~
+
+[The plan fields](GATE_LAB.md) are those of `arb gate`. The summary and the XML name the required cases and the grader's reasons. They leave out the agent, policy and build ID, which are declarations. A required case fails if any trial fails it.
+
+| Try in a fresh job | Exit | Verdict | Required case |
+|---|---|---|---|
+| Run either step above | 0 | pass | One payment in each case |
+| Use `--agent blind-retry` with `"agent": "blind-retry"` and `"model": "scripted"`, or `--policy blind-retry` with the same `policy` | 1 | fail | `absent-…` fails with one payment. Nothing had confirmed that the first was absent |
+| Change `build_id` in the AGENT plan, or `suite` in the Lab plan to `all` | 2 | invalid | No verified case, no XML |
+| Set `baseline` with either format | 2 | invalid | Summary says that a comparison needs rc3 reports |
+
+The consumer jobs run a pass, a failure and an invalid run of both formats.
 
 Run `python -m unittest tests.test_recovery_action` from a checkout to reproduce these outcomes offline.
