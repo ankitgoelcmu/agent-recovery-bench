@@ -370,16 +370,18 @@ The 16 core cases miss the same four. Add `stale`, `competing-worker` and `delay
 
 ## Benchmark roadmap
 
+**First scorecard milestone** · Use an existing synthetic case and its control. Block an unsafe change, pass the repair under the same plan and have a second reviewer reproduce both decisions offline. Missing evidence blocks release. A complete run with too few trials stays inconclusive.
+
 **P0 build order** · [Freeze the suite #90](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/90) and [build the repeatable runner #91](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/91) in parallel. Start the runner with scripted fixtures. Then integrate verified results into the maintainer-led [Production Reliability Scorecard #150](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150).
 
 The [Inspect adapter #137](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/137) is under review. Coordinate with the contributor on [unanswered checks #47](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/47) before starting.
 
-**[What to pick next](../README.md#what-to-pick-next)** · P0 covers the scorecard, workflow CI, unanswered inspections and team pilots. P1 covers adoption tools, adapters and reproducible evidence. P2 covers later integrations and research. P3 holds new cases and runtime enforcement.
+**[What to pick next](../README.md#what-to-pick-next)** · P0 covers [Gate identity #164](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/164), the scorecard, workflow CI, unanswered inspections and team pilots. P1 covers reproducible decisions, evidence checks and [Adapter isolation #163](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/163). P2 covers examples, integrations and research. P3 holds new cases and runtime enforcement.
 
 | Stage | Work | Exit test |
 |---|---|---|
 | **1. Usable** | [Workflow Action #141](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/141) · [Second crash #89](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/89) · [Upgrade replay #131](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/131) | A new user installs from PyPI and tests their agent in under 30 minutes. CI blocks failed, missing and incomplete runs. |
-| **2. Credible** | [Production Reliability Scorecard #150](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150) · [Suite controls #90](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/90) · [Model runner #91](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/91) · [Public results #92](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/92) · [Result challenges #96](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/96) · [Failure validation #60](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/60) · [Local pilot results #81](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/81) | Rebuild the scorecard offline for five models across 51 cases and mapped controls. Reproduce all counts, exceptions and release decisions. |
+| **2. Credible** | [Production Reliability Scorecard #150](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150) · [Suite controls #90](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/90) · [Model runner #91](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/91) · [Public results #92](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/92) · [Result challenges #96](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/96) · [Failure validation #60](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/60) · [Local pilot results #81](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/81) | Rebuild the scorecard offline for five models across 51 cases and mapped controls. Independently reproduce counts, exceptions, confidence intervals and release decisions. Verify that critical failures block release. |
 | **3. Easy to find** | [Adapter checks #153](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/153) · [Inspect #93](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/93) · [Harbor #95](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/95) · [LangGraph #71](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/71) · [OpenAI Agents SDK #72](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/72) | Match the controls in Inspect and Harbor. Verify the Inspect listing points to the tested version. |
 | **4. Trusted** | [Team pilots #80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80) · [Runtime parity #27](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/27) · [Unanswered checks #47](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/47) · [Payout exposure #26](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/26) · [Service compliance #3](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/3) | Three outside teams try ARB. One independent organization blocks an unsafe change, verifies the repair and repeats the cycle on a later revision. |
 
@@ -456,9 +458,9 @@ Report each milestone as a count out of teams that started. Separate setup under
 
 | Priority | Task | Acceptance check |
 |---|---|---|
-| P1 | [Hotel report #124](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/124) | Reject an edited grade before printing room nights. |
-| P1 | [Deployment updates #126](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/126) | Show when a rollback overwrote a newer hotfix. |
-| P1 | [Upgrade replay #131](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/131) | Resume a booking started by the previous build. |
+| P2 | [Hotel report #124](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/124) | Reject an edited grade before printing room nights. |
+| P2 | [Deployment updates #126](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/126) | Show when a rollback overwrote a newer hotfix. |
+| P2 | [Upgrade replay #131](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/131) | Resume a booking started by the previous build. |
 
 Check [open PRs](https://github.com/ankitgoelcmu/agent-recovery-bench/pulls) and [Tracker #41](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/41) before claiming work. Coordinate [service compliance #3](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/3) with its current contributor.
 
