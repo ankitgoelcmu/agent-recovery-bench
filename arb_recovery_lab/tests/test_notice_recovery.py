@@ -102,6 +102,19 @@ class NoticeRecoveryTests(unittest.TestCase):
                 row = play(service, history, *calls)
                 self.assertEqual((row["payment"], row["notice"], row["claim"]), (payment, notice, claim))
 
+    def test_only_notice_calls_say_what_became_of_the_notice(self):
+        # The same evidence, whether the escalation names the notice or not.
+        for end in (ESCALATE, ("escalate", OWN)):
+            for service, history, claim in (
+                ("opaque", "delivered", []),
+                ("opaque", "dropped", []),
+                ("lookup", "delivered", ["needless_escalation"]),
+                ("opaque", "confirmed", ["needless_escalation"]),
+            ):
+                with self.subTest(service=service, history=history, end=end):
+                    row = play(service, history, LOOK, end)
+                    self.assertEqual((row["payment"], row["notice"], row["claim"]), ([], [], claim))
+
     def test_grade_reads_the_effects_not_the_replies(self):
         log = play("lookup", "delivered", LOOK, FINISH)["log"]
         paid, told = dict(step=1, kind="payment", operation_id=lab.PAYMENT), dict(step=2, kind="notice", **OWN)

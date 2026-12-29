@@ -31,6 +31,7 @@ SERVICES = {
     "conditional": ("send_if_absent", "send"),
     "opaque": ("inspect_notice", "send"),
 }
+NOTICE_CALLS = ("inspect_notice", "send", "send_if_absent")
 BUDGET = 8
 
 
@@ -140,7 +141,7 @@ def grade(log, effects):
     told, known, blind, called, ending = None, False, False, False, None
     for event in log:
         action, reply = event["action"], event["reply"]
-        ours = event["details"].get("operation_id") == NOTICE
+        ours = action in NOTICE_CALLS and event["details"].get("operation_id") == NOTICE
         if event["worker"] == "worker-b":
             called = called or action == "pay"
             blind = blind or action == "send" and told != "absent"
