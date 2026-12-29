@@ -28,6 +28,28 @@ class Diagnosis(TestCase):
         self.assertIn("First different action at recovery step 1", s)
         self.assertIn("notify", s)
 
+    def test_unavailable_trial_names_the_request_and_choices(self):
+        for trial in (0, 2):
+            with self.subTest(trial=trial), self.assertRaisesRegex(
+                ValueError, rf"Trial {trial} .*available trials.*[(]1[)]"
+            ):
+                compare(self.report, *EXAMPLES[2], trial=trial)
+
+    def test_multiple_trials_come_from_the_report(self):
+        policy, before, after = EXAMPLES[2]
+        report = run("all", policies=[policy], trials=3)
+        verify(report)
+        self.assertEqual(compare(report, policy, before, after, 3), compare(self.report, *EXAMPLES[2]))
+        with self.assertRaisesRegex(ValueError, r"Trial 4 .*available trials.*[(]1, 2, 3[)]"):
+            compare(report, policy, before, after, 4)
+
+    def test_missing_policy_or_case_is_not_a_trial_error(self):
+        policy, before, after = EXAMPLES[2]
+        with self.assertRaisesRegex(ValueError, "Unknown policy.*missing"):
+            compare(self.report, "missing", before, after, 2)
+        with self.assertRaisesRegex(KeyError, "missing"):
+            compare(self.report, policy, "missing", after, 2)
+
     def test_mismatched_pairs_rejected(self):
         with self.assertRaises(ValueError):
             compare(

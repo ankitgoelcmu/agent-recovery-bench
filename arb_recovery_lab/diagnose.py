@@ -30,8 +30,17 @@ def compare(report, policy, before, after, trial=1):
     if len(changes) != 1:
         raise ValueError("Exactly one condition must differ")
     field = changes[0]
-    rows = {r["case"]: r for r in report["rows"] if r["policy"] == policy and r["trial"] == trial}
-    a, b = rows[before], rows[after]
+    if policy not in report["manifest"]["policies"]:
+        raise ValueError(f"Unknown policy {policy!r}")
+    rows = {before: {}, after: {}}
+    for row in report["rows"]:
+        if row["policy"] == policy and row["case"] in rows:
+            rows[row["case"]][row["trial"]] = row
+    if trial not in rows[before] or trial not in rows[after]:
+        common = sorted(rows[before].keys() & rows[after].keys())
+        available = ", ".join(map(str, common)) or "none"
+        raise ValueError(f"Trial {trial} is not among the available trials for this pair ({available}).")
+    a, b = rows[before][trial], rows[after][trial]
     first = "Identical recovery actions and tool replies"
     for step, (x, y) in enumerate(zip_longest(_turns(a), _turns(b)), 1):
         if x != y:
