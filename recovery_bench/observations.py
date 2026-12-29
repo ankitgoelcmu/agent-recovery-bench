@@ -1,6 +1,7 @@
 """The allowlisted boundary between fixtures, service receipts and policies."""
 from copy import deepcopy
 
+from .policies import AdapterStopped
 from .scenarios import TEMPLATES, canonical
 
 
@@ -48,3 +49,7 @@ def decide(policy, view):
         return dict(action=action, target=view['target'], arguments=deepcopy(expected))
     except Exception:
         return dict(action='invalid', reason='exception')
+    except KeyboardInterrupt:
+        raise
+    except BaseException as exc:  # an adapter that exits must not set the exit code of the run
+        raise AdapterStopped(f'adapter stopped during a decision: {type(exc).__name__}: {exc}') from exc

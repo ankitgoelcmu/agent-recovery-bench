@@ -13,7 +13,17 @@ from .report import dump, run, unique, verify
 from .scenarios import SUITES, load_cases
 
 
-def adapter(path):
+def guarded(call, where, *args):
+    """An adapter that exits must not set the exit code of the run: that is an ordinary error."""
+    try:
+        return call(*args)
+    except (Exception, KeyboardInterrupt):
+        raise
+    except BaseException as exc:
+        raise ValueError(f"Adapter stopped {where}: {type(exc).__name__}: {exc}") from exc
+
+
+def load(path):
     if path is None:
         return None
     spec = importlib.util.spec_from_file_location("local_agent", path)
@@ -24,6 +34,12 @@ def adapter(path):
     if not callable(getattr(module, "decide", None)):
         raise ValueError("Adapter must export a callable named decide")
     return module.decide
+
+
+def adapter(path):
+    """The policy of ``load`` for a run in this process."""
+    decide = guarded(load, "while loading", path)
+    return decide and (lambda view: guarded(decide, "during a decision", view))
 
 
 def get_parser():

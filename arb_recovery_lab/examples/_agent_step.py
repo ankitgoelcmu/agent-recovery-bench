@@ -4,7 +4,7 @@ import json
 import sys
 from contextlib import redirect_stdout
 
-from ..__main__ import adapter
+from ..__main__ import load
 from ..policies import builtin
 from ..report import dump
 
@@ -13,7 +13,7 @@ def main():
     # Reserve stdout for decisions. Never put operator arguments on this command line.
     mode, name = sys.argv[1:]
     with redirect_stdout(sys.stderr):
-        decide = adapter(name) if mode == "--adapter" else builtin(name)
+        decide = load(name) if mode == "--adapter" else builtin(name)
         for line in sys.stdin:
             view = json.loads(line)
             if view is None:
