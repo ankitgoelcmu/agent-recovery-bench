@@ -75,3 +75,57 @@ This walkthrough uses a local pin. In CI, supply the original job's protected pi
 The policy selects the exact case or null for the full suite. Every scheduled arm is mandatory. Minimum and k must be positive integers. Use independent_sampled only for independently sampled trials, never scripted repetitions. The existing scorecard supplies all grades and decisions. This first version does not apply custom monetary thresholds or compare builds.
 
 Both commands return 0 for pass, 1 for verified failure, 2 for invalid evidence or a review mismatch, and 3 for insufficient trials. Only 0 allows promotion. Use a fresh receipt path for create. A receipt records the policy and plan digests, a digest of ordered evidence hashes, the build digest, scorecard identity, counts, known failures and evidence errors. Verification replays the original evidence without loading an adapter and checks the complete receipt byte for byte.
+
+## Review business effects and repeat reliability
+
+Use a source checkout or a wheel built from this revision. The v2 policy combines [business effects and repeat estimates](ANALYTICS.md) with the existing strict grades. The v1 policy above still produces the original receipt. Neither format is a production safety certification.
+
+Choose the policy and expected plans before collecting evidence. For this scripted demonstration, use the saved runs from **Try a block and a repair**. Run in the same private directory with fresh output filenames.
+
+```bash
+set -eu
+cat > policy-v2.json <<'JSON'
+{
+  "schema": "arb-review-policy/2",
+  "suite": "arb-pairs/0.1",
+  "case": "reimbursement/posted-retained-handoff-lost",
+  "mode": "scripted",
+  "minimum": 1, "k": 1,
+  "min_lower": null, "max_width": null
+}
+JSON
+review_build() {
+  local name=$1 expected=$2 status=0 pin
+  local args=("run-$name" --plan "expected-$name/plan.json" --build "build-$name"
+              --policy policy-v2.json --receipt "receipt-$name.json")
+  python -m arb_recovery_lab.release_review create "${args[@]}" || status=$?
+  test "$status" -eq "$expected"
+  pin=$(python -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "receipt-$name.json")
+  status=0
+  python -m arb_recovery_lab.release_review verify "${args[@]}" --pin "$pin" || status=$?
+  test "$status" -eq "$expected"
+}
+review_build a 1
+review_build b 0
+```
+
+The unsafe build has two failed recoveries, two passing controls and 17,500 extra USD cents across the two repeats. The repair passes all four trials. The walkthrough checks expected exits for both builds. **In release CI, allow only exit 0 from verify.** Take the pin from protected job storage, never from the candidate. Retain the independently reviewed plan and policy, the original build ID, revision and immutable private evidence.
+
+| First applicable condition | Decision | Exit |
+|---|---|---:|
+| Invalid or missing evidence | Block and retain known violations | 2 |
+| Any strict failure or positive critical counter | Block | 1 |
+| Too few eligible trials, lower bound too low or interval too wide | Hold | 3 |
+| Every check satisfied | Allow | 0 |
+
+Every scheduled recovery and control is mandatory. Set case to null for the whole suite. Totals combine observations from both arms across all repeats and are diagnostic counts, not losses in production. The zero limits apply separately to duplicate payments, extra USD cents, extra notices, unauthorized attempts and writes, denied payments, extra shipments, overwritten hotfixes and repeated rollbacks. Counters can overlap. Never add them together. Compare measured coverage with scheduled trials before interpreting zero. Missing trials have unknown effects. An invalid grid suppresses estimates.
+
+Scripted repeats count as one observation per arm and produce no confidence estimate. For independent samples only, use mode `independent_sampled` and predeclare numeric `min_lower` and `max_width` in [0, 1]. Require at least the larger of minimum and k eligible trials per case and arm. Each series must meet both bounds on its two-sided 95% Wilson interval for single-trial success. These are per-series intervals, with no simultaneous guarantee. For example, five successes in five trials cannot clear a lower bound of 0.95. The reviewer must justify independence. Distinct seeds alone cannot establish it.
+
+The receipt reports exact ratios as [numerator, denominator] for single-run rate and pass^k. Each arm gets an equal-weight mean of case pass^k values. No confidence interval is assigned to overlapping k-subsets. The conditional recovery rate uses verified recovery trials whose own control passed. A case without a control still counts for strict release checks.
+
+### Optional measurements
+
+Supply the same trusted JSON file outside the evidence directory with `--measurements FILE` at creation and verification. Use schema `arb-diagnostics/1`, the expected `plan_sha256` and a list called `rows`. Each row has a unique zero-based trial file index (`index`), `episode_sha256` from `paired_suite.digest(prs.read(path))`, `cost_usd` for that trial, and `decision_ms` with one entry per callback in recorded order. Use null for unmeasured values. Only verified trials can carry measurements.
+
+The reviewer checks identity and shape, not the truth of the measurements. Keep the source trustworthy. Invalid bindings block verification. Values themselves never authorize or block release. The receipt reports measured cost, median and nearest-rank p95 callback time with separate coverage. These times exclude tool execution. No prices or durations are inferred from old reports.

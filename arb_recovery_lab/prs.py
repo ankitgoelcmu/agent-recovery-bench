@@ -98,7 +98,7 @@ def paired(pairs):
                                                             for v in p.values()) for p in pairs))
 
 
-def evaluate(folder, plan, *, sampled=False, minimum=1, k=1):
+def evaluate(folder, plan, *, sampled=False, minimum=1, k=1, observations=None):
     require(set(plan) == FIELDS and isinstance(plan["adapter"], str) and plan["adapter"].strip(),
             "Invalid expected plan")
     require(type(sampled) is bool and type(minimum) is int and minimum > 0
@@ -133,6 +133,9 @@ def evaluate(folder, plan, *, sampled=False, minimum=1, k=1):
             episode = replay(folder / f"{index:06d}.json", plan, trial)
         except ERRORS:
             episode = dict(verdict="invalid", reason="missing_or_unverified")
+        # Only replayed episodes reach the integrated reviewer. Never trust supplied grades.
+        if observations is not None:
+            observations.append((trial, episode))
         outcome = episode["verdict"]
         counts[outcome] += 1
         group[case, arm].append(outcome)

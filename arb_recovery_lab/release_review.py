@@ -4,7 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from . import paired_suite, prs, repeat, report
+from . import decision, paired_suite, prs, repeat, report
 from .repeat import require
 
 SCHEMA = "arb-prs-review/1"
@@ -12,9 +12,12 @@ CODES = {"pass": 0, "fail": 1, "invalid": 2, "inconclusive": 3}
 
 
 def settings(policy, plan):
-    require(set(policy) == {"schema", "suite", "case", "mode", "minimum", "k"},
-            "Unexpected policy fields")
-    require(policy["schema"] == "arb-review-policy/1"
+    keys = {"schema", "suite", "case", "mode", "minimum", "k"}
+    if policy.get("schema") == decision.POLICY:
+        keys.update(("min_lower", "max_width"))
+        decision.thresholds(policy)
+    require(set(policy) == keys, "Unexpected policy fields")
+    require(policy["schema"] in ("arb-review-policy/1", decision.POLICY)
             and policy["suite"] == plan["suite"] == paired_suite.VERSION
             and policy["case"] == plan["case"], "Scope mismatch")
     require(policy["mode"] in ("scripted", "independent_sampled"), "Unknown sampling mode")
@@ -45,21 +48,27 @@ def snapshot(root, target, count):
     return paired_suite.digest(hashes)
 
 
-def rebuild(root, expected, policy, build):
+def rebuild(root, expected, policy, build, measurements=None):
     """The plan, policy and expected build come from the reviewer, never the run."""
     require(type(build) is str and build.strip() and build == expected["build"], "Wrong build")
     options = settings(policy, expected)
+    integrated = policy["schema"] == decision.POLICY
+    require(integrated or measurements is None, "Measurements require v2")
+    observations = [] if integrated else None
     schedule = repeat.schedule(expected, paired_suite.build())
     with TemporaryDirectory() as tmp:
         files = snapshot(root, Path(tmp), len(schedule))
-        card = prs.evaluate(Path(tmp), expected, **options)
+        card = prs.evaluate(Path(tmp), expected, observations=observations, **options)
     # Keep free text, build identifiers, user settings and raw replies out of the receipt.
     fields = ("suite", "manifest", "runner", "grader", "plan_sha256", "scope_sha256",
               "scheduled", "counts", "requirements", "evaluation", "decision",
               "insufficient_trials", "failures", "errors", "observed_effects")
-    return dict(schema=SCHEMA, scorecard_schema=card["schema"], scorecard_sha256=paired_suite.digest(card),
+    receipt = dict(schema=SCHEMA, scorecard_schema=card["schema"], scorecard_sha256=paired_suite.digest(card),
                 build_sha256=paired_suite.digest(build), policy_sha256=paired_suite.digest(policy),
                 evidence_sha256=files, **{k: card[k] for k in fields})
+    if integrated:
+        receipt.update(schema=decision.SCHEMA, **decision.integrate(card, policy, observations, measurements))
+    return receipt
 
 
 def review(args):
@@ -69,7 +78,11 @@ def review(args):
         require(not path.resolve().is_relative_to(root), "Keep trusted inputs outside the run")
     if (root / "plan.json").exists():
         require(not args.plan.samefile(root / "plan.json"), "Independent plan required")
-    data = rebuild(root, prs.read(args.plan), prs.read(args.policy), args.build)
+    measured = None
+    if args.measurements is not None:
+        require(not args.measurements.resolve().is_relative_to(root), "Independent measurements required")
+        measured = prs.read(args.measurements)
+    data = rebuild(root, prs.read(args.plan), prs.read(args.policy), args.build, measured)
     raw = (report.dump(data) + "\n").encode()
     pin = sha256(raw).hexdigest()
     if args.mode == "create":
@@ -79,6 +92,9 @@ def review(args):
     else:
         require(args.pin == pin and not args.receipt.is_symlink() and args.receipt.is_file()
                 and args.receipt.read_bytes() == raw, "Review mismatch")
+    if data["schema"] == decision.SCHEMA:
+        print(f"{data['scheduled']} scheduled | {len(data['blockers'])} blocker reasons | "
+              f"{len(data['missing'])} evidence gaps | {len(data['holds'])} hold reasons")
     print(f"{data['evaluation']} / {data['decision']} | {len(data['failures'])} failures | "
           f"{len(data['errors'])} evidence errors | sha256={pin}")
     return CODES[data["evaluation"]]
@@ -91,6 +107,7 @@ def main():
     for key in ("plan", "policy", "receipt"):
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--build", required=True)
+    parser.add_argument("--measurements", type=Path, help="Optional trusted v2 diagnostic inputs")
     parser.add_argument("--pin", help="Independent SHA-256 from the original job, required for verify")
     args = parser.parse_args()
     try:
