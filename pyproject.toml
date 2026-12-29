@@ -41,6 +41,7 @@ source-include = [
     "examples/bluefold/*.py", "examples/bluefold/refund-suppress.json",
     "examples/access_approval/*.py", "examples/access_approval/*.json", "examples/node/*.mjs",
     "examples/consumer/*",
+    "examples/CI_PILOT.md", "examples/RELEASE_REVIEW.md", "examples/strict-policy.json",
     "examples/recovery-results/*", "examples/verdict-contract/manifest.json", ".github/workflows/offline.yml",
     ".github/ISSUE_TEMPLATE/reproduction.md",
 ]
