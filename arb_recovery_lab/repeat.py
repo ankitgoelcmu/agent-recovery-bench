@@ -140,6 +140,11 @@ def run(args):
                 repeats=args.repeats, seeds=args.seeds, timeout=args.timeout)
     roster = suite.build()
     trials = schedule(plan, roster)
+    if getattr(args, "plan_only", False):
+        # Prepare separate, private CI input before the adapter runs.
+        args.out.mkdir(mode=0o700, exist_ok=False)
+        save(args.out / "plan.json", plan)
+        return 0
     args.out.mkdir(mode=0o700, exist_ok=False)
     save(args.out / "plan.json", plan)
     for index, trial in enumerate(trials):
@@ -196,6 +201,8 @@ def main():
     create.add_argument("--seeds", type=int, nargs="+", required=True)
     create.add_argument("--timeout", type=float, required=True)
     create.add_argument("--out", type=Path, required=True)
+    create.add_argument("--plan-only", action="store_true",
+                        help="Write only the expected plan in a new private directory, without running the adapter")
     commands.add_parser("replay").add_argument("folder", type=Path)
     args = parser.parse_args()
     try:
