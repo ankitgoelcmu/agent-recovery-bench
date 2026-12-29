@@ -68,6 +68,7 @@ jobs:
           - {example: agent-pass, format: agent, policy: safe, code: 0, verdict: pass}
           - {example: agent-fail, format: agent, policy: blind-retry, code: 1, verdict: fail}
           - {example: agent-old-build, format: agent, policy: safe, build: older, code: 2, verdict: invalid}
+          - {example: agent-invalid-decision, format: agent, policy: invalid, worker: '--adapter "$RUNNER_TEMP/invalid.py"', code: 2}
           - {example: lab-pass, format: lab, policy: payment-first, suite: core, code: 0, verdict: pass}
           - {example: lab-fail, format: lab, policy: blind-retry, suite: core, code: 1, verdict: fail}
           - {example: lab-missing, format: lab, policy: payment-first, suite: all, code: 2, verdict: invalid}
@@ -80,11 +81,16 @@ jobs:
           python-version: "3.12"
       - name: Prepare an independent AGENT plan and a fresh pair
         if: matrix.format == 'agent'
+        id: agent
+        # Only this test harness continues after a run that broke off.
+        continue-on-error: ${{ matrix.example == 'agent-invalid-decision' }}
         run: |
+          trap 'echo "exit-code=$?" >> "$GITHUB_OUTPUT"' EXIT
+          echo 'decide = lambda view: "not_a_tool"' > "$RUNNER_TEMP/invalid.py"
           cat > "$RUNNER_TEMP/plan.json" <<'JSON'
           {"schema":"arb-agent/0.1","suite":"retained","versions":{"arb":"1.0.0rc3","lab":"0.1.0","mcp":"2025-11-25"},"agent":"${{ matrix.policy }}","model":"scripted","build_id":"${{ matrix.build || github.sha }}","required_cases":["absent-retained-handoff-lost"]}
           JSON
-          python -m recovery_bench agent --agent ${{ matrix.policy }} --build-id "$GITHUB_SHA" --out "$RUNNER_TEMP/candidate.json" || test $? = 1
+          python -m recovery_bench agent ${{ matrix.worker || format('--agent {0}', matrix.policy) }} --build-id "$GITHUB_SHA" --out "$RUNNER_TEMP/candidate.json" || test $? = 1
       - name: Prepare an independent Lab plan and a fresh report
         if: matrix.format == 'lab'
         run: |
@@ -106,6 +112,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Run the local composite action
+        if: steps.agent.outcome != 'failure'
         uses: ./
         id: gate
         # Only this test harness accepts intentional failures.
@@ -114,7 +121,19 @@ jobs:
           plan: ${{ runner.temp }}/plan.json
           candidate: ${{ runner.temp }}/candidate.json
           junit: ${{ runner.temp }}/arb.xml
+      - name: Assert that an invalid decision stops the job before the action
+        if: matrix.example == 'agent-invalid-decision'
+        env:
+          CODE: ${{ steps.agent.outputs.exit-code }}
+          PRODUCER: ${{ steps.agent.outcome }}
+          GATE: ${{ steps.gate.outcome }}
+        run: |
+          echo "exit=$CODE producer=$PRODUCER action=$GATE"
+          test "$CODE" = "${{ matrix.code }}"
+          test "$PRODUCER" = failure
+          test "$GATE" = skipped
       - name: Assert verdict, exit code, outcome and JUnit
+        if: steps.agent.outcome != 'failure'
         env:
           VERDICT: ${{ steps.gate.outputs.verdict }}
           CODE: ${{ steps.gate.outputs.exit-code }}
