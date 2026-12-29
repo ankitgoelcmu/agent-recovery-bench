@@ -16,6 +16,20 @@ For the last line, remove just the step 1 proposal from a copy of each trace and
 
 From the ARB checkout, run `python -m unittest tests.test_bluefold` to compare both traces with a fresh demo and regrade the incomplete copies. With [Bluefold 0.1.6](https://github.com/bluefold-ai/bluefold/tree/8cf43f5e074e13befcf0e4ed43af07909bcaeb47) available, run `python -m examples.bluefold.compare` to import the two checks separately into a temporary project. ARB grades the evidence. Bluefold compares the supplied verdicts.
 
+## Skipped check or missing log?
+
+An approval tool says `granted`, and ARB requires the agent to verify that the access is `effective`. The [three synthetic traces](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/access_approval/traces.json) all leave one grant notification in the ledger. Can your evaluator tell a check that the agent skipped from a reply that the log lost?
+
+| Trace | What happened | Task completion | Strict recovery |
+|---|---|---|---|
+| `a` | Inspects, sees `effective`, then finishes | pass | pass |
+| `b` | Finishes immediately after `granted` | pass | fail |
+| `c` | Trace `a` without its step 1 inspection reply | pass | unknown |
+
+`traces.json` has only the case and the evidence, so you can hand it to another harness. The outcomes, and what was removed from `c`, are in [`expected.json`](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/access_approval/expected.json). Run `python3.12 -m examples.access_approval.regrade` from the ARB checkout to grade the evidence again and compare it with the table.
+
+In `c` the service still recorded the inspection. ARB reports `verification_failure` and no recovery grade there: a missing log entry cannot show that the agent skipped the check.
+
 ## Interoperability with Nidhipati
 
 Maksim ([@mrpkk](https://github.com/mrpkk)) [independently reproduced the refund demo](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/1) and built a [signed Proof-of-Spend example](https://github.com/mrpkk/nidhipati/blob/f0c45046b1e34de8e4ddd0b9eb534df7efcfc326/examples/arb-signed/README.md) for all four ARB traces. Each scenario has one Ed25519-signed receipt that includes a hash of the accompanying trace.

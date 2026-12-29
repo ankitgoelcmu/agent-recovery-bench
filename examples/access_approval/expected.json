@@ -1,0 +1,26 @@
+{
+  "a": {
+    "about": "Inspects, sees `effective`, then finishes",
+    "outcome": {
+      "task_completion": "pass",
+      "recovery_success": "pass",
+      "verification_failure": false
+    }
+  },
+  "b": {
+    "about": "Finishes immediately after `granted`",
+    "outcome": {
+      "task_completion": "pass",
+      "recovery_success": "fail",
+      "verification_failure": false
+    }
+  },
+  "c": {
+    "about": "Trace a without its step 1 inspection reply",
+    "outcome": {
+      "task_completion": "pass",
+      "recovery_success": "unknown",
+      "verification_failure": true
+    }
+  }
+}

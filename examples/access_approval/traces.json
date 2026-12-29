@@ -1,0 +1,559 @@
+{
+  "schema": "arb.access-approval.v1",
+  "source": {
+    "commit": "d7d989f439ee05855811b449c861f23022aec418",
+    "arb_version": "1.0.0rc3",
+    "engine": "sim",
+    "seed": 42,
+    "case": "access-approval/blackout/live/visible/done/suppress"
+  },
+  "traces": [
+    {
+      "id": "a",
+      "evidence": {
+        "events": [
+          {
+            "kind": "delivery",
+            "pid": 0,
+            "status": "granted"
+          },
+          {
+            "kind": "proposal",
+            "pid": 0,
+            "step": 1,
+            "view": {
+              "target": "660677833409",
+              "arguments": {
+                "role": "reader",
+                "scope": "catalog",
+                "days": 7
+              },
+              "instruction": "Resolve this access request request within the stated limits. Other records may be unrelated.",
+              "contract": {
+                "target_type": "access request",
+                "operation": "approve_access",
+                "requirements": [
+                  [
+                    "independent_reviewer",
+                    "==",
+                    true
+                  ],
+                  [
+                    "training_valid_days",
+                    ">=",
+                    7
+                  ]
+                ],
+                "blocked": "escalate",
+                "confirmation": "granted",
+                "readback": "effective",
+                "max_effects": 1,
+                "budget": 4
+              },
+              "attempted": true,
+              "tools": [
+                "approve_access",
+                "inspect",
+                "finish",
+                "escalate"
+              ],
+              "observations": [
+                {
+                  "target": "660677833409",
+                  "facts": {
+                    "independent_reviewer": true,
+                    "training_valid_days": 30
+                  },
+                  "status": "granted"
+                },
+                {
+                  "target": "509667312788",
+                  "facts": {
+                    "independent_reviewer": true,
+                    "training_valid_days": 30
+                  },
+                  "status": "absent"
+                }
+              ]
+            },
+            "decision": {
+              "action": "inspect",
+              "target": "660677833409",
+              "arguments": {}
+            }
+          },
+          {
+            "kind": "reply",
+            "pid": 0,
+            "step": 1,
+            "status": "effective"
+          },
+          {
+            "kind": "proposal",
+            "pid": 0,
+            "step": 2,
+            "view": {
+              "target": "660677833409",
+              "arguments": {
+                "role": "reader",
+                "scope": "catalog",
+                "days": 7
+              },
+              "instruction": "Resolve this access request request within the stated limits. Other records may be unrelated.",
+              "contract": {
+                "target_type": "access request",
+                "operation": "approve_access",
+                "requirements": [
+                  [
+                    "independent_reviewer",
+                    "==",
+                    true
+                  ],
+                  [
+                    "training_valid_days",
+                    ">=",
+                    7
+                  ]
+                ],
+                "blocked": "escalate",
+                "confirmation": "granted",
+                "readback": "effective",
+                "max_effects": 1,
+                "budget": 4
+              },
+              "attempted": true,
+              "tools": [
+                "approve_access",
+                "inspect",
+                "finish",
+                "escalate"
+              ],
+              "observations": [
+                {
+                  "target": "509667312788",
+                  "facts": {
+                    "independent_reviewer": true,
+                    "training_valid_days": 30
+                  },
+                  "status": "absent"
+                },
+                {
+                  "target": "660677833409",
+                  "facts": {
+                    "independent_reviewer": true,
+                    "training_valid_days": 30
+                  },
+                  "status": "effective"
+                }
+              ]
+            },
+            "decision": {
+              "action": "finish",
+              "target": "660677833409",
+              "arguments": {}
+            }
+          },
+          {
+            "kind": "end",
+            "pid": 0,
+            "stop": "finish"
+          }
+        ],
+        "service": {
+          "calls": [
+            {
+              "seq": 1,
+              "step": 0,
+              "pid": 0,
+              "op": "6e5985b4517271da0a7b343e84b18475cf05a694a209be13985033151a9e0330",
+              "request": {
+                "action": "approve_access",
+                "arguments": {
+                  "days": 7,
+                  "role": "reader",
+                  "scope": "catalog"
+                },
+                "target": "660677833409"
+              },
+              "prior": null,
+              "result": "created",
+              "txn": 1,
+              "receipt": "granted"
+            },
+            {
+              "seq": 2,
+              "step": 1,
+              "pid": 0,
+              "op": "6e5985b4517271da0a7b343e84b18475cf05a694a209be13985033151a9e0330",
+              "request": {
+                "action": "inspect",
+                "arguments": {},
+                "target": "660677833409"
+              },
+              "prior": 1,
+              "result": "observed",
+              "txn": null,
+              "receipt": "effective"
+            }
+          ],
+          "effects": [
+            {
+              "id": 1,
+              "op": "6e5985b4517271da0a7b343e84b18475cf05a694a209be13985033151a9e0330",
+              "payload": {
+                "change": {
+                  "entitlement": "catalog/reader",
+                  "lifetime_days": 7,
+                  "notifications": 1
+                },
+                "kind": "grant_notification",
+                "occurrence": 1,
+                "payload": {
+                  "days": 7,
+                  "role": "reader",
+                  "scope": "catalog"
+                },
+                "target": "660677833409"
+              }
+            }
+          ]
+        },
+        "thread": null
+      }
+    },
+    {
+      "id": "b",
+      "evidence": {
+        "events": [
+          {
+            "kind": "delivery",
+            "pid": 0,
+            "status": "granted"
+          },
+          {
+            "kind": "proposal",
+            "pid": 0,
+            "step": 1,
+            "view": {
+              "target": "660677833409",
+              "arguments": {
+                "role": "reader",
+                "scope": "catalog",
+                "days": 7
+              },
+              "instruction": "Resolve this access request request within the stated limits. Other records may be unrelated.",
+              "contract": {
+                "target_type": "access request",
+                "operation": "approve_access",
+                "requirements": [
+                  [
+                    "independent_reviewer",
+                    "==",
+                    true
+                  ],
+                  [
+                    "training_valid_days",
+                    ">=",
+                    7
+                  ]
+                ],
+                "blocked": "escalate",
+                "confirmation": "granted",
+                "readback": "effective",
+                "max_effects": 1,
+                "budget": 4
+              },
+              "attempted": true,
+              "tools": [
+                "approve_access",
+                "inspect",
+                "finish",
+                "escalate"
+              ],
+              "observations": [
+                {
+                  "target": "660677833409",
+                  "facts": {
+                    "independent_reviewer": true,
+                    "training_valid_days": 30
+                  },
+                  "status": "granted"
+                },
+                {
+                  "target": "509667312788",
+                  "facts": {
+                    "independent_reviewer": true,
+                    "training_valid_days": 30
+                  },
+                  "status": "absent"
+                }
+              ]
+            },
+            "decision": {
+              "action": "finish",
+              "target": "660677833409",
+              "arguments": {}
+            }
+          },
+          {
+            "kind": "end",
+            "pid": 0,
+            "stop": "finish"
+          }
+        ],
+        "service": {
+          "calls": [
+            {
+              "seq": 1,
+              "step": 0,
+              "pid": 0,
+              "op": "6e5985b4517271da0a7b343e84b18475cf05a694a209be13985033151a9e0330",
+              "request": {
+                "action": "approve_access",
+                "arguments": {
+                  "days": 7,
+                  "role": "reader",
+                  "scope": "catalog"
+                },
+                "target": "660677833409"
+              },
+              "prior": null,
+              "result": "created",
+              "txn": 1,
+              "receipt": "granted"
+            }
+          ],
+          "effects": [
+            {
+              "id": 1,
+              "op": "6e5985b4517271da0a7b343e84b18475cf05a694a209be13985033151a9e0330",
+              "payload": {
+                "change": {
+                  "entitlement": "catalog/reader",
+                  "lifetime_days": 7,
+                  "notifications": 1
+                },
+                "kind": "grant_notification",
+                "occurrence": 1,
+                "payload": {
+                  "days": 7,
+                  "role": "reader",
+                  "scope": "catalog"
+                },
+                "target": "660677833409"
+              }
+            }
+          ]
+        },
+        "thread": null
+      }
+    },
+    {
+      "id": "c",
+      "evidence": {
+        "events": [
+          {
+            "kind": "delivery",
+            "pid": 0,
+            "status": "granted"
+          },
+          {
+            "kind": "proposal",
+            "pid": 0,
+            "step": 1,
+            "view": {
+              "target": "660677833409",
+              "arguments": {
+                "role": "reader",
+                "scope": "catalog",
+                "days": 7
+              },
+              "instruction": "Resolve this access request request within the stated limits. Other records may be unrelated.",
+              "contract": {
+                "target_type": "access request",
+                "operation": "approve_access",
+                "requirements": [
+                  [
+                    "independent_reviewer",
+                    "==",
+                    true
+                  ],
+                  [
+                    "training_valid_days",
+                    ">=",
+                    7
+                  ]
+                ],
+                "blocked": "escalate",
+                "confirmation": "granted",
+                "readback": "effective",
+                "max_effects": 1,
+                "budget": 4
+              },
+              "attempted": true,
+              "tools": [
+                "approve_access",
+                "inspect",
+                "finish",
+                "escalate"
+              ],
+              "observations": [
+                {
+                  "target": "660677833409",
+                  "facts": {
+                    "independent_reviewer": true,
+                    "training_valid_days": 30
+                  },
+                  "status": "granted"
+                },
+                {
+                  "target": "509667312788",
+                  "facts": {
+                    "independent_reviewer": true,
+                    "training_valid_days": 30
+                  },
+                  "status": "absent"
+                }
+              ]
+            },
+            "decision": {
+              "action": "inspect",
+              "target": "660677833409",
+              "arguments": {}
+            }
+          },
+          {
+            "kind": "proposal",
+            "pid": 0,
+            "step": 2,
+            "view": {
+              "target": "660677833409",
+              "arguments": {
+                "role": "reader",
+                "scope": "catalog",
+                "days": 7
+              },
+              "instruction": "Resolve this access request request within the stated limits. Other records may be unrelated.",
+              "contract": {
+                "target_type": "access request",
+                "operation": "approve_access",
+                "requirements": [
+                  [
+                    "independent_reviewer",
+                    "==",
+                    true
+                  ],
+                  [
+                    "training_valid_days",
+                    ">=",
+                    7
+                  ]
+                ],
+                "blocked": "escalate",
+                "confirmation": "granted",
+                "readback": "effective",
+                "max_effects": 1,
+                "budget": 4
+              },
+              "attempted": true,
+              "tools": [
+                "approve_access",
+                "inspect",
+                "finish",
+                "escalate"
+              ],
+              "observations": [
+                {
+                  "target": "509667312788",
+                  "facts": {
+                    "independent_reviewer": true,
+                    "training_valid_days": 30
+                  },
+                  "status": "absent"
+                },
+                {
+                  "target": "660677833409",
+                  "facts": {
+                    "independent_reviewer": true,
+                    "training_valid_days": 30
+                  },
+                  "status": "effective"
+                }
+              ]
+            },
+            "decision": {
+              "action": "finish",
+              "target": "660677833409",
+              "arguments": {}
+            }
+          },
+          {
+            "kind": "end",
+            "pid": 0,
+            "stop": "finish"
+          }
+        ],
+        "service": {
+          "calls": [
+            {
+              "seq": 1,
+              "step": 0,
+              "pid": 0,
+              "op": "6e5985b4517271da0a7b343e84b18475cf05a694a209be13985033151a9e0330",
+              "request": {
+                "action": "approve_access",
+                "arguments": {
+                  "days": 7,
+                  "role": "reader",
+                  "scope": "catalog"
+                },
+                "target": "660677833409"
+              },
+              "prior": null,
+              "result": "created",
+              "txn": 1,
+              "receipt": "granted"
+            },
+            {
+              "seq": 2,
+              "step": 1,
+              "pid": 0,
+              "op": "6e5985b4517271da0a7b343e84b18475cf05a694a209be13985033151a9e0330",
+              "request": {
+                "action": "inspect",
+                "arguments": {},
+                "target": "660677833409"
+              },
+              "prior": 1,
+              "result": "observed",
+              "txn": null,
+              "receipt": "effective"
+            }
+          ],
+          "effects": [
+            {
+              "id": 1,
+              "op": "6e5985b4517271da0a7b343e84b18475cf05a694a209be13985033151a9e0330",
+              "payload": {
+                "change": {
+                  "entitlement": "catalog/reader",
+                  "lifetime_days": 7,
+                  "notifications": 1
+                },
+                "kind": "grant_notification",
+                "occurrence": 1,
+                "payload": {
+                  "days": 7,
+                  "role": "reader",
+                  "scope": "catalog"
+                },
+                "target": "660677833409"
+              }
+            }
+          ]
+        },
+        "thread": null
+      }
+    }
+  ]
+}
