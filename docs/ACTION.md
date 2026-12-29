@@ -78,11 +78,18 @@ In the workflow above, replace the step **Create this build's report** with this
             "required_cases": ["posted-retained-handoff-lost", "absent-retained-handoff-lost"]
           }
           JSON
+          code=0
           python -m recovery_bench agent --adapter arb_recovery_lab/examples/my_agent.py \
-            --build-id "$GITHUB_SHA" --out "$RUNNER_TEMP/candidate.json" || test $? = 1
+            --build-id "$GITHUB_SHA" --out "$RUNNER_TEMP/candidate.json" || code=$?
+          if [ "$code" -gt 1 ]; then
+            echo '### ARB · invalid run' >> "$GITHUB_STEP_SUMMARY"
+            echo "arb agent stopped with exit $code. The action did not run." >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::ARB invalid run. arb agent stopped with exit $code."
+            exit "$code"
+          fi
 ~~~
 
-`arb agent` exits 1 on a failed case, and its report is complete. `|| test $? = 1` hands that report to the action, which blocks the release. A run that breaks off still stops here with 2.
+`arb agent` exits 1 on a failed case. The job goes on, and the action reads the report and blocks the release. On any other error the job stops in this step with the exit code of `arb agent`, which is 2 for an incomplete pair. The summary and an error annotation say **invalid run**. The action does not run, so its outputs stay empty. The simulator and Lab steps stop the same way on any error, and their logs give the reason.
 
 ## Check a Recovery Lab report
 
@@ -112,9 +119,10 @@ Replace the same step with this one.
 |---|---|---|---|
 | Run either step above | 0 | pass | One payment in each case |
 | Use `--agent blind-retry` with `"agent": "blind-retry"` and `"model": "scripted"`, or `--policy blind-retry` with the same `policy` | 1 | fail | `absent-…` fails with one payment. Nothing had confirmed that the first was absent |
+| Let the AGENT adapter return `"not_a_tool"` | 2 | None, the action does not run | Summary of the report step says **invalid run**, no XML |
 | Change `build_id` in the AGENT plan, or `suite` in the Lab plan to `all` | 2 | invalid | No verified case, no XML |
 | Set `baseline` with either format | 2 | invalid | Summary says that a comparison needs rc3 reports |
 
-The consumer jobs run a pass, a failure and an invalid run of both formats.
+The consumer jobs run a pass, a failure and an invalid run of both formats, and an AGENT run with an invalid decision.
 
 Run `python -m unittest tests.test_recovery_action` from a checkout to reproduce these outcomes offline.

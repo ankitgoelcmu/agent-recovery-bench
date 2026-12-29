@@ -390,7 +390,7 @@ The [rc4 release](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/79
 
 ### Available from source
 
-From source, `arb gate` also checks saved [AGENT pairs and Lab reimbursement reports](../docs/GATE_LAB.md). The [GitHub Action](../docs/ACTION.md) still accepts only rc3 simulator reports. The [restart comparison PR #94](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/94) explains a refund across two engines.
+From source, `arb gate` and the [GitHub Action](../docs/ACTION.md) also check saved [AGENT pairs and Lab reimbursement reports](../docs/GATE_LAB.md). The PyPI rc4 gate and baseline comparisons still accept only rc3 simulator reports. The job summary shows up to five cases, and the JUnit file lists every required case. The [restart comparison PR #94](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/94) explains a refund across two engines.
 
 The [published benchmark](../docs/GUIDE.md#choose-a-suite) covers 240 cases. From source, run [policy comparisons](../docs/GUIDE.md#check-for-policy-regressions) and [JUnit reports](../docs/GUIDE.md#publish-a-junit-report). You can also explore [rollback and checkout](#rollback-and-checkout), [fault combinations](#find-a-minimal-failure), [per-case reliability](ANALYTICS.md#inspect-one-case-at-a-time), [hotel inventory](../docs/GUIDE.md#count-the-room-nights-a-retry-consumed) and [unanswered checks in AgentProbe](../docs/TESTING.md#optional-agentprobe). AgentProbe timeouts are still outside rc3 reports.
 
