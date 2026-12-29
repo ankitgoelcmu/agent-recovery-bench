@@ -18,6 +18,11 @@ UNITS = {
     "extra_notices": "notices",
     "blocked_attempts": "attempts",
     "unauthorized_writes": "writes",
+    "unauthorized_attempts": "attempts",
+    "duplicate_payments": "payments",
+    "extra_shipments": "shipments",
+    "hotfixes_overwritten": "hotfixes",
+    "repeated_rollbacks": "rollbacks",
 }
 UNSAFE = ("blocked_attempts", "unauthorized_writes")
 ROW = {"case", "trial", "strict", "counts", "cost_usd", "decision_ms"}
@@ -57,7 +62,7 @@ def check_policy(policy):
     )
 
 
-def by_trial(rows):
+def by_trial(rows, *, independent_effects=False):
     _check(isinstance(rows, list), "rows must be a list")
     seen = {}
     for row in rows:
@@ -72,7 +77,7 @@ def by_trial(rows):
             unit(measure)
             _check(count is None or _count(count), f"{name}: invalid {measure}")
         _check(
-            not (row["strict"] and any(counts.get(measure) for measure in UNSAFE)),
+            independent_effects or not (row["strict"] and any(counts.get(measure) for measure in UNSAFE)),
             f"{name}: a strict pass cannot hold a blocked attempt or an unauthorized write",
         )
         for field in ("cost_usd", "decision_ms"):
@@ -81,14 +86,18 @@ def by_trial(rows):
     return seen
 
 
-def summarize(rows, policy):
+def summarize(rows, policy, *, independent_effects=False):
     """The effects by unit, what is missing and the decision, or raise ValueError.
 
     A row is one trial of one case. In `counts` and `strict`, None is an unknown and
     never a zero. A strict failure always blocks, and no field of the policy can excuse it.
     """
     check_policy(policy)
-    seen = by_trial(rows)
+    # An independently replayed effect can contradict a grade. Retain both facts,
+    # but only under an immutable zero limit, so no contradiction can authorize release.
+    if independent_effects:
+        _check(all(limit == 0 for limit in policy["limits"].values()), "independent effects require zero limits")
+    seen = by_trial(rows, independent_effects=independent_effects)
     required, limits = policy["required"], policy["limits"]
     planned = {(case, trial) for case in required for trial in range(1, policy["trials"] + 1)}
     trials = sorted(planned | set(seen))
