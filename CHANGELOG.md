@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Inspect local gate support with `arb capabilities --json` from source (#171). Published rc4 still checks rc3 simulator reports only.
+- Generate the paired suite manifest with `python -m arb_recovery_lab.paired_suite --out manifest.json` (#172). It records 40 matched cases and 11 exceptions.
+- [Review a release offline](examples/RELEASE_REVIEW.md) with a local simulator manifest, synthetic policy fixtures and an advisory paired comparison. [Plan a CI pilot](examples/CI_PILOT.md) with an independent team. The examples leave scoring and gate formats unchanged.
+
 - An adapter that exits, also with status 0, leaves an unusable run: `arb run`, the Recovery Lab, its workflows and the sweep return 2 and leave no usable report ([#102](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/102)).
 - [@Nitjsefnie](https://github.com/Nitjsefnie) added [adaptive fault search in #84](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/84) and [offline OpenTelemetry spans in #85](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/85). Search counts confirmation attempts against the budget. The spans separate the agent’s view from the actual effects.
 - `arb plan --workflow refund --suite combined --out plan.json` writes a [release plan from the case catalog](docs/GUIDE.md#write-a-plan-from-the-catalog) for simulator reports, with no report as input ([#109](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/109)).
