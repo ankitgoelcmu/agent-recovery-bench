@@ -1,6 +1,7 @@
 """Local comparisons for a complete, replay-verified ARB recovery laboratory run."""
 
 from collections import defaultdict
+from fractions import Fraction
 from html import escape
 from math import comb, fsum, isfinite
 
@@ -25,6 +26,21 @@ def _measurement(x):
         return type(x) in (int, float) and x >= 0 and isfinite(x)
     except OverflowError:
         return False
+
+
+def pass_k_rate(successes: int, trials: int, k: int) -> Fraction | None:
+    """Exact C(successes, k) / C(trials, k) for one case, or None if undersampled."""
+    if type(k) is not int or k < 1:
+        raise ValueError("k must be a positive integer")
+    if (
+        type(successes) is not int
+        or type(trials) is not int
+        or not 0 <= successes <= trials
+    ):
+        raise ValueError("successes and trials must be nonnegative integers with successes <= trials")
+    if trials < k:
+        return None
+    return Fraction(comb(successes, k), comb(trials, k))
 
 
 def _validate_row(row, key):
@@ -134,18 +150,18 @@ def summarize(report: dict, k: int = 2) -> list[dict]:
     _check(_count(k) and k > 0, "k must be a positive integer")
     m, groups = _group(report)
     n = m["trials"]
-    denominator = comb(n, k) if m["trial_kind"] == "sampled" and n >= k else None
     result = []
     for policy, grid in groups.items():
         rows = list(grid.values())
         grades = [row["grade"] for row in rows]
         passes = sum(g["passed"] for g in grades)
         pass_k = None
-        if denominator:
+        if m["trial_kind"] == "sampled" and n >= k:
             counts = [
                 sum(grid[case, t]["grade"]["passed"] for t in range(1, n + 1)) for case in m["cases"]
             ]
-            pass_k = sum(comb(s, k) for s in counts) / (denominator * len(counts))
+            rates = [pass_k_rate(s, n, k) for s in counts]
+            pass_k = float(sum(rates, Fraction(0, 1)) / len(rates))
         lat = sorted(r["usage"]["latency_ms"] for r in rows if r["usage"]["latency_ms"] is not None)
         cost = [r["usage"]["cost_usd"] for r in rows if r["usage"]["cost_usd"] is not None]
         try:

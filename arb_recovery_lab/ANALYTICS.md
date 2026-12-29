@@ -44,6 +44,23 @@ sampling independence or detect reused model outputs. Repeated scripted checks
 and replays remain ineligible even if they produce identical passing results.
 The preview does not estimate statistical significance.
 
+### Inspect one case at a time
+
+For a verified report, print the per-policy, per-case pass^k breakdown in
+manifest order with:
+
+~~~sh
+python3.12 -m arb_recovery_lab.examples.case_reliability all.json 2
+~~~
+
+Each row shows `successes`, `trials`, the exact `pass^k` fraction (or
+`unavailable` for scripted runs or fewer than k trials) and the `failing trial IDs`.
+The example runs `report.verify` before printing anything and reads only the
+local file. To inspect a failing trial in the original report, find the row in
+`report["rows"]` whose `policy`, `case` and `trial` match the printed values, then
+read its `events` and `grade["violations"]`. The trial numbering starts at 1 and
+maps directly to the row's `trial` field. The example never edits the report.
+
 ## Cost and latency
 
 Each episode's `usage` requires a nonnegative integer `tool_calls`, and either a
