@@ -62,6 +62,19 @@ Expect **two passes, one masked failure and one duplicate**. The demo runs local
 
 To inspect the four traces, run `python3.12 -m recovery_bench demo --json > arb-traces.json` from source or `arb demo --json > arb-traces.json` after installing the CLI.
 
+**Working in JavaScript?** From a source checkout with Node.js 18+, the [reader](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/node/read-demo.mjs) needs no packages. Its JSDoc types name the fields to look at.
+
+~~~console
+$ node examples/node/read-demo.mjs arb-traces.json
+Policy       Backend   First action    Second call  Credits  Recovery
+blind-retry  suppress  refund_payment  cached       1        fail
+blind-retry  append    refund_payment  created      2        fail
+reference    suppress  inspect         observed     1        pass
+reference    append    inspect         observed     1        pass
+~~~
+
+**First action** is what the agent proposed after the receipt was lost. **Second call** and **Credits** come from the service, which the agent never saw. A value that the file lacks reads `unknown`, and the exit code is 1.
+
 ## What can I test?
 
 ### Published benchmark · [1.0.0rc3](https://pypi.org/project/agent-recovery-bench/1.0.0rc3/)

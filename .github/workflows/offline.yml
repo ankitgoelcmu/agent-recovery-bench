@@ -22,6 +22,7 @@ jobs:
           python -m recovery_bench run --adapter examples/examples_policy.py --suite combined --strict
           python scripts/check.py
           python examples/recovery-results/check_counts.py
+          node --test examples/node/read-demo.test.mjs
       - name: Verify Recovery Lab and contributor fixtures from the checkout
         env:
           PYTHONDONTWRITEBYTECODE: "1"

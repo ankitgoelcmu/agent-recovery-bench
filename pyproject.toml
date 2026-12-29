@@ -38,7 +38,7 @@ source-include = [
     "docs/*.md", "arb_recovery_lab/*.md", "legacy/*.py", "examples/*.py",
     "tests/*.py", "scripts/*.py", "scripts/required_tests.txt", "experiments/*.json",
     "examples/bluefold/*.py", "examples/bluefold/refund-suppress.json",
-    "examples/access_approval/*.py", "examples/access_approval/*.json",
+    "examples/access_approval/*.py", "examples/access_approval/*.json", "examples/node/*.mjs",
     "examples/recovery-results/*", ".github/workflows/offline.yml",
     ".github/ISSUE_TEMPLATE/reproduction.md",
 ]

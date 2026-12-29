@@ -28,6 +28,14 @@ The inventory requires 113 tests. A core-only run passes 88 and skips 25 optiona
 
 `arb providers` lists backends. `arb run --config experiments/comparison.json --dry-run` plans without sending requests. Real inference requires explicit `--allow-live` and a local endpoint. Inventory queries such as `arb models` can contact a daemon. Neither is part of verification. Experiment directories have additional exit codes beyond the deterministic [exit codes](../README.md). Code 3 rejects a plan, 4 flags infrastructure failure and 5 indicates an incomplete, locked or unresolved run. Preserve incomplete evidence and inspect before resuming.
 
+## Node.js reader
+
+~~~sh
+node --test examples/node/read-demo.test.mjs
+~~~
+
+It needs Node.js 18 or newer and no packages. One test reads a fresh `recovery_bench demo --json` export and is skipped without Python 3.12.
+
 ## Optional LangGraph
 
 Dependency setup needs a populated cache or package index. Use the pinned set for verification. The `langgraph` package extra also exposes both direct dependencies.
