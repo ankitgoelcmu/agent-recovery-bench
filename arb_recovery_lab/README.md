@@ -370,6 +370,8 @@ The 16 core cases miss the same four. Add `stale`, `competing-worker` and `delay
 
 ## Benchmark roadmap
 
+**P0 build order** · [Freeze the suite #90](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/90) and [build the repeatable runner #91](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/91) in parallel. Start the runner with scripted fixtures. Then integrate verified results into the maintainer-led [Production Reliability Scorecard #150](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150).
+
 The [Inspect adapter #137](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/137) is under review. Coordinate with the contributor on [unanswered checks #47](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/47) before starting.
 
 **[What to pick next](../README.md#what-to-pick-next)** · P0 covers the scorecard, workflow CI, unanswered inspections and team pilots. P1 covers adoption tools, adapters and reproducible evidence. P2 covers later integrations and research. P3 holds new cases and runtime enforcement.
@@ -448,12 +450,13 @@ Report each milestone as a count out of teams that started. Separate setup under
 
 ### Contributor tasks
 
-**First contribution** · Choose [Scorecard guide #149](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/149), [result challenge guide #96](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/96), or [LangGraph adapter #71](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/71). [Ready to pick](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22ready%20to%20pick%22) lists tasks with no blocking dependency. Check for a claim or an open PR before starting.
+[Cancellation effects #125](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/125) has a contributor.
+
+**First contribution** · [Good first issues](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aopen%20is%3Aissue%20label%3A%22good%20first%20issue%22%20-label%3A%22in%20progress%22%20-label%3A%22on%20hold%22) are scoped for a day. [Ready to pick](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22ready%20to%20pick%22) lists tasks with no blocking dependency. Check for a claim or an open PR before starting.
 
 | Priority | Task | Acceptance check |
 |---|---|---|
 | P1 | [Hotel report #124](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/124) | Reject an edited grade before printing room nights. |
-| P1 | [Cancellations #125](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/125) | Count extra vouchers and stock released twice. |
 | P1 | [Deployment updates #126](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/126) | Show when a rollback overwrote a newer hotfix. |
 | P1 | [Upgrade replay #131](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/131) | Resume a booking started by the previous build. |
 
