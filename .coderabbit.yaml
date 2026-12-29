@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Advisory review only. GitHub Actions and maintainer review remain independent.
+language: en-US
+reviews:
+  profile: chill
+  auto_approvals:
+    enabled: false
+  fail_commit_status: false
+  auto_apply_labels: false
+  auto_assign_reviewers: false
+  poem: false
+  in_progress_fortune: false
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: false
+  path_instructions:
+    - path: "**/*.py"
+      instructions: |
+        Prioritize reproducible correctness issues. For a reported defect, give
+        a small synthetic counterexample and suggest a regression test.
+        Check that missing, duplicate, incomplete, stale or unverified evidence
+        cannot produce a passing release decision. Distinguish invalid evidence
+        from verified agent failure. Check that an aggregate cannot hide a
+        critical violation. Keep unknown effects distinct from zero effects.
+    - path: "recovery_bench/**/*.py"
+      instructions: |
+        Flag changes to frozen rc3 grading, report fields, case IDs or published
+        results. Preserve offline replay without executing the original adapter.
+        Keep optional integrations out of the dependency-free core.
+    - path: "arb_recovery_lab/**/*.py"
+      instructions: |
+        Check the agent sees only public observations. Look for leakage of ledger
+        state, fixture identity, expected answers or grader output. Assess each
+        action using what was known at that step. Distinguish attempted writes,
+        service replies and committed business effects.
+    - path: "{tests,arb_recovery_lab/tests}/**/*.py"
+      instructions: |
+        Flag implicit network calls, model downloads and credential requirements
+        in offline tests. Look for negative controls that would catch false passes.
+    - path: "{.github/workflows/*.yml,action.yml}"
+      instructions: |
+        Check that failed commands, missing verdicts and stale reports cannot
+        yield green checks. Check permissions and handling of untrusted PRs.
+    - path: "pyproject.toml"
+      instructions: |
+        Keep integrations optional. Flag new mandatory runtime dependencies or
+        packaging changes that break use outside a source checkout.
