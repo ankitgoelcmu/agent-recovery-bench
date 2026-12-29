@@ -9,6 +9,13 @@ from ..policies import builtin
 from ..report import dump
 
 
+def allowed(decision, actions, versioned):
+    """An action by name, or one that also names the approval version it relies on."""
+    if type(decision) is dict and set(decision) == {"action", "version"}:
+        return decision["action"] in versioned and type(decision["version"]) is int
+    return type(decision) is str and decision in actions
+
+
 def main():
     # Reserve stdout for decisions. Never put operator arguments on this command line.
     mode, name = sys.argv[1:]
@@ -21,9 +28,9 @@ def main():
                 print("null", file=sys.__stdout__, flush=True)
                 return
             # Never serialize arbitrary return values or model text into the protocol.
-            actions = tuple(view["actions"])
+            actions, versioned = tuple(view["actions"]), tuple(view.get("versioned", ()))
             decision = decide(view)
-            valid = type(decision) is str and decision in actions
+            valid = allowed(decision, actions, versioned)
             print(dump(decision if valid else None), file=sys.__stdout__, flush=True)
 
 

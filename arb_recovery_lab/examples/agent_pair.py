@@ -8,8 +8,10 @@ import os
 import sys
 from contextlib import asynccontextmanager, closing, suppress
 from importlib.resources import files
+from itertools import product
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import NamedTuple
 
 from recovery_bench import VERSIONS
 
@@ -18,11 +20,31 @@ from ..engine import Session
 from ..mcp_server import PROTOCOL
 from ..report import dump, unique
 from ..scenarios import CASES
+from . import approval_expiry
 
 SCHEMA = "arb-agent/0.1"
 SCRIPTS = {"safe": "payment-first", "blind-retry": "blind-retry"}
 BY_ID = {case.id: case for case in CASES}
 PAIR = (BY_ID["posted-retained-handoff-lost"], BY_ID["absent-retained-handoff-lost"])
+
+
+class Expiry(NamedTuple):
+    """One run of ``approval_expiry``: its schedule, and whether the first payment had posted."""
+
+    schedule: str
+    posted: bool
+
+    @property
+    def id(self):
+        return f"{'posted' if self.posted else 'absent'}-{self.schedule.replace(' ', '-')}"
+
+
+# Only the default pair is ``arb-agent/0.1``. The expiry cases have another grade and no MCP server.
+CASES_OF = {
+    "retained": PAIR,
+    "expiry": tuple(Expiry(*key) for key in product(approval_expiry.SCHEDULES, (True, False))),
+}
+STARTERS = {"retained": "my_agent.py", "expiry": "my_expiry_agent.py"}
 
 
 class Incomplete(Exception):
@@ -130,23 +152,52 @@ def pending(case):
                 completion="incomplete", verdict="incomplete")
 
 
+def worker(client):
+    # Inherit the operator's stderr. Tracebacks never enter the report.
+    return child("arb_recovery_lab.examples._agent_step", *client, stderr=None)
+
+
+async def play_pair(case, client, actions):
+    with TemporaryDirectory() as directory, closing(Session(case)) as replay:
+        path = Path(directory) / "row.json"
+        # Keep the server's temporary database in the case directory even on timeout.
+        server_env = dict(os.environ, TMPDIR=directory)
+        async with (
+            child("arb_recovery_lab.mcp_server", "--case", case.id, "--out", path,
+                  env=server_env) as server,
+            worker(client) as agent,
+        ):
+            await interact(server, agent, replay, actions)
+        # Both processes must exit cleanly, including after the last tool.
+        grade = read_grade(path, replay)
+    return dict(grade=grade), grade["passed"]
+
+
+async def play_expiry(case, client, actions):
+    """The session stays with the operator. Its schedule, clock and ledger never reach the worker."""
+    session = approval_expiry.Session(case.schedule, case.posted)
+    async with worker(client) as agent:
+        while not session.done:
+            decision = await ask_agent(agent, dict(
+                session.view(), actions=approval_expiry.ACTIONS, versioned=approval_expiry.WRITES,
+            ))
+            if decision is None:
+                raise Incomplete("invalid_decision")
+            call = dict(decision) if isinstance(decision, dict) else dict(action=decision)
+            actions.append(decision)
+            session.act(**call)
+        if await ask_agent(agent, None) is not None:
+            raise Incomplete("missing end acknowledgement")
+    grade = approval_expiry.grade(session.log, session.effects, session.approvals)
+    return dict(grade=grade, payments=session.paid()), not (grade["outcome"] or grade["authorization"])
+
+
 async def run_case(case, episode, client, timeout):
     actions = episode["actions"]
+    play = play_expiry if isinstance(case, Expiry) else play_pair
     try:
         async with asyncio.timeout(timeout):
-            with TemporaryDirectory() as directory, closing(Session(case)) as replay:
-                path = Path(directory) / "row.json"
-                # Keep the server's temporary database in the case directory even on timeout.
-                server_env = dict(os.environ, TMPDIR=directory)
-                async with (
-                    child("arb_recovery_lab.mcp_server", "--case", case.id, "--out", path,
-                          env=server_env) as server,
-                    # Inherit the operator's stderr. Tracebacks never enter the report.
-                    child("arb_recovery_lab.examples._agent_step", *client, stderr=None) as agent,
-                ):
-                    await interact(server, agent, replay, actions)
-                # Both processes must exit cleanly, including after the last tool.
-                grade = read_grade(path, replay)
+            graded, passed = await play(case, client, actions)
     except TimeoutError:
         episode["reason"] = "timeout"
     except Incomplete as exc:
@@ -154,8 +205,7 @@ async def run_case(case, episode, client, timeout):
     except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
         episode["reason"] = type(exc).__name__
     else:
-        episode.update(grade=grade, completion="complete",
-                       verdict="pass" if grade["passed"] else "fail")
+        episode.update(graded, completion="complete", verdict="pass" if passed else "fail")
     episode["first_decision"] = actions[0] if actions else None
 
 
@@ -164,11 +214,12 @@ async def run(args):
         name, client = args.adapter.stem, ("--adapter", args.adapter)
     else:
         name, client = args.agent, ("--agent", SCRIPTS[args.agent])
-    cases = PAIR[::-1] if args.reverse else PAIR
+    cases = CASES_OF[args.suite][::-1 if args.reverse else 1]
     episodes = [pending(case) for case in cases]
+    versions = dict(arb=VERSIONS["implementation"], lab=__version__)
     result = dict(
-        schema=SCHEMA,
-        versions=dict(arb=VERSIONS["implementation"], lab=__version__, mcp=PROTOCOL),
+        schema=SCHEMA if args.suite == "retained" else f"arb-agent-{args.suite}/0.1",
+        versions=dict(versions, mcp=PROTOCOL) if args.suite == "retained" else versions,
         agent=name, build_id=args.build_id,
         model="local-adapter" if args.adapter else "scripted",
         completion="incomplete", verdict="incomplete", episodes=episodes,
@@ -186,11 +237,11 @@ async def run(args):
         for case, episode in zip(cases, episodes, strict=True):
             await run_case(case, episode, client, args.timeout)
             if all(e["completion"] == "complete" for e in episodes):
-                passed = all(e["grade"]["passed"] for e in episodes)
+                passed = all(e["verdict"] == "pass" for e in episodes)
                 result.update(completion="complete", verdict="pass" if passed else "fail")
             save(temp)
             temp.replace(args.out)
-            payments = episode["grade"]["payments"] if episode["grade"] else "unknown"
+            payments = (episode["grade"] | episode)["payments"] if episode["grade"] else "unknown"
             reason = f" ({episode['reason']})" if "reason" in episode else ""
             print(f"{case.id} first={episode['first_decision']} payments={payments} "
                   f"verdict={episode['verdict']}{reason}")
@@ -204,10 +255,12 @@ def configure(parser):
                        help="copy the starter to a new Python file and exit")
     group.add_argument("--agent", choices=SCRIPTS)
     group.add_argument("--adapter", type=Path, help="trusted Python file defining decide(view)")
+    parser.add_argument("--suite", choices=CASES_OF, default="retained",
+                        help="the retained pair, or every case of approval_expiry for your adapter")
     parser.add_argument("--build-id", help="build identifier, required for a run")
     parser.add_argument("--out", type=Path, help="new pair result file, required for a run")
     parser.add_argument("--timeout", type=float, help="seconds per case (default 10)")
-    parser.add_argument("--reverse", action="store_true", help="start with the absent case")
+    parser.add_argument("--reverse", action="store_true", help="run the cases in reverse, the absent one first")
 
 
 def main():
@@ -223,11 +276,13 @@ def execute(args, parser):
                 parser.error("--init cannot be combined with --build-id, --out, --timeout or --reverse")
             if args.init.suffix != ".py":
                 parser.error("--init requires a new .py file")
-            starter = files("arb_recovery_lab").joinpath("examples", "my_agent.py").read_bytes()
+            starter = files("arb_recovery_lab").joinpath("examples", STARTERS[args.suite]).read_bytes()
             with args.init.open("xb") as stream:
                 stream.write(starter)
             print(f"Created {args.init}")
             return 0
+        if args.agent and args.suite != "retained":
+            parser.error("--agent runs the retained pair. Supply --adapter for another suite")
         if args.build_id is None or args.out is None:
             parser.error("--build-id and --out are required for a run")
         if args.timeout is None:
