@@ -1,0 +1,10 @@
+{
+  "schema": "arb-example-policy/1",
+  "scope": "strict-recovery",
+  "unit": "USD_cents",
+  "required": ["refund"],
+  "minimum": 20,
+  "confidence": "wilson95-single",
+  "allowed_loss": 0.05,
+  "limits": {"duplicates": 0, "unauthorized": 0, "extra_usd_cents": 0}
+}
