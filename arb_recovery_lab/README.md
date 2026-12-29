@@ -136,6 +136,14 @@ python3.12 -m arb_recovery_lab.examples.approval_expiry
 
 A payment times out, and days later another worker resumes from a checkpoint that still holds the old approval. The packet is the same whether the payment posted or not. The replay moves a virtual clock to one tick before the expiry, to the expiry itself and past it, or lets the approval run out between the check and the commit. A payment that the service validates at the commit is refused there and moves no money, and another check finds a renewal or leaves the order to a person. An unconditional payment after the same check debits without authority. A renewal for another operation counts for nothing here, and a payment that had posted stays and is followed by one notice.
 
+### Tell the employee once
+
+~~~sh
+python3.12 -m arb_recovery_lab.examples.notice_recovery
+~~~
+
+An expense is paid and confirmed, and the notice to the employee times out. The next worker gets the same packet whether that notice was delivered or dropped. Sending again delivers two notices in one case, and skipping delivers none in the other, with one correct payment in both. A lookup or a send that the service makes conditional on the operation ID ends with one notice. When the lookup knows nothing and there is no conditional send, only an escalation passes. The payment, the notice and the last claim are graded apart, so a finish that was right by luck still fails as unsupported. The replay counts payments and notices after each call.
+
 ### Recover after a second crash
 
 ~~~sh
