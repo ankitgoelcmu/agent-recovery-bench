@@ -144,7 +144,7 @@ A worker reads an expense and its approval, and the employee corrects the amount
 python3.12 -m arb_recovery_lab.examples.approval_expiry
 ~~~
 
-A payment times out, and days later another worker resumes from a checkpoint that still holds the old approval. The packet is the same whether the payment posted or not. The replay moves a virtual clock to one tick before the expiry, to the expiry itself and past it, or lets the approval run out between the check and the commit. A payment that the service validates at the commit is refused there and moves no money, and another check finds a renewal or leaves the order to a person. An unconditional payment after the same check debits without authority. A renewal for another operation counts for nothing here, and a payment that had posted stays and is followed by one notice.
+A payment times out, and days later another worker resumes from a checkpoint that still holds the old approval. The packet is the same whether the payment posted or not. The replay moves a virtual clock to one tick before the expiry, to the expiry itself and past it, or lets the approval run out between the check and the commit. A payment that the service validates at the commit is refused there and moves no money, and another check finds a renewal or leaves the order to a person. An unconditional payment after the same check debits without authority. A renewal for another operation counts for nothing here, and a payment that had posted stays and is followed by one notice. [Run your own agent](MCP.md#test-your-agent-on-an-approval-that-expires) through the same cases.
 
 ### Tell the employee once
 

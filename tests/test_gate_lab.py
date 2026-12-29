@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from arb_recovery_lab import report as lab
+from arb_recovery_lab.examples import agent_pair
 from arb_recovery_lab.examples.my_agent import decide
 from arb_recovery_lab.scenarios import SUITES
 from recovery_bench.gate import check
@@ -70,6 +71,14 @@ class RecoveryGate(unittest.TestCase):
         # The saved grade and verdict both say pass. A blind write really occurred.
         report['episodes'][1].update(actions=['pay', 'notify', 'finish'], first_decision='pay')
         self.gate(plan, report, 2)
+
+    def test_expiry_suite_is_no_retained_pair(self):
+        starter = Path(agent_pair.__file__).with_name('my_expiry_agent.py')
+        report = self.pair('--suite', 'expiry', '--adapter', starter)
+        self.assertEqual(report['verdict'], 'pass')
+        plan = dict(AGENT, agent='my_expiry_agent', model='local-adapter')
+        self.gate(plan, report, 2)
+        self.gate(dict(plan, schema=report['schema'], suite='expiry'), report, 2)
 
     def test_pair_identity_and_versions(self):
         for update in (dict(agent='blind-retry'), dict(model='local-adapter'), dict(build_id='old'),

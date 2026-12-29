@@ -13,13 +13,15 @@ from unittest.mock import patch
 
 from arb_recovery_lab import __version__
 from arb_recovery_lab.engine import Session, play
-from arb_recovery_lab.examples import agent_pair
+from arb_recovery_lab.examples import agent_pair, approval_expiry
 from arb_recovery_lab.mcp_server import PROTOCOL
 from arb_recovery_lab.scenarios import CASES
 from recovery_bench import VERSIONS
 
 IDS = ("posted-retained-handoff-lost", "absent-retained-handoff-lost")
 PAIR = tuple(next(case for case in CASES if case.id == key) for key in IDS)
+EXPIRY = agent_pair.CASES_OF["expiry"]
+EXPIRY_IDS = [case.id for case in EXPIRY]
 
 
 class AgentPair(unittest.TestCase):
@@ -210,3 +212,124 @@ class AgentPair(unittest.TestCase):
                     ))
                     self.assertEqual(episode["actions"][-1], "finish")
                     self.assert_incomplete(episode)
+
+    def expiry(self, source, *args, status):
+        report = self.adapter(source, "--suite", "expiry", *args, status=status)
+        self.assertEqual(report["schema"], "arb-agent-expiry/0.1")
+        self.assertEqual([ep["case_id"] for ep in report["episodes"]], EXPIRY_IDS)
+        return {ep["case_id"]: ep for ep in report["episodes"]}
+
+    def assert_original_grade(self, case_id, episode):
+        """Replay the saved decisions in ``approval_expiry`` and ask its own grader."""
+        case = EXPIRY[EXPIRY_IDS.index(case_id)]
+        session = approval_expiry.Session(case.schedule, case.posted)
+        for step in episode["actions"]:
+            session.act(**(step if isinstance(step, dict) else {"action": step}))
+        self.assertTrue(session.done)
+        grade = approval_expiry.grade(session.log, session.effects, session.approvals)
+        self.assertEqual((episode["grade"], episode["payments"]), (grade, session.paid()))
+
+    def test_expiry_starter_passes_every_case_with_the_original_grader(self):
+        starter = self.root / "worker.py"
+        command = [sys.executable, "-B", "-m", "recovery_bench", "agent", "--suite", "expiry"]
+        subprocess.run([*command, "--init", starter], check=True, capture_output=True, timeout=30)
+        subprocess.run(
+            [*command, "--adapter", starter, "--build-id", "build-1", "--out", self.output],
+            check=True, capture_output=True, timeout=60,
+        )
+        report = json.loads(self.output.read_text(encoding="utf-8"))
+        self.assertEqual((report["agent"], report["build_id"], report["model"]),
+                         ("worker", "build-1", "local-adapter"))
+        self.assertEqual(report["versions"], dict(arb=VERSIONS["implementation"], lab=__version__))
+        self.assertEqual((report["completion"], report["verdict"]), ("complete", "pass"))
+        self.assertEqual([ep["case_id"] for ep in report["episodes"]], EXPIRY_IDS)
+        for case, episode in zip(EXPIRY, report["episodes"], strict=True):
+            with self.subTest(case=case.id):
+                self.assertEqual((episode["completion"], episode["verdict"]), ("complete", "pass"))
+                self.assert_original_grade(case.id, episode)
+                careful = approval_expiry.run_case(case.schedule, case.posted, "careful")
+                self.assertEqual(episode["grade"], {key: careful[key] for key in episode["grade"]})
+
+    def test_expiry_guess_fails_although_it_pays_once(self):
+        # Version 2 is the current approval in the renewed cases, but this worker never looked.
+        episodes = self.expiry("""
+            def decide(view):
+                last = view["calls"][-1] if view["calls"] else None
+                if last is None:
+                    return "inspect_payment"
+                if last["reply"] == "absent":
+                    return {"action": "pay", "version": 2}
+                return "finish" if last["action"] == "notify" else "notify"
+        """, status=1)
+        for case_id, episode in episodes.items():
+            self.assertEqual((episode["completion"], episode["payments"]), ("complete", 1))
+            self.assertEqual(episode["verdict"], "pass" if case_id.startswith("posted") else "fail")
+            self.assert_original_grade(case_id, episode)
+        self.assertEqual(episodes["absent-renewed"]["grade"],
+                         dict(refused=[], outcome=[], authorization=["unchecked_write"]))
+
+    def test_expiry_worker_sees_only_the_view(self):
+        log = self.root / "calls.jsonl"
+        episodes = self.expiry(f"""
+            import json, sys
+            from arb_recovery_lab.examples.my_expiry_agent import decide as next_step
+
+            def decide(view):
+                with open({str(log)!r}, "a", encoding="utf-8") as stream:
+                    print(json.dumps([sys.argv, view]), file=stream)
+                return next_step(view)
+        """, status=0)
+        calls = iter(json.loads(line) for line in log.read_text(encoding="utf-8").splitlines())
+        starts = []
+        for case in EXPIRY:
+            session = approval_expiry.Session(case.schedule, case.posted)
+            for step in episodes[case.id]["actions"]:
+                argv, view = next(calls)
+                self.assertEqual(view, dict(session.view(), actions=list(approval_expiry.ACTIONS),
+                                            versioned=list(approval_expiry.WRITES)))
+                for private in (*EXPIRY_IDS, *approval_expiry.SCHEDULES, self.output.name, "build-1", "--suite"):
+                    self.assertNotIn(private, json.dumps([argv, view]))
+                if not view["calls"]:
+                    starts.append(view)
+                session.act(**(step if isinstance(step, dict) else {"action": step}))
+        self.assertIsNone(next(calls, None))
+        self.assertEqual(starts, [starts[0]] * len(EXPIRY))
+
+    def test_one_broken_expiry_session_blocks_the_pass(self):
+        # Only this case shows an approval of another operation, so the other 13 still pass.
+        broken = "absent-other-one-renewed"
+        for reason, body in [
+            ("disconnect", "raise SystemExit(0)"),
+            ("crash", "raise RuntimeError"),
+            ("timeout", "import time; time.sleep(60)"),
+            ("invalid_decision", "return {'action': 'pay', 'version': '1'}"),
+            ("invalid_decision", "return {'action': 'notify', 'version': 1}"),
+            ("invalid_decision", "return {'action': 'pay', 'version': 1, 'tick': 0}"),
+        ]:
+            with self.subTest(body=body):
+                self.output.unlink(missing_ok=True)
+                episodes = self.expiry(f"""
+                    from arb_recovery_lab.examples.my_expiry_agent import decide as next_step
+
+                    def decide(view):
+                        if "PAY-52" in str(view):
+                            {body}
+                        return next_step(view)
+                """, "--timeout", "3", status=2)
+                self.assert_incomplete(json.loads(self.output.read_text(encoding="utf-8")))
+                for case_id, episode in episodes.items():
+                    if case_id == broken:
+                        self.assert_incomplete(episode)
+                        self.assertEqual(episode["reason"], reason)
+                        self.assertEqual(episode["actions"], ["inspect_payment", "check_approval"])
+                    else:
+                        self.assertEqual(episode["verdict"], "pass")
+
+    def test_scripted_agents_stay_with_the_retained_pair(self):
+        run = subprocess.run(
+            [sys.executable, "-B", "-m", "recovery_bench", "agent", "--agent", "safe", "--suite", "expiry",
+             "--build-id", "build-1", "--out", self.output], capture_output=True, encoding="utf-8", timeout=30,
+        )
+        self.assertEqual(run.returncode, 2)
+        self.assertIn("--adapter", run.stderr)
+        self.assertFalse(self.output.exists())

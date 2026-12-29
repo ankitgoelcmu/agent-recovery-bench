@@ -3,6 +3,7 @@
 ## Unreleased
 
 - [@Nitjsefnie](https://github.com/Nitjsefnie) added [adaptive fault search in #84](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/84) and [offline OpenTelemetry spans in #85](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/85). Search counts confirmation attempts against the budget. The spans separate the agent’s view from the actual effects.
+- `arb agent --suite expiry --adapter worker.py` runs a team's own agent through [every case of the approval expiry example](arb_recovery_lab/MCP.md#test-your-agent-on-an-approval-that-expires) with its original grader ([#87](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/87)). The retained pair stays the default.
 - [#98](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/98) documents the [lucky retry study](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/main/docs/lucky-retry). The question of when a service guarantee justifies a retry remains open in [#97](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/97). No grades or published results changed.
 - [#99](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/99) adds [release plans for saved AGENT pairs and Recovery Lab reimbursement reports](docs/GATE_LAB.md). Only the current source supports all three formats. The published rc4 gate and the GitHub Action still accept only rc3 simulator reports.
 

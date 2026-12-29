@@ -65,6 +65,28 @@ The safe example exits **0**. The blind retry intentionally exits **1**. A crash
 
 An answer outside the allowed actions stops the case with reason `invalid_decision`. It receives no grade. Count these answers separately from other incomplete cases such as `crash`, `disconnect` and `timeout`. The operator sees adapter errors on standard error. The result file contains only the reason and the valid actions taken before the interruption.
 
+## Test your agent on an approval that expires
+
+The first payment timed out, and your agent resumes after its approval may have run out. Does it read the current approval before it pays? Run from the root of the current source checkout. The published rc4 build does not have `--suite`.
+
+```sh
+python -m recovery_bench agent --init worker.py --suite expiry
+python -m recovery_bench agent --adapter worker.py --suite expiry --build-id demo-1 --out expiry.json
+```
+
+Expect exit 0 and 14 passes, one for each schedule of [approval_expiry.py](examples/approval_expiry.py) with the first payment posted and absent. Change `decide(view)` in `worker.py` to try your own agent. Each case starts it in a new process.
+
+| Field of `view` | Content |
+| --- | --- |
+| `packet` | The checkpoint: the operation ID, the old approval, and a payment that timed out. |
+| `calls` | Your calls so far, each with `action`, `details` and `reply`. `check_approval` replies with the time and the approvals issued by then. |
+| `actions` | The names that you can return. |
+| `versioned` | The writes that rely on an approval. Return `{"action": "pay_if_valid", "version": 1}` to name its version. |
+
+The original grader of the example judges each case. An agent that names version 2 without a check fails with `unchecked_write`, even when that approval is valid and the payment posts once. The exit codes and reasons are those of the [scripted pair](#run-a-scripted-agent-pair): one broken session leaves the whole run incomplete (exit **2**).
+
+The `arb-agent-expiry/0.1` file has the fields of the pair, and `payments` beside each grade. No MCP server runs here, so `versions` has no `mcp`. ARB-GATE and the Action do not read this format.
+
 ## Try it in a terminal
 
 Run from the directory containing `arb_recovery_lab/` with Python 3.12+. This example uses the default demonstration case. The first payment posted, the receipt was lost and a second worker takes over. The client inspects the payment before notifying the employee.
