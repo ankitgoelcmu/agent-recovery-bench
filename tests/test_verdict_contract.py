@@ -148,8 +148,12 @@ class VerdictContract(unittest.TestCase):
 
         incomplete = self.agent('safe')
         incomplete['episodes'].pop()
-        incomplete['agent'] = 'PRIVATE_MARKER'
         result, parsed = self.gate('agent', 'incomplete_pair', safe_plan, incomplete)
+        self.assertNotIn('agent', parsed)
+
+        private_marker = self.agent('safe')
+        private_marker['agent'] = 'PRIVATE_MARKER'
+        result, parsed = self.gate('agent', 'incomplete_pair', safe_plan, private_marker)
         self.assertNotIn('PRIVATE_MARKER', result.stdout)
         self.assertNotIn('agent', parsed)
 
@@ -167,8 +171,12 @@ class VerdictContract(unittest.TestCase):
 
         incomplete = self.lab_report('payment-first')
         incomplete['rows'] = [row for row in incomplete['rows'] if row['trial'] == 1]
-        incomplete['manifest']['policies'] = ['PRIVATE_MARKER']
         result, parsed = self.gate('lab', 'missing_trial', plan, incomplete)
+        self.assertNotIn('policy', parsed)
+
+        private_marker = self.lab_report('payment-first')
+        private_marker['manifest']['policies'] = ['PRIVATE_MARKER']
+        result, parsed = self.gate('lab', 'missing_trial', plan, private_marker)
         self.assertNotIn('PRIVATE_MARKER', result.stdout)
         self.assertNotIn('policy', parsed)
 
