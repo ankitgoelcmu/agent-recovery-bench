@@ -14,11 +14,61 @@ from .scenarios import canonical, manifest, SUITES
 from .validation import require, same
 
 
+def capabilities():
+    """Identify the running CLI, independently of the frozen report version."""
+    from hashlib import sha256
+    from importlib import metadata
+    import tomllib
+
+    from arb_recovery_lab import report, workflows
+    from arb_recovery_lab.examples import agent_pair
+    from arb_recovery_lab.scenarios import SUITES as lab_suites
+
+    root = Path(__file__).resolve().parents[1]
+    project = root / 'pyproject.toml'
+    revision = None
+    if project.is_file() and (root / 'scripts/check_dist.py').is_file():
+        origin = 'source'
+        version = tomllib.loads(project.read_text(encoding='utf8'))['project']['version']
+        if (root / '.git').exists():
+            try:
+                result = subprocess.run(
+                    ['git', '-C', str(root), 'rev-parse', '--verify', 'HEAD'],
+                    capture_output=True, text=True, timeout=3, check=True)
+                revision = result.stdout.strip()
+            except (OSError, subprocess.SubprocessError):
+                pass
+    else:
+        origin = 'installed'
+        version = metadata.version('agent-recovery-bench')
+
+    # Same relative names and bytes in both wheels and the source tree.
+    # Exclude tests, which are intentionally absent from the installed Lab.
+    files = {}
+    for package in ('recovery_bench', 'arb_recovery_lab'):
+        for path in (root / package).rglob('*.py'):
+            relative = path.relative_to(root)
+            if 'tests' not in relative.parts and not path.is_symlink():
+                files[relative.as_posix()] = sha256(path.read_bytes()).hexdigest()
+    return dict(
+        schema='arb-capabilities/1', distribution='agent-recovery-bench',
+        version=version, origin=origin, revision=revision,
+        code_sha256=sha256(canonical(files).encode()).hexdigest(),
+        gate_contract=1,
+        readers=dict(
+            simulator=dict(versions=VERSIONS, engine='sim'),
+            agent=dict(schema=agent_pair.SCHEMA, suites=['retained']),
+            lab=dict(schema=report.SCHEMA, suites=sorted(lab_suites)),
+            workflows=dict(schema=workflows.SCHEMA, domains=sorted(workflows.DOMAINS))))
+
+
 def parser():
     p = argparse.ArgumentParser(prog='arb', description=__doc__)
     p.add_argument('--version', action='version',
                    version=f"ARB 1.0.0rc4 (report implementation {VERSIONS['implementation']})")
     sub = p.add_subparsers(dest='command', required=True)
+    caps = sub.add_parser('capabilities', help='Identify the local build and supported gate reports')
+    caps.add_argument('--json', action='store_true', required=True, help='Write machine-readable JSON')
     demo = sub.add_parser('demo', help='Compare retry and inspection after a hidden refund')
     from . import gate
     from arb_recovery_lab.examples import agent_pair
@@ -111,6 +161,9 @@ def execute(args):
     if hasattr(args, 'handle'):
         return args.handle(args, args.command_parser)
     cmd = args.command
+    if cmd == 'capabilities':
+        print(canonical(capabilities()))
+        return 0
     if cmd == 'demo':
         from .demo import examples, lucky, render
         rows = examples()
