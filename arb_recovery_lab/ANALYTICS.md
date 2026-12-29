@@ -14,7 +14,7 @@ timing boundaries with the run. The report must include every policy × case × 
 combination exactly once, with trials numbered from 1. A missing row, invalid metric,
 or inconsistent case definition invalidates the comparison. The checker cannot
 detect a deliberately trimmed manifest. Confirm the case list against the frozen
-suite before accepting a submission. An unavailable run should be disclosed and
+suite [before accepting a submission](#check-a-submission-before-comparing-it). An unavailable run should be disclosed and
 investigated rather than quietly omitted.
 
 - **Strict pass** counts the grader's passing episodes. A justified escalation can
@@ -69,6 +69,36 @@ The table reports the sum of tool calls, nearest-rank p50 and p95 latency and
 the sum of known costs. Each measurement has its own coverage denominator. Zero
 means a measured zero. A dash means there is no measurement. A partial cost sum
 is not an estimate for the missing rows.
+
+## Check a submission before comparing it
+
+A submission is a report and a small file that declares how it was made. The
+[sample](examples/submission.json) lists every field: the ARB revision, suite,
+policy and its version, framework, model configuration or null, trial kind,
+trials, budget and rerun command. From a clean checkout, make the sample's report
+and check both files. The reviewer selects the configuration on the command line.
+
+~~~sh
+python3.12 -m arb_recovery_lab run --suite all --adapter arb_recovery_lab/examples/my_agent.py --label my-agent --out report.json
+python3.12 -m arb_recovery_lab.examples.submission_check arb_recovery_lab/examples/submission.json report.json --suite all --trials 1 --kind scripted --revision d7d989f439ee05855811b449c861f23022aec418
+~~~
+
+| Answer | What it means | Exit |
+|---|---|---:|
+| Evidence rejected | The report does not replay, or it differs from what the submission declares | 2 |
+| Comparison refused | The evidence holds, but the run is not the selected one. Missing, extra and changed cases are named, and no score is shown | 1 |
+| Comparison compatible | Same cases, trials, trial kind, budget, claim and revision as selected | 0 |
+
+A custom report with 29 of the 30 cases is honest evidence and still no entry for
+`all`. A run without a model is a regression control: it cannot claim sampled
+reliability. The files are read as data. The check imports no adapter, opens no
+link and never runs the declared command.
+
+None of the answers is a reproduction. An independent reviewer still has to check
+out the declared revision, read the command and run it with the same agent. The
+sample's two reports are then equal byte for byte. The policy version, the model,
+independent sampling, latency and cost remain the submitter's statements. Keep
+credentials and private traces out of both files.
 
 ## Before publishing a comparison
 

@@ -1,0 +1,13 @@
+{
+  "schema": "arb-submission/0.1",
+  "arb_revision": "d7d989f439ee05855811b449c861f23022aec418",
+  "suite": "all",
+  "policy": "adapter/my-agent",
+  "version": "1",
+  "framework": "none",
+  "model": null,
+  "trial_kind": "scripted",
+  "trials": 1,
+  "budget": 14,
+  "command": "python3.12 -m arb_recovery_lab run --suite all --adapter arb_recovery_lab/examples/my_agent.py --label my-agent --out report.json"
+}
