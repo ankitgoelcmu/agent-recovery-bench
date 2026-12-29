@@ -39,7 +39,9 @@ def load(path):
 def adapter(path):
     """The policy of ``load`` for a run in this process."""
     decide = guarded(load, "while loading", path)
-    return decide and (lambda view: guarded(decide, "during a decision", view))
+    if decide is None:
+        return None
+    return lambda view: guarded(decide, "during a decision", view)
 
 
 def get_parser():

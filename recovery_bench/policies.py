@@ -41,11 +41,11 @@ def get_policy(name, adapter=None):
         obj = importlib.util.module_from_spec(module)
         try:
             module.loader.exec_module(obj)
+            return obj.decide  # a module can run code of its own for this lookup
         except KeyboardInterrupt:
             raise
         except BaseException as exc:
             raise AdapterStopped(f'adapter did not load: {type(exc).__name__}: {exc}') from exc
-        return obj.decide
     if name not in NAMES:
         raise ValueError('unknown policy')
 

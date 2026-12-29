@@ -64,7 +64,12 @@ class Interface(unittest.TestCase):
         self.command(*run, self.root/'failed.json', expected=1)
         for stop in ('raise SystemExit(0)', 'import sys; sys.exit()', 'raise SystemExit(1)',
                      'import asyncio; raise asyncio.CancelledError'):
-            for where, source in [('load', stop), ('decision', f'def decide(view):\n    {stop}')]:
+            for where, source in [
+                ('load', stop), ('lookup', f'def __getattr__(name):\n    {stop}'),
+                ('decision', f'def decide(view):\n    {stop}'),
+                ('decision of an empty callable', 'class Worker:\n    def __len__(self): return 0\n'
+                 f'    def __call__(self, view):\n        {stop}\ndecide = Worker()'),
+            ]:
                 with self.subTest(stop=stop, where=where):
                     agent.write_text(source + '\n')
                     out = self.root/'new.json'

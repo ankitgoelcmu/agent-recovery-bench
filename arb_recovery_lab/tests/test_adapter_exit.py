@@ -18,6 +18,17 @@ STOPS = {
     "exit 1": "raise SystemExit(1)",
     "cancelled": "import asyncio; raise asyncio.CancelledError",
 }
+PLACES = {
+    "load": "{}",
+    "lookup": "def __getattr__(name):\n    {}",
+    "decision": "def decide(view):\n    {}",
+    "decision of an empty callable": """class Worker:
+    def __len__(self):
+        return 0
+    def __call__(self, view):
+        {}
+decide = Worker()""",
+}
 
 
 class AdapterExit(unittest.TestCase):
@@ -42,11 +53,10 @@ class AdapterExit(unittest.TestCase):
             self.assertEqual(graded.returncode, 1, graded.stderr)
             report = prior / "report.json" if prior.is_dir() else prior
             evidence = report.read_bytes()
-            for (stop, code), where in product(STOPS.items(), ("load", "decision")):
+            for (stop, code), where in product(STOPS.items(), PLACES):
                 with self.subTest(command=name, stop=stop, where=where):
-                    source = code if where == "load" else f"def decide(view):\n    {code}"
                     out = self.root / f"{name}-new"
-                    result = self.run_command(name, source, out)
+                    result = self.run_command(name, PLACES[where].format(code), out)
                     self.assertEqual(result.returncode, 2, result.stderr)
                     self.assertEqual(result.stdout, "")
                     self.assertIn("Adapter stopped", result.stderr)
