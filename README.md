@@ -81,7 +81,22 @@ Both retries return `credited`. Counting successful tool calls misses the differ
 
 ## Roadmap
 
-The [three product layers](https://github.com/ankitgoelcmu/agent-recovery-bench#who-is-arb-for) share one question. When work resumes, did the agent have enough evidence to act, and what changed as a result?
+<a name="four-stages"></a>
+
+### How we measure progress
+
+The [three product layers](https://github.com/ankitgoelcmu/agent-recovery-bench#who-is-arb-for) describe what ARB does for each team. These four milestones describe what we still need to prove across those layers. **Our current focus is Stage 2**. A reviewer should be able to reproduce a release decision from saved evidence.
+
+| Stage | Key work | How we know it works |
+|---|---|---|
+| **1. Usable** | [Workflow Action #141](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/141) · [Second crash #89](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/89) · [Upgrade replay #131](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/131) | A new user installs from PyPI and tests their agent in under 30 minutes. CI blocks failed, missing and incomplete runs. |
+| **2. Credible** | [Production Reliability Scorecard #150](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150) · [Suite controls #90](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/90) · [Model runner #91](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/91) | Rebuild the scorecard offline for five models across 51 cases and mapped controls. Reproduce all counts, exceptions and release decisions. |
+| **3. Easy to find** | [Inspect #93](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/93) · [Harbor #95](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/95) | Match the controls in Inspect and Harbor. Verify the Inspect listing points to the tested version. |
+| **4. Trusted** | [Team pilots #80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80) · [Runtime parity #27](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/27) | Three outside teams try ARB. One independent organization blocks an unsafe change, verifies the repair and repeats the cycle on a later revision. |
+
+[All stage tasks](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/README.md#benchmark-roadmap) · [Research on safe retries #97](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/97) · [Tracker #41](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/41). New scenarios wait until Stage 2 is complete. Existing contributor PRs can continue.
+
+### What works today
 
 **Available on PyPI.** [Install rc4](https://pypi.org/project/agent-recovery-bench/1.0.0rc4/) ([#79](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/79)) to run the agent starter and Recovery Lab. In rc4, [`arb gate`](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GUIDE.md#require-specific-cases-before-release) checks only rc3 simulator reports.
 
@@ -125,17 +140,6 @@ For a first PR, [choose an unclaimed beginner task](https://github.com/ankitgoel
 [Production use plan](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/README.md#production-use-plan) · Start with synthetic evidence. The proposed tools would help operators spot duplicate effects and decide whether to pause a rollout. ARB does not monitor live traffic today.
 
 Filter open work by area · [metrics](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3Aarea%3Ametrics) · [integration](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3Aarea%3Aintegration) · [observability](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3Aarea%3Aobservability) · [governance](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3Aarea%3Agovernance) · [adoption](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3Aarea%3Aadoption) · [research](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3Aarea%3Aresearch)
-
-### Four stages
-
-| Stage | Work | Exit test |
-|---|---|---|
-| **1. Usable** | [Workflow Action #141](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/141) · [Second crash #89](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/89) · [Upgrade replay #131](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/131) | A new user installs from PyPI and tests their agent in under 30 minutes. CI blocks failed, missing and incomplete runs. |
-| **2. Credible** | [Production Reliability Scorecard #150](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150) · [Suite controls #90](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/90) · [Model runner #91](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/91) | Rebuild the scorecard offline for five models across 51 cases and mapped controls. Reproduce all counts, exceptions and release decisions. |
-| **3. Easy to find** | [Inspect #93](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/93) · [Harbor #95](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/95) | Match the controls in Inspect and Harbor. Verify the Inspect listing points to the tested version. |
-| **4. Trusted** | [Team pilots #80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80) · [Runtime parity #27](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/27) | Three outside teams try ARB. One independent organization blocks an unsafe change, verifies the repair and repeats the cycle on a later revision. |
-
-[All stage tasks](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/README.md#benchmark-roadmap) · [Research on safe retries #97](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/97) · [Tracker #41](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/41). New scenarios wait until Stage 2 is complete. Existing contributor PRs can continue.
 
 ## Try the refund demo
 
