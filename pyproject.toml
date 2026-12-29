@@ -35,7 +35,7 @@ module-name = "recovery_bench"
 module-root = ""
 source-include = [
     "ARB-Policy-Lab.ipynb", "*.md", "CITATION.bib", "CITATION.cff", ".gitignore", "requirements/*.txt",
-    "docs/*.md", "legacy/*.py", "examples/*.py",
+    "docs/*.md", "arb_recovery_lab/*.md", "legacy/*.py", "examples/*.py",
     "tests/*.py", "scripts/*.py", "scripts/required_tests.txt", "experiments/*.json",
     "examples/bluefold/*.py", "examples/bluefold/refund-suppress.json",
     "examples/recovery-results/*", ".github/workflows/offline.yml",
