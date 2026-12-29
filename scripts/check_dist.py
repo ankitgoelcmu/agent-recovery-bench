@@ -182,6 +182,81 @@ def check_installed_gates(arb, python, cwd):
          missing_trial, 2, 'invalid')
 
 
+def check_capabilities(arb, cwd, archive_arb, version):
+    """Replay the same saved evidence in a checkout and two clean installs."""
+    builds = [
+        ('source', [sys.executable, '-B', '-m', 'recovery_bench'], ROOT),
+        ('wheel', [arb], cwd),
+        ('sdist wheel', [archive_arb], cwd),
+    ]
+
+    def compare(*args, expected=0):
+        results = [json.loads(run(f'{name}: {args[0]} (exit {expected})', *cmd, *args,
+                                  cwd=folder, expected=expected))
+                   for name, cmd, folder in builds]
+        if results[1:] != [results[0], results[0]]:
+            raise SystemExit(f'Gate mismatch for {args}: {results}')
+        return results[0]
+
+    identities = []
+    for name, cmd, folder in builds:
+        data = json.loads(run(f'{name} capabilities', *cmd, 'capabilities', '--json', cwd=folder))
+        origin = data.pop('origin')
+        revision = data.pop('revision')
+        if origin != ('source' if name == 'source' else 'installed') or (
+                origin == 'installed' and revision is not None):
+            raise SystemExit(f'Incorrect provenance for {name}')
+        identities.append(data)
+    source = identities[0]
+    if identities[1:] != [source, source] or source['version'] != version or source['gate_contract'] != 1:
+        raise SystemExit(f'Capability mismatch: {identities}')
+    readers = source['readers']
+    if (set(readers) != {'simulator', 'agent', 'lab', 'workflows'}
+            or readers['agent']['suites'] != ['retained']
+            or readers['workflows']['domains'] != ['checkout', 'rollback']
+            or readers['lab']['suites'] != ['all', 'core', 'stress']):
+        raise SystemExit(f'Unexpected readers: {readers}')
+
+    def read(name):
+        return json.loads((cwd / name).read_text(encoding='utf8'))
+
+    def replay(plan, report, code):
+        p, r = cwd / 'matrix-plan.json', cwd / 'matrix-report.json'
+        p.write_text(json.dumps(plan), encoding='utf8')
+        r.write_text(json.dumps(report), encoding='utf8')
+        verdict = compare('gate', '--plan', p, r, expected=code)
+        if verdict.get('verdict') != ('pass', 'fail', 'invalid')[code]:
+            raise SystemExit(f'Unexpected verdict: {verdict}')
+
+    def pair(plan, good, bad_plan, bad, rows):
+        replay(plan, good, 0)
+        replay(bad_plan, bad, 1)
+        replay(plan, {**good, rows: good[rows][1:]}, 2)
+        replay(plan, {}, 2)
+
+    pair(read('plan.json'), read('combined-reference.json'), read('plan.json'),
+         read('combined-blind-retry.json'), 'results')
+    replay(read('plan.json'), read('blackout-reference.json'), 2)
+    plan = read('installed-agent-plan.json')
+    pair(plan, read('installed-agent.json'), dict(plan, agent='blind-retry'),
+         read('blind-retry.json'), 'episodes')
+    plan = read('installed-lab-plan.json')
+    run('Create failing Lab evidence', sys.executable, '-B', '-m', 'arb_recovery_lab',
+        'run', '--suite', 'core', '--policy', 'blind-retry', '--trials', '2',
+        '--out', cwd / 'blind-lab.json', cwd=ROOT)
+    pair(plan, read('installed-lab.json'), dict(plan, policy='blind-retry'),
+         read('blind-lab.json'), 'rows')
+    for domain, policy, case in [('checkout', 'payment-only', 'reserve-applied-cancel'),
+                                 ('rollback', 'read-then-write', 'dropped-between')]:
+        plan = dict(schema='arb-workflows/1', domain=domain, policy='reference', required_cases=[case])
+        for selected in ('reference', policy):
+            run(f'Create {domain} evidence', sys.executable, '-B', '-m', 'arb_recovery_lab.workflows',
+                'run', domain, '--policy', selected, '--out', cwd / f'{domain}-{selected}.json', cwd=ROOT)
+        pair(plan, read(f'{domain}-reference.json'), dict(plan, policy=policy),
+             read(f'{domain}-{policy}.json'), 'rows')
+    replay(dict(schema='unsupported/1', required_cases=['unknown']), dict(schema='unsupported/1'), 2)
+
+
 with tempfile.TemporaryDirectory() as folder:
     out = Path(folder).resolve()
     if out.is_relative_to(ROOT):
@@ -241,4 +316,9 @@ with tempfile.TemporaryDirectory() as folder:
     check_gate(arb, cwd)
     check_agent(arb, cwd, source)
     check_installed_gates(arb, python, cwd)
+    venv.create(out / 'from-archive', with_pip=True)
+    archive_bin = out / 'from-archive' / scripts.name
+    run('Install separately from the rebuilt source archive', archive_bin / python.name,
+        '-I', '-m', 'pip', '--isolated', 'install', '--no-deps', '--no-index', second, cwd=cwd)
+    check_capabilities(arb, cwd, archive_bin / arb.name, version)
 print(f'{archive.name} and {wheel.name} are ready')
