@@ -4,6 +4,7 @@
 
 - Inspect local gate support with `arb capabilities --json` from source (#171). Published rc4 still checks rc3 simulator reports only.
 - Generate the paired suite manifest with `python -m arb_recovery_lab.paired_suite --out manifest.json` (#172). It records 40 matched cases and 11 exceptions.
+- [Replay a scripted scorecard](arb_recovery_lab/PRS.md) from a trusted plan and saved replies (#175). The runner and scorecard are available from source. They are separate from rc4 and the published simulator scores.
 - [Review a release offline](examples/RELEASE_REVIEW.md) with a local simulator manifest, synthetic policy fixtures and an advisory paired comparison. [Plan a CI pilot](examples/CI_PILOT.md) with an independent team. The examples leave scoring and gate formats unchanged.
 
 - An adapter that exits, also with status 0, leaves an unusable run: `arb run`, the Recovery Lab, its workflows and the sweep return 2 and leave no usable report ([#102](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/102)).
