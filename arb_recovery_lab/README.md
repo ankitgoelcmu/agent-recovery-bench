@@ -372,11 +372,11 @@ The 16 core cases miss the same four. Add `stale`, `competing-worker` and `delay
 
 **First scorecard milestone** · Use an existing synthetic case and its control. Block an unsafe change, pass the repair under the same plan and have a second reviewer reproduce both decisions offline. Missing evidence blocks release. A complete run with too few trials stays inconclusive.
 
-**P0 build order** · [Freeze the suite #90](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/90) and [build the repeatable runner #91](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/91) in parallel. Start the runner with scripted fixtures. Then integrate verified results into the maintainer-led [Production Reliability Scorecard #150](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150).
+**Stage 2 progress** · Run `python -m recovery_bench capabilities --json` from source to check the gate readers. The [paired suite](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/172) maps 40 of 51 recovery cases to controls and records 11 exceptions. [Runner and scorecard integration #175](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/175) covers scripted replay. Independent review and the five-model study remain outstanding.
 
 The [Inspect adapter #137](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/137) is under review. Coordinate with the contributor on [unanswered checks #47](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/47) before starting.
 
-**[What to pick next](../README.md#what-to-pick-next)** · P0 covers [Gate identity #164](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/164), the scorecard, workflow CI, unanswered inspections and team pilots. P1 covers reproducible decisions, evidence checks and [Adapter isolation #163](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/163). P2 covers examples, integrations and research. P3 holds new cases and runtime enforcement.
+**[What to pick next](../README.md#what-to-pick-next)** · P0 covers the scorecard, runner verification, unanswered inspections and team pilots. P1 covers reproducible decisions, evidence checks and [Adapter isolation #163](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/163). P2 covers examples, integrations and research. P3 holds new cases and runtime enforcement.
 
 | Stage | Work | Exit test |
 |---|---|---|
@@ -435,6 +435,8 @@ Build the reader and reconciliation tests independently on synthetic inputs. The
 - [OpenTelemetry privacy guidance](https://opentelemetry.io/docs/security/handling-sensitive-data/) and [sampling limits](https://opentelemetry.io/docs/concepts/sampling/) inform the proposed local reader. [Google SRE](https://sre.google/workbook/canarying-releases/) describes comparing a canary with a control. [Argo Rollouts](https://argo-rollouts.readthedocs.io/en/stable/features/analysis/#inconclusive-runs) pauses on inconclusive evidence.
 
 ### Pilot with three outside teams
+
+[Try the CI pilot](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/CI_PILOT.md) with your own decision code. Keep logs private and use synthetic tools.
 
 The target for [team pilots #80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80) is a repeatable release decision. A contributor PR, a successful install or a demo run alone does not demonstrate that a team relies on the check.
 
