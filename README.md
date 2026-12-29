@@ -85,7 +85,9 @@ Both retries return `credited`. Counting successful tool calls misses the differ
 
 ### How we measure progress
 
-The [three product layers](https://github.com/ankitgoelcmu/agent-recovery-bench#who-is-arb-for) describe what ARB does for each team. These four milestones describe what we still need to prove across those layers. **Our current focus is Stage 2**. A reviewer should be able to reproduce a release decision from saved evidence.
+ARB’s roadmap has four stages — **Usable**, **Credible**, **Easy to find**, and **Trusted**. Each row shows what we’re building and how we’ll know that stage is complete.
+
+**Current focus — Stage 2 (Credible).** A reviewer should be able to reproduce the release decision from saved evidence without rerunning the agent.
 
 | Stage | Key work | How we know it works |
 |---|---|---|
