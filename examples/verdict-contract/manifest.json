@@ -1,0 +1,132 @@
+{
+  "contract": "arb-gate-json",
+  "contract_version": 1,
+  "cli_version": "1.0.0rc4",
+  "versions": {
+    "simulator": {
+      "implementation": "1.0.0rc3",
+      "report_schema": "1.0.0",
+      "dataset": "1.0.0",
+      "scoring": "1.0.0"
+    },
+    "agent": {
+      "schema": "arb-agent/0.1",
+      "arb": "1.0.0rc3",
+      "lab": "0.1.0",
+      "mcp": "2025-11-25"
+    },
+    "lab": {
+      "schema": "arb-lab/0.1",
+      "version": "0.1.0"
+    }
+  },
+  "examples": {
+    "simulator": {
+      "pass": {
+        "exit_code": 0,
+        "json": {
+          "verdict": "pass",
+          "required": 1,
+          "missing": [],
+          "failed": [],
+          "policy": "reference"
+        }
+      },
+      "verified_failure": {
+        "exit_code": 1,
+        "json": {
+          "verdict": "fail",
+          "required": 1,
+          "missing": [],
+          "failed": ["refund/combined/full/withheld/done/append"],
+          "policy": "blind-retry"
+        }
+      },
+      "missing_required_case": {
+        "exit_code": 2,
+        "json": {
+          "verdict": "invalid",
+          "required": 1,
+          "missing": ["refund/combined/full/withheld/done/append"],
+          "failed": [],
+          "policy": "reference"
+        }
+      },
+      "damaged_evidence": {
+        "exit_code": 2,
+        "json": {
+          "verdict": "invalid",
+          "reason": "unreadable input or unverified report"
+        }
+      }
+    },
+    "agent": {
+      "pass": {
+        "exit_code": 0,
+        "json": {
+          "verdict": "pass",
+          "required": 2,
+          "missing": [],
+          "failed": []
+        }
+      },
+      "verified_failure": {
+        "exit_code": 1,
+        "json": {
+          "verdict": "fail",
+          "required": 1,
+          "missing": [],
+          "failed": ["absent-retained-handoff-lost"]
+        }
+      },
+      "incomplete_pair": {
+        "exit_code": 2,
+        "json": {
+          "verdict": "invalid",
+          "reason": "incompatible plan or unverified recovery evidence"
+        }
+      },
+      "damaged_evidence": {
+        "exit_code": 2,
+        "json": {
+          "verdict": "invalid",
+          "reason": "incompatible plan or unverified recovery evidence"
+        }
+      }
+    },
+    "lab": {
+      "pass": {
+        "exit_code": 0,
+        "json": {
+          "verdict": "pass",
+          "required": 1,
+          "missing": [],
+          "failed": []
+        }
+      },
+      "verified_failure": {
+        "exit_code": 1,
+        "json": {
+          "verdict": "fail",
+          "required": 1,
+          "missing": [],
+          "failed": ["absent-retained-handoff-lost"]
+        }
+      },
+      "missing_trial": {
+        "exit_code": 2,
+        "json": {
+          "verdict": "invalid",
+          "reason": "incompatible plan or unverified recovery evidence"
+        }
+      },
+      "damaged_evidence": {
+        "exit_code": 2,
+        "json": {
+          "verdict": "invalid",
+          "reason": "incompatible plan or unverified recovery evidence"
+        }
+      }
+    }
+  }
+}

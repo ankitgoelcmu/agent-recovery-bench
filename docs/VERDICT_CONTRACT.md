@@ -1,0 +1,52 @@
+# ARB gate JSON contract
+
+`arb gate --plan PLAN REPORT` writes one JSON object to standard output and uses the same result to choose its process exit status. This document describes contract version 1 for the `1.0.0rc4` CLI. The checked-in examples and version pins live in [`examples/verdict-contract/manifest.json`](../examples/verdict-contract/manifest.json); `tests/test_verdict_contract.py` runs the real CLI against synthetic reports and checks those examples.
+
+## Exit status and verdict
+
+| Exit status | `verdict` | Meaning | Release decision |
+|---:|---|---|---|
+| `0` | `pass` | Every required case was present and its evidence verified. | May continue. |
+| `1` | `fail` | The required evidence was present and verified, but at least one required case failed. | Block. |
+| `2` | `invalid` | The plan or report was missing, incomplete, malformed, incompatible or could not be verified. | Block. Do not treat as a verified failure. |
+
+The process status and JSON verdict are a pair. A consumer must reject an empty response, invalid JSON, an unknown verdict, or a status that does not match the verdict. A zero exit status by itself is not a pass; a nonzero status by itself is not proof of a verified failure.
+
+## Reader-specific fields
+
+- **Simulator reports:** verified results include `policy`, `required`, `missing` and `failed`. A valid report that omits a case from the team's plan is still a verified report, so its policy may be shown with `verdict: invalid` and a non-empty `missing` list. If report evidence itself is damaged, the result is `invalid` and no policy is included.
+- **AGENT pairs and Lab reports:** verified results include `required`, `missing` and `failed`. Invalid results contain a generic reason only. Do not infer or display an agent, policy, build ID, or other label from an unverified pair or Lab report.
+
+The CLI intentionally avoids echoing report contents, raw tool arguments, exception text, or unverified names in invalid results.
+
+## Examples
+
+The manifest includes real CLI output and its expected exit status for each reader:
+
+| Reader | Pass | Verified failure | Invalid |
+|---|---|---|---|
+| Simulator | Complete reference report | Required blind-retry case fails | Missing required case or damaged evidence |
+| AGENT | Complete safe pair | Verified blind-retry episode fails | Incomplete pair or damaged action evidence |
+| Lab | Complete two-trial safe report | Verified blind-retry case fails | Missing trial or damaged effects |
+
+All fixtures use synthetic refund data. The plans are written independently of the reports, and the gate is run in a separate process.
+
+## Consumer rule
+
+Parse the complete JSON object and check both values before making a release decision:
+
+1. Accept only the exact statuses documented above.
+2. Require `exit 0` with `verdict: pass` to continue.
+3. Treat `exit 1` with `verdict: fail` as a verified failure.
+4. Treat `exit 2` with `verdict: invalid` as an unusable run, never as a pass or a verified failure.
+5. Reject empty output, malformed JSON, unknown verdicts, or any status/verdict mismatch.
+
+The contract is additive only when the version is intentionally updated. Consumers should pin the CLI/report versions recorded in the fixture manifest and review a contract change before upgrading.
+
+## Verify locally
+
+From the repository root, run:
+
+```sh
+python -m unittest tests.test_verdict_contract
+```

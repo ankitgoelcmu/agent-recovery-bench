@@ -11,6 +11,7 @@ dist/
 !examples/recovery-results/*.csv
 !examples/bluefold/refund-suppress.json
 !examples/access_approval/*.json
+!examples/verdict-contract/manifest.json
 *.log
 .env
 .DS_Store
