@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Review business effects and repeat reliability](arb_recovery_lab/PRS.md#review-business-effects-and-repeat-reliability) in a v2 offline receipt (#150). This integrates @Nitjsefnie’s business-risk and repeat estimates (#179 and #180). Missing evidence blocks release, known violations remain visible and insufficient precision holds a build for review. The original receipt and rc3 formats are unchanged.
+
 - Inspect local gate support with `arb capabilities --json` from source (#171). Published rc4 still checks rc3 simulator reports only.
 - Generate the paired suite manifest with `python -m arb_recovery_lab.paired_suite --out manifest.json` (#172). It records 40 matched cases and 11 exceptions.
 - [Replay a scripted scorecard](arb_recovery_lab/PRS.md) from a trusted plan and saved replies (#175). The runner and scorecard are available from source. They are separate from rc4 and the published simulator scores.
