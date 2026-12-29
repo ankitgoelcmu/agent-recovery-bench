@@ -1,0 +1,35 @@
+name: Temporary isolated decision smoke
+on:
+  push:
+    branches: [feature/isolated-decision-smoke]
+    paths: [.github/workflows/adapter-smoke.yml]
+permissions:
+  contents: read
+jobs:
+  starter:
+    if: github.repository == 'ankitgoelcmu/agent-recovery-bench'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Use only the hosted runner's system Python and standard library
+        shell: bash
+        run: |
+          set -eu
+          root=$(mktemp -d)
+          chmod 755 "$root"
+          py=/usr/bin/python3.12
+          cp -L --parents "$py" "$root"
+          cp -a --parents /usr/lib/python3.12 "$root"
+          ldd "$py" /usr/lib/python3.12/lib-dynload/*.so |
+            awk '/=> \// {print $3} $1 ~ /^\// && NF == 2 {print $1}' |
+            sort -u | xargs -r cp -L --parents -t "$root"
+          ln -s python3.12 "$root/usr/bin/python"
+          image=$(tar -C "$root" -cf - . | docker import -)
+          echo "ARB_IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Check starter, missing, malformed and slow adapters
+        run: |
+          export PATH="/usr/bin:$PATH"
+          bash examples/isolated_smoke.sh
