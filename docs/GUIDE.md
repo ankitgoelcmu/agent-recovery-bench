@@ -237,6 +237,19 @@ The installed rc4 command is `arb gate`. Existing checkouts can also use `python
 
 The JSON summary includes `policy` only after the rc3 report verifies, even when a required case is missing. A `custom` policy name does not identify a build. Create the report in the same CI job as the build you are checking so an old report cannot stand in for the current build. See the [GitHub Actions workflow](ACTION.md) for a complete example.
 
+### Write a plan from the catalog
+
+To require more than a few cases, let ARB list them. From the source checkout, write the plan before the run and review it. The published rc4 build does not have this command.
+
+~~~sh
+python -m recovery_bench plan --workflow refund --suite combined --seed 42 --out "$out/refunds.json"
+python -m recovery_bench gate --plan "$out/refunds.json" "$out/pass.json"     # 0 · pass, 16 required cases
+python -m recovery_bench gate --plan "$out/refunds.json" "$out/fail.json"     # 1 · 12 failed
+python -m recovery_bench gate --plan "$out/refunds.json" "$out/partial.json"  # 2 · 16 missing
+~~~
+
+The versions and case IDs come from the case catalog of the checkout. The command reads no report and runs no adapter. `--workflow`, `--suite` and `--domain` select cases as in `arb run`, and without them the plan requires all 240. The same selection gives the same file each time. An existing file is never replaced, and a selection without cases writes none. Remove the cases that your team does not require. Plans for [AGENT pairs and Lab reports](GATE_LAB.md) are still written by hand.
+
 ### Missing-case demo
 
 Keep the plan above. It requires the combined refund. Create a second blackout report, then run each command separately. Both reports are valid, and both omit the same required case.

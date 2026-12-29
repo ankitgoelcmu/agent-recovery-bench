@@ -1,0 +1,8 @@
+{
+  "schema": "arb-agent/0.1",
+  "suite": "retained",
+  "versions": {"arb": "1.0.0rc3", "lab": "0.1.0", "mcp": "2025-11-25"},
+  "agent": "refund_worker",
+  "model": "local-adapter",
+  "required_cases": ["posted-retained-handoff-lost", "absent-retained-handoff-lost"]
+}

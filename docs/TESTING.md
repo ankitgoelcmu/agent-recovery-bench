@@ -33,6 +33,23 @@ Use fresh output paths. The core check verifies the [required test inventory](..
 
 `arb providers` lists backends. `arb run --config experiments/comparison.json --dry-run` plans without sending requests. Real inference requires explicit `--allow-live` and a local endpoint. Inventory queries such as `arb models` can contact a daemon. Neither is part of verification. Experiment directories have additional exit codes beyond the deterministic [exit codes](GUIDE.md#catch-a-failure-in-ci). Code 3 rejects a plan, 4 flags infrastructure failure and 5 indicates an incomplete, locked or unresolved run. Preserve incomplete evidence and inspect before resuming.
 
+## Optional pytest release check
+
+With pytest installed and the installed `arb` command on PATH, run this from the checkout.
+
+~~~sh
+python -m pytest -q examples/pytest_refund.py
+~~~
+
+The example fixes one required refund before creating a fresh report per test.
+The reference passes. Blind retry fails that refund, while a blackout-only run
+omits the required combined case. The tests expect both negative outcomes so
+that a green suite shows the gate caught each problem.
+
+For a real release, require exit code 0 and a pass verdict for your own report.
+Removing the report blocks the release because the gate cannot verify the
+required refund without it.
+
 ## Recovery Lab
 
 Run the Lab tests separately from the core checks. These commands use synthetic data and the Python standard library.
@@ -161,6 +178,8 @@ Run `uv build` from clean source to keep a source distribution (sdist) and wheel
 ~~~sh
 uv run --no-project --python 3.12 --with uv_build==0.11.33 scripts/check_dist.py
 ~~~
+
+The `dist` job of the [offline checks](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/.github/workflows/offline.yml) runs the same check on every push and pull request. Without uv, install the backend with `python -m pip install uv_build==0.11.33` and run `python scripts/check_dist.py`.
 
 The [distribution check](../scripts/check_dist.py) builds fresh artifacts in a temporary directory. It checks README links in both the checkout and unpacked sdist, rebuilds the wheel from the sdist and compares each packaged file. It then installs the wheel in a clean environment outside the checkout with no index or dependencies.
 

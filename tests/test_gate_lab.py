@@ -71,13 +71,14 @@ class RecoveryGate(unittest.TestCase):
         report['episodes'][1].update(actions=['pay', 'notify', 'finish'], first_decision='pay')
         self.gate(plan, report, 2)
 
-    def test_expiry_suite_is_no_retained_pair(self):
-        starter = Path(agent_pair.__file__).with_name('my_expiry_agent.py')
-        report = self.pair('--suite', 'expiry', '--adapter', starter)
-        self.assertEqual(report['verdict'], 'pass')
-        plan = dict(AGENT, agent='my_expiry_agent', model='local-adapter')
-        self.gate(plan, report, 2)
-        self.gate(dict(plan, schema=report['schema'], suite='expiry'), report, 2)
+    def test_other_suites_are_no_retained_pair(self):
+        for suite in ('expiry', 'claims'):
+            starter = Path(agent_pair.__file__).with_name(f'my_{suite}_agent.py')
+            report = self.pair('--suite', suite, '--adapter', starter)
+            self.assertEqual(report['verdict'], 'pass')
+            plan = dict(AGENT, agent=starter.stem, model='local-adapter')
+            self.gate(plan, report, 2)
+            self.gate(dict(plan, schema=report['schema'], suite=suite), report, 2)
 
     def test_pair_identity_and_versions(self):
         for update in (dict(agent='blind-retry'), dict(model='local-adapter'), dict(build_id='old'),

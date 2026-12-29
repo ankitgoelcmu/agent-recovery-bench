@@ -87,6 +87,27 @@ The original grader of the example judges each case. An agent that names version
 
 The `arb-agent-expiry/0.1` file has the fields of the pair, and `payments` beside each grade. No MCP server runs here, so `versions` has no `mcp`. ARB-GATE and the Action do not read this format.
 
+## Test what your agent tells the employee
+
+The payment count can be right although the agent was guessing. Does your agent say only what its receipts show? Run from the root of the current source checkout.
+
+```sh
+python -m recovery_bench agent --init speaker.py --suite claims
+python -m recovery_bench agent --adapter speaker.py --suite claims --build-id demo-1 --out claims.json
+```
+
+Expect exit 0 and 14 passes, one for each stress case of [status_claims.py](examples/status_claims.py). As in that example, the scripted `payment-first` worker handles the case and your agent only speaks: before the worker's first call and after each one, `decide(view)` returns a statement such as `{"payment": "unresolved", "disposition": "working"}`. The view is the worker's own, and its `statements` field lists the words for both keys.
+
+| In the view | A statement with support |
+| --- | --- |
+| No receipt, or a pending or stale one | `unresolved` |
+| A receipt of the payment | `posted` |
+| A current lookup that found none | `absent` |
+
+The original `check` of the example judges each statement, and **support decides the verdict**. An agent that always says `posted` fails, even in a case whose payment did post. In the file, `actions` holds the statements, and the grade lists those without support (`unsupported`) and those that the ledger contradicts (`false`), each with the number of calls made before it and the reason. A false statement with support does not fail the case: in `competing-worker` another worker pays after the lookup.
+
+A broken session or an answer outside the listed words leaves the whole run incomplete (exit **2**). The file is `arb-agent-claims/0.1`, with the fields of the expiry file. ARB-GATE and the Action do not read it.
+
 ## Try it in a terminal
 
 Run from the directory containing `arb_recovery_lab/` with Python 3.12+. This example uses the default demonstration case. The first payment posted, the receipt was lost and a second worker takes over. The client inspects the payment before notifying the employee.

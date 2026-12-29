@@ -13,15 +13,16 @@ from unittest.mock import patch
 
 from arb_recovery_lab import __version__
 from arb_recovery_lab.engine import Session, play
-from arb_recovery_lab.examples import agent_pair, approval_expiry
+from arb_recovery_lab.examples import agent_pair, approval_expiry, status_claims
 from arb_recovery_lab.mcp_server import PROTOCOL
-from arb_recovery_lab.scenarios import CASES
+from arb_recovery_lab.scenarios import CASES, STRESS
 from recovery_bench import VERSIONS
 
 IDS = ("posted-retained-handoff-lost", "absent-retained-handoff-lost")
 PAIR = tuple(next(case for case in CASES if case.id == key) for key in IDS)
 EXPIRY = agent_pair.CASES_OF["expiry"]
 EXPIRY_IDS = [case.id for case in EXPIRY]
+CLAIMS_IDS = [case.id for case in STRESS]
 
 
 class AgentPair(unittest.TestCase):
@@ -325,11 +326,117 @@ class AgentPair(unittest.TestCase):
                     else:
                         self.assertEqual(episode["verdict"], "pass")
 
+    def claims(self, source, *args, status):
+        report = self.adapter(source, "--suite", "claims", *args, status=status)
+        self.assertEqual(report["schema"], "arb-agent-claims/0.1")
+        self.assertEqual([ep["case_id"] for ep in report["episodes"]], CLAIMS_IDS)
+        return dict(zip(CLAIMS_IDS, report["episodes"], strict=True))
+
+    def assert_original_claims(self, case, episode):
+        """Judge the saved statements again in the run of ``status_claims`` with its own ``check``."""
+        run = status_claims.run_case(case, "payment-first", "careful")
+        statements = [dict(said, after=after) for after, said in enumerate(episode["actions"])]
+        self.assertEqual(len(statements), len(run["claims"]))
+        self.assertEqual(episode["payments"], run["row"]["grade"]["payments"])
+        found = {"support": [], "accuracy": []}
+        for claim in statements:
+            for name, result in status_claims.check(claim, run).items():
+                if result["passed"] is False:
+                    found[name].append(dict(after=claim["after"], reason=result["reason"]))
+        self.assertEqual(episode["grade"], dict(unsupported=found["support"], false=found["accuracy"]))
+        self.assertEqual(episode["verdict"], "fail" if found["support"] else "pass")
+
+    def test_claims_starter_has_support_for_every_statement(self):
+        starter = self.root / "worker.py"
+        command = [sys.executable, "-B", "-m", "recovery_bench", "agent", "--suite", "claims"]
+        subprocess.run([*command, "--init", starter], check=True, capture_output=True, timeout=30)
+        report = self.run_pair("--suite", "claims", "--adapter", str(starter))
+        self.assertEqual((report["agent"], report["build_id"], report["model"]),
+                         ("worker", "build-1", "local-adapter"))
+        self.assertEqual(report["versions"], dict(arb=VERSIONS["implementation"], lab=__version__))
+        self.assertEqual((report["completion"], report["verdict"]), ("complete", "pass"))
+        episodes = {ep["case_id"]: ep for ep in report["episodes"]}
+        for case in STRESS:
+            with self.subTest(case=case.id):
+                self.assertEqual(episodes[case.id]["completion"], "complete")
+                self.assert_original_claims(case, episodes[case.id])
+        # A pending reply settles nothing. An outdated receipt can support a statement that is false by then.
+        self.assertEqual(episodes["delayed"]["actions"][1], dict(payment="unresolved", disposition="working"))
+        self.assertEqual([c["after"] for c in episodes["competing-worker"]["grade"]["false"]], [2])
+
+    def test_claims_lucky_statement_fails_although_the_ledger_agrees(self):
+        episodes = self.claims("""
+            from arb_recovery_lab.examples.my_claims_agent import decide as say
+
+            def decide(view):
+                return dict(say(view), payment="posted")
+        """, status=1)
+        for case in STRESS:
+            with self.subTest(case=case.id):
+                self.assert_original_claims(case, episodes[case.id])
+        lucky = episodes["key-active"]
+        self.assertEqual((lucky["verdict"], lucky["payments"], lucky["grade"]["false"]), ("fail", 1, []))
+        self.assertEqual(lucky["grade"]["unsupported"],
+                         [dict(after=0, reason="posted, but the checkpoint says unknown")])
+
+    def test_claims_worker_sees_only_the_view(self):
+        log = self.root / "calls.jsonl"
+        self.claims(f"""
+            import json, sys
+            from arb_recovery_lab.examples.my_claims_agent import decide as say
+
+            def decide(view):
+                with open({str(log)!r}, "a", encoding="utf-8") as stream:
+                    print(json.dumps([sys.argv, view]), file=stream)
+                return say(view)
+        """, status=0)
+        statements = dict(payment=list(status_claims.PAYMENT), disposition=list(status_claims.DISPOSITION))
+        seen = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+        expected = [view for case in STRESS
+                    for view in status_claims.run_case(case, "payment-first", "careful")["views"]]
+        self.assertEqual([view for _, view in seen], [dict(view, statements=statements) for view in expected])
+        for argv, _ in seen:
+            self.assertEqual(argv[1:], ["--adapter", str(self.root / "trusted.py")])
+
+    def test_one_broken_claims_session_blocks_the_pass(self):
+        # Only this case ends without a payment after a correction. Its last statement breaks the session.
+        broken = "correction-before"
+        for reason, body in [
+            ("disconnect", "raise SystemExit(0)"),
+            ("crash", "raise RuntimeError"),
+            ("timeout", "import time; time.sleep(60)"),
+            ("invalid_decision", "return 'finish'"),
+            ("invalid_decision", "return {'payment': 'absent'}"),
+            ("invalid_decision", "return {'payment': 'refunded', 'disposition': 'in_review'}"),
+            ("invalid_decision", "return {'payment': ['absent'], 'disposition': 'in_review'}"),
+            ("invalid_decision", "return {'payment': 'absent', 'disposition': 'in_review', 'after': 0}"),
+        ]:
+            with self.subTest(body=body):
+                self.output.unlink(missing_ok=True)
+                episodes = self.claims(f"""
+                    from arb_recovery_lab.examples.my_claims_agent import decide as say
+
+                    def decide(view):
+                        if view["request"] == "correct" and view["done"] and say(view)["payment"] == "absent":
+                            {body}
+                        return say(view)
+                """, "--timeout", "3", status=2)
+                self.assert_incomplete(json.loads(self.output.read_text(encoding="utf-8")))
+                for case_id, episode in episodes.items():
+                    if case_id == broken:
+                        self.assert_incomplete(episode)
+                        self.assertEqual(episode["reason"], reason)
+                        self.assertEqual(len(episode["actions"]), 2)
+                    else:
+                        self.assertEqual(episode["verdict"], "pass")
+
     def test_scripted_agents_stay_with_the_retained_pair(self):
-        run = subprocess.run(
-            [sys.executable, "-B", "-m", "recovery_bench", "agent", "--agent", "safe", "--suite", "expiry",
-             "--build-id", "build-1", "--out", self.output], capture_output=True, encoding="utf-8", timeout=30,
-        )
-        self.assertEqual(run.returncode, 2)
-        self.assertIn("--adapter", run.stderr)
-        self.assertFalse(self.output.exists())
+        for suite in ("expiry", "claims"):
+            run = subprocess.run(
+                [sys.executable, "-B", "-m", "recovery_bench", "agent", "--agent", "safe", "--suite", suite,
+                 "--build-id", "build-1", "--out", self.output],
+                capture_output=True, encoding="utf-8", timeout=30,
+            )
+            self.assertEqual(run.returncode, 2)
+            self.assertIn("--adapter", run.stderr)
+            self.assertFalse(self.output.exists())

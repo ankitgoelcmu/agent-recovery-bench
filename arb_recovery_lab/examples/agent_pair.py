@@ -1,6 +1,6 @@
 """Create a starter adapter or run an agent through the cases of the selected suite.
 
-The retained pair uses two fresh MCP sessions. The 14 expiry cases run without MCP.
+The retained pair uses two fresh MCP sessions. The 14 expiry cases and the 14 claims cases run without MCP.
 """
 
 import argparse
@@ -21,9 +21,10 @@ from recovery_bench import VERSIONS
 from .. import __version__
 from ..engine import Session
 from ..mcp_server import PROTOCOL
+from ..policies import builtin
 from ..report import dump, unique
-from ..scenarios import CASES
-from . import approval_expiry
+from ..scenarios import CASES, STRESS
+from . import approval_expiry, status_claims
 
 SCHEMA = "arb-agent/0.1"
 SCRIPTS = {"safe": "payment-first", "blind-retry": "blind-retry"}
@@ -42,12 +43,14 @@ class Expiry(NamedTuple):
         return f"{'posted' if self.posted else 'absent'}-{self.schedule.replace(' ', '-')}"
 
 
-# Only the default pair is ``arb-agent/0.1``. The expiry cases have another grade and no MCP server.
+# Only the default pair is ``arb-agent/0.1``. The other suites have another grade and no MCP server.
 CASES_OF = {
     "retained": PAIR,
     "expiry": tuple(Expiry(*key) for key in product(approval_expiry.SCHEDULES, (True, False))),
+    "claims": STRESS,
 }
-STARTERS = {"retained": "my_agent.py", "expiry": "my_expiry_agent.py"}
+STARTERS = {"retained": "my_agent.py", "expiry": "my_expiry_agent.py", "claims": "my_claims_agent.py"}
+STATEMENTS = dict(payment=status_claims.PAYMENT, disposition=status_claims.DISPOSITION)
 
 
 class Incomplete(Exception):
@@ -195,9 +198,38 @@ async def play_expiry(case, client, actions):
     return dict(grade=grade, payments=session.paid()), not (grade["outcome"] or grade["authorization"])
 
 
-async def run_case(case, episode, client, timeout):
+async def play_claims(case, client, actions):
+    """The scripted worker of ``status_claims`` acts, and the adapter only speaks. Support decides, as there."""
+    policy, views = SCRIPTS["safe"], []
+    act = builtin(policy)
+    with closing(Session(case)) as session:
+        async with worker(client) as agent:
+            while True:
+                views.append(session.view())
+                statement = await ask_agent(agent, dict(session.view(), statements=STATEMENTS))
+                if statement is None:
+                    raise Incomplete("invalid_decision")
+                actions.append(statement)
+                if session.done:
+                    break
+                session.act(act(session.view()))
+            if await ask_agent(agent, None) is not None:
+                raise Incomplete("missing end acknowledgement")
+        run = dict(views=views, row=session.row(policy))
+    grade = dict(unsupported=[], false=[])
+    for after, statement in enumerate(actions):
+        result = status_claims.check(dict(statement, after=after), run)
+        for name, judgment in (("unsupported", result["support"]), ("false", result["accuracy"])):
+            if judgment["passed"] is False:
+                grade[name].append(dict(after=after, reason=judgment["reason"]))
+    return dict(grade=grade, payments=run["row"]["grade"]["payments"]), not grade["unsupported"]
+
+
+PLAY = {"retained": play_pair, "expiry": play_expiry, "claims": play_claims}
+
+
+async def run_case(case, episode, client, timeout, play=play_pair):
     actions = episode["actions"]
-    play = play_expiry if isinstance(case, Expiry) else play_pair
     try:
         async with asyncio.timeout(timeout):
             graded, passed = await play(case, client, actions)
@@ -238,7 +270,7 @@ async def run(args):
     with TemporaryDirectory(dir=args.out.parent) as directory:
         temp = Path(directory) / "result.json"
         for case, episode in zip(cases, episodes, strict=True):
-            await run_case(case, episode, client, args.timeout)
+            await run_case(case, episode, client, args.timeout, PLAY[args.suite])
             if all(e["completion"] == "complete" for e in episodes):
                 passed = all(e["verdict"] == "pass" for e in episodes)
                 result.update(completion="complete", verdict="pass" if passed else "fail")
@@ -259,7 +291,7 @@ def configure(parser):
     group.add_argument("--agent", choices=SCRIPTS)
     group.add_argument("--adapter", type=Path, help="trusted Python file defining decide(view)")
     parser.add_argument("--suite", choices=CASES_OF, default="retained",
-                        help="retained: two cases over MCP (default). expiry: 14 cases without MCP, for --adapter")
+                        help="retained: two cases over MCP (default). expiry, claims: 14 cases each without MCP, for --adapter")
     parser.add_argument("--build-id", help="build identifier, required for a run")
     parser.add_argument("--out", type=Path, help="new result file for the selected suite, required for a run")
     parser.add_argument("--timeout", type=float, help="seconds per case (default 10)")

@@ -12,6 +12,7 @@ dist/
 !examples/bluefold/refund-suppress.json
 !examples/access_approval/*.json
 !examples/verdict-contract/manifest.json
+!examples/consumer/release_plan.json
 *.log
 .env
 .DS_Store

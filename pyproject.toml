@@ -40,6 +40,7 @@ source-include = [
     "tests/*.py", "scripts/*.py", "scripts/required_tests.txt", "experiments/*.json",
     "examples/bluefold/*.py", "examples/bluefold/refund-suppress.json",
     "examples/access_approval/*.py", "examples/access_approval/*.json", "examples/node/*.mjs",
+    "examples/consumer/*",
     "examples/recovery-results/*", "examples/verdict-contract/manifest.json", ".github/workflows/offline.yml",
     ".github/ISSUE_TEMPLATE/reproduction.md",
 ]

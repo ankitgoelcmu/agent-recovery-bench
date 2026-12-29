@@ -9,7 +9,7 @@ import sys
 from . import VERSIONS
 from .domains import WORKFLOWS, BY_NAME
 from .policies import NAMES
-from .reporting import compare, exit_code, read, run, validate, write_csv
+from .reporting import compare, exit_code, read, run, select, validate, write_csv
 from .scenarios import canonical, manifest, SUITES
 from .validation import require, same
 
@@ -33,6 +33,12 @@ def parser():
     g = sub.add_parser('generate', help='Emit a deterministic evaluator manifest')
     g.add_argument('--seed', type=int, default=42)
     g.add_argument('--out', type=Path)
+    plan = sub.add_parser('plan', help='Write a release plan for arb gate from the case catalog, without a run')
+    plan.add_argument('--seed', type=int, default=42)
+    plan.add_argument('--domain', choices=sorted({w.domain for w in WORKFLOWS}))
+    plan.add_argument('--workflow', choices=sorted(BY_NAME))
+    plan.add_argument('--suite', choices=SUITES)
+    plan.add_argument('--out', type=Path, required=True, help='New JSON plan')
     r = sub.add_parser('run', help='Run selected episodes')
     r.add_argument('--seed', type=int)
     r.add_argument('--engine', choices=('sim','langgraph'))
@@ -133,6 +139,12 @@ def execute(args):
             print(len(data['cases']), 'cases', data['sha256'])
         else:
             print(canonical(data))
+    elif cmd == 'plan':
+        cases = sorted(c.name for c in select(args.seed, args.domain, args.workflow, args.suite))
+        text = json.dumps(dict(seed=args.seed, versions=VERSIONS, required_cases=cases), indent=2)
+        with args.out.open('x', encoding='utf8') as out:
+            out.write(text + '\n')
+        print(len(cases), 'required cases')
     elif cmd == 'validate':
         obj = read(args.file) if args.file else run(['reference'])
         if 'cases' in obj:

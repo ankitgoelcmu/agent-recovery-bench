@@ -2,7 +2,7 @@
 
 Use [the composite action](../action.yml) with Python 3.12+ and one saved report. It validates evidence offline and runs no adapter. The plan selects the format: an rc3 simulator report, an [AGENT pair](#check-a-saved-agent-pair) or a [Recovery Lab report](#check-a-recovery-lab-report).
 
-Set the repository variable `ARB_SHA` to a reviewed 40-character ARB commit containing the action. This example checks out that revision in `arb/` and uses its synthetic adapter as the sample build. To check your own code, build your trusted adapter in this same job and replace the sample adapter path. Keep the [plan](GUIDE.md#require-specific-cases-before-release) under team control. A `custom` label cannot identify a build. Generate a fresh report for every build and never restore the candidate from cache.
+Set the repository variable `ARB_SHA` to a reviewed 40-character ARB commit containing the action. This example checks out that revision in `arb/` and uses its synthetic adapter as the sample build. To check your own code, start from [the consumer project](#check-the-agent-that-this-job-built) or build your trusted adapter in this same job and replace the sample adapter path. Keep the [plan](GUIDE.md#require-specific-cases-before-release) under team control. A `custom` label cannot identify a build. Generate a fresh report for every build and never restore the candidate from cache.
 
 ~~~yaml
 name: Recovery check
@@ -90,6 +90,14 @@ In the workflow above, replace the step **Create this build's report** with this
 ~~~
 
 `arb agent` exits 1 on a failed case. The job goes on, and the action reads the report and blocks the release. On any other error the job stops in this step with the exit code of `arb agent`, which is 2 for an incomplete pair. The summary and an error annotation say **invalid run**. The action does not run, so its outputs stay empty. The simulator and Lab steps stop the same way on any error, and their logs give the reason.
+
+## Check the agent that this job built
+
+The sample adapter above is easy to test by mistake, and a build ID that is only the commit is the same in every re-run. [examples/consumer](../examples/consumer/README.md) is a small project to copy. It keeps the app and a pinned ARB checkout in separate folders and uses the source CLI instead of the action.
+
+Its script names the build `<commit>-<run ID>-<attempt>` from [the variables of the job](https://docs.github.com/en/actions/reference/workflows-and-actions/variables), before the agent runs. It writes a fresh report to a temporary folder and passes only on a verified verdict for that build. The commit under test is `GITHUB_SHA`, so check out no other `ref`.
+
+Run `python -m unittest tests.test_consumer_build` from a checkout to reproduce its controls offline.
 
 ## Check a Recovery Lab report
 

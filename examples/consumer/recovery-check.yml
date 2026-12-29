@@ -1,0 +1,28 @@
+# Copy to .github/workflows/ of your project and set the repository variable ARB_SHA.
+name: Recovery check
+on: [push]
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a pinned revision
+        env:
+          ARB_SHA: ${{ vars.ARB_SHA }}
+        run: '[[ "$ARB_SHA" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: app
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: ankitgoelcmu/agent-recovery-bench
+          ref: ${{ vars.ARB_SHA }}
+          path: arb
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - name: Check the agent of this build
+        run: python app/check_build.py --arb arb

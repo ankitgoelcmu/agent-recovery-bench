@@ -32,6 +32,25 @@ jobs:
           python -m arb_recovery_lab run --suite all --policy payment-first --policy permission-first --strict
           python -m arb_recovery_lab.race --rounds 5
 
+  dist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - name: Install the declared build backend
+        run: python -m pip install uv_build==0.11.33
+      - name: Check the source archive and the installed wheel
+        env:
+          PIP_NO_INDEX: "1"
+          UV_OFFLINE: "1"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python scripts/check_dist.py
+
   langgraph:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
