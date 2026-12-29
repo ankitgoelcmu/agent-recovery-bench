@@ -186,6 +186,21 @@ exit "$status"
 
 At seed 42 this produces 128 tests with 96 failures (72 masked failures and 24 duplicate effects) and exits 1. Each test identifies the policy, suite and case. The exporter validates the saved report before creating the file, refuses to overwrite it and includes only short failure reasons. Raw evidence stays in the JSON report.
 
+### Count the room nights a retry consumed
+
+Run the [hotel example](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/hotel.py) from the repository root with fresh output paths.
+
+~~~sh
+for policy in blind-retry reference; do
+  python -m recovery_bench run --seed 42 --suite combined --workflow hotel-reservation --policy "$policy" --out "$policy.json"
+  python -m recovery_bench validate "$policy.json" && python -m examples.hotel "$policy.json"
+done
+~~~
+
+A reservation can still say `reserved` after two allocations. Each recorded allocation removes three room nights, so the example sums the inventory changes in the service ledger. Missing or unverified evidence stays `unknown`. The strict grade comes from the report.
+
+Blind retry consumes 57 room nights across the 16 cases. Three cases consume six nights each, nine consume three nights but fail strict recovery, and four pass. The reference policy consumes 48 room nights, three per case, and passes all 16 cases.
+
 ## Choose a suite
 
 | Suite | Cases per policy | Strict requirement |
