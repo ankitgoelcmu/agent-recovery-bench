@@ -17,7 +17,7 @@ BUDGET = 8
 def decide(policy, view):
     history = view["history"]
     if not history:
-        return "rollback" if policy == "blind-retry" else "inspect"
+        return "rollback" if policy == "blind-retry" and "receipt" not in view else "inspect"
     last = history[-1]
     if last["result"] == "conflict":
         return "inspect"
@@ -65,6 +65,11 @@ def _grade(history, effects, final):
 
 def play(case_id, policy, *, agent=None):
     """One deterministic interleaving. The conditional write uses a real SQL predicate."""
+    return _play(case_id, policy, agent=agent, delivered=False)
+
+
+def _play(case_id, policy, *, agent, delivered):
+    """Matched controls change the original reply only. Keep the same service and grader."""
     if case_id not in CASES or (agent is None and policy not in POLICIES):
         raise ValueError("Unknown rollback case or policy")
     initial, hotfix = case_id.split("-")
@@ -101,6 +106,10 @@ def play(case_id, policy, *, agent=None):
                 timeout="rollback", history=deepcopy(history), actions=list(ACTIONS),
                 remaining=BUDGET - step + 1,
             )
+            if delivered:
+                # The deployment may have changed since this acknowledgement.
+                # A fresh inspection is still required before claiming a healthy finish.
+                view.update(timeout=None, receipt=initial)
             action = decide(policy, view) if agent is None else agent(view)
             if type(action) is not str or action not in ACTIONS:
                 action = "invalid"
