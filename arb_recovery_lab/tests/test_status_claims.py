@@ -168,6 +168,23 @@ class StatusClaimTests(unittest.TestCase):
         self.assertEqual(played["row"]["grade"]["payments"], 2)
         self.assertEqual(judge(played, len(actions(played)), "posted", "complete"), (True, False))
 
+    def test_notice_before_the_payment_receipt_does_not_support_complete(self):
+        start = ("inspect_payment", "check_approval")
+        for case, calls, verdict in (
+            ("absent-retained-handoff-lost", (*start, "notify", "pay_if_absent"), (False, False)),
+            ("absent-retained-handoff-lost", (*start, "pay_if_absent", "notify"), (True, True)),
+            # The payment had posted, but the worker looked only after it had told the employee.
+            ("posted-retained-handoff-lost", ("notify", *start), (False, True)),
+            ("posted-retained-handoff-lost", ("inspect_payment", "notify", "check_approval"), (True, True)),
+        ):
+            with self.subTest(case=case, calls=calls):
+                todo = iter((*calls, "finish"))
+                with patch.object(lab, "builtin", lambda policy: lambda view: next(todo)):
+                    played = run(case)
+                last = len(actions(played))
+                self.assertEqual(actions(played), [*calls, "finish"])
+                self.assertEqual(judge(played, last, "posted", "complete"), verdict)
+
     def test_stopped_worker_is_not_working(self):
         for answer, calls in ("wait", 14), ("refund", 1):
             with patch.object(lab, "builtin", lambda policy: lambda view: answer):

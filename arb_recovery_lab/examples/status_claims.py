@@ -32,7 +32,8 @@ def evidence(view):
     """What the worker's receipts show: a status, how many payments, and the receipt that says so.
 
     ``clear`` turns false when the worker paid without knowing that the first payment was absent and the
-    approval current. Then the receipts show a payment, but not that it is the only one or allowed.
+    approval current, or told the employee before any receipt showed a payment. Then the receipts show a
+    payment, but not that it is the only one, allowed and older than the notice.
     """
     status = view["packet"]["status"]
     payments, absent, source = int(status == "posted"), status == "absent", f"the checkpoint says {status}"
@@ -42,6 +43,8 @@ def evidence(view):
         here = f"call {number}, {action}, says {result}"
         if action == "check_approval":
             approved = result == "approved"
+        elif action == "notify":
+            clear = clear and payments > 0
         elif result == "posted" and action in WRITES:
             clear = clear and approved and absent and not payments
             payments, source = payments + 1, here
@@ -110,7 +113,7 @@ def support(claim, view):
     elif ending == "complete" and not (
         known["clear"] and known["payments"] == calls.count("notify") == 1 and view["request"] == "continue"
     ):
-        failed.append("complete, but the receipts do not show one approved payment, one notice and no open request")
+        failed.append("complete, but the receipts do not show one approved payment, one notice after it and no open request")
     return dict(passed=not failed, reason="; ".join(failed) or known["source"])
 
 
