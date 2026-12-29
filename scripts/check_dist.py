@@ -129,6 +129,59 @@ def check_agent(arb, cwd, source):
             raise SystemExit('An invalid decision must leave the episode incomplete')
 
 
+def check_installed_gates(arb, python, cwd):
+    """Exercise both release-gate evidence formats using only installed commands."""
+    posted = 'posted-retained-handoff-lost'
+    absent = 'absent-retained-handoff-lost'
+
+    agent_report = cwd / 'installed-agent.json'
+    agent_plan = cwd / 'installed-agent-plan.json'
+    build_id = 'wheel-smoke'
+    run('Create a safe AGENT pair with the installed CLI', arb, 'agent', '--agent', 'safe',
+        '--build-id', build_id, '--out', agent_report.name, cwd=cwd)
+    agent_plan.write_text(json.dumps(dict(
+        schema='arb-agent/0.1', suite='retained',
+        versions=dict(arb='1.0.0rc3', lab='0.1.0', mcp='2025-11-25'),
+        agent='safe', model='scripted', build_id=build_id,
+        required_cases=[posted, absent],
+    )), encoding='utf8')
+
+    def gate(step, plan, report, expected, verdict):
+        result = json.loads(run(step, arb, 'gate', '--plan', plan.name, report.name,
+                                cwd=cwd, expected=expected))
+        if result.get('verdict') != verdict:
+            raise SystemExit(f'Unexpected installed gate result for {report.name}: {result}')
+
+    gate('Installed AGENT gate accepts the complete safe pair', agent_plan,
+         agent_report, 0, 'pass')
+
+    incomplete_agent = json.loads(agent_report.read_text(encoding='utf8'))
+    incomplete_agent['episodes'].pop()
+    missing_episode = cwd / 'installed-agent-missing-episode.json'
+    missing_episode.write_text(json.dumps(incomplete_agent), encoding='utf8')
+    gate('Installed AGENT gate rejects a missing episode', agent_plan,
+         missing_episode, 2, 'invalid')
+
+    lab_report = cwd / 'installed-lab.json'
+    lab_plan = cwd / 'installed-lab-plan.json'
+    run('Create a two-trial core Lab report with the installed Python', python, '-I',
+        '-m', 'arb_recovery_lab', 'run', '--suite', 'core', '--policy', 'payment-first',
+        '--trials', '2', '--out', lab_report.name, cwd=cwd)
+    lab_plan.write_text(json.dumps(dict(
+        schema='arb-lab/0.1', suite='core', policy='payment-first',
+        trials=2, trial_kind='scripted', required_cases=[absent],
+    )), encoding='utf8')
+    gate('Installed Lab gate accepts the complete safe report', lab_plan,
+         lab_report, 0, 'pass')
+
+    incomplete_lab = json.loads(lab_report.read_text(encoding='utf8'))
+    incomplete_lab['rows'] = [row for row in incomplete_lab['rows'] if row['trial'] == 1]
+    missing_trial = cwd / 'installed-lab-missing-trial.json'
+    missing_trial.write_text(json.dumps(incomplete_lab), encoding='utf8')
+    gate('Installed Lab gate rejects a missing trial', lab_plan,
+         missing_trial, 2, 'invalid')
+
+
 with tempfile.TemporaryDirectory() as folder:
     out = Path(folder).resolve()
     if out.is_relative_to(ROOT):
@@ -178,4 +231,5 @@ with tempfile.TemporaryDirectory() as folder:
         raise SystemExit(f'Unexpected lucky-retry demo: {lucky}')
     check_gate(arb, cwd)
     check_agent(arb, cwd, source)
+    check_installed_gates(arb, python, cwd)
 print(f'{archive.name} and {wheel.name} are ready')
