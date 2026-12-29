@@ -100,6 +100,34 @@ test("a missing value reads unknown and never zero", () => {
   }
 });
 
+test("a call that is lost together with its credit leaves no count", () => {
+  // Rows 1 and 2 are the blind retry on append and the reference on suppress.
+  for (const [index, passed] of [[1, "fail"], [2, "pass"]]) {
+    const first = demo();
+    first[index].evidence.service.calls.shift();
+    first[index].evidence.service.effects.shift();
+    const reading = readDemo(JSON.stringify(first));
+    assert.deepEqual([reading[index].credits, reading[index].recovery], ["unknown", passed]);
+    const intact = (_, i) => i !== index;
+    assert.deepEqual(reading.filter(intact).map(cells), EXPECTED.filter(intact));
+    assert.equal(run(JSON.stringify(first)).status, 1);
+  }
+
+  const last = demo()[1];
+  last.evidence.service.calls.pop();
+  last.evidence.service.effects.pop();
+  assert.deepEqual([readRow(last).secondCall, readRow(last).credits], ["unknown", "unknown"]);
+
+  const gap = demo()[1];
+  gap.evidence.service.calls[1].seq = 3;
+  assert.equal(readRow(gap).credits, "unknown");
+
+  const changed = demo()[0];
+  changed.evidence.service.calls[0].result = "cached";
+  changed.evidence.service.calls[1].result = "created";
+  assert.equal(readRow(changed).credits, "unknown");
+});
+
 test("a row without evidence, or that ARB could not verify, has no result", () => {
   for (const errors of [["ledger mismatch"], undefined, "none"]) {
     const reading = readRow({ ...demo()[2], verification_errors: errors });
@@ -122,7 +150,7 @@ test("the exit code says whether everything was read", () => {
   delete rows[1].evidence.service.effects;
   const incomplete = run(JSON.stringify(rows));
   assert.equal(incomplete.status, 1);
-  assert.match(incomplete.stderr, /^Row 2: no complete list of effects$/m);
+  assert.match(incomplete.stderr, /^Row 2: no complete list of calls and effects$/m);
 
   for (const text of ["", "{", '{"rows": []}', "[]", "null"]) {
     const refused = run(text);

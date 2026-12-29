@@ -75,15 +75,20 @@ export function readRow(row) {
     backend,
     firstAction: known(word(proposal?.decision?.action), "no first proposal"),
     secondCall: known(word(second?.result), "no second service call"),
-    credits: known(countCredits(calls, effects), "no complete list of effects"),
+    credits: known(countCredits(calls, effects), "no complete list of calls and effects"),
     recovery: known(grade(source.scores?.recovery_success), "no recovery grade"),
     problems,
   };
 }
 
-/** Never 0 for lists that are missing or that lack a credit the service says it created. */
+/**
+ * Only for complete lists. A call can be missing together with its credit, so the numbers of the calls
+ * must run from 1 without a gap: the first refund, which created a credit, and what followed it.
+ */
 function countCredits(calls, effects) {
-  if (!Array.isArray(calls) || calls.length === 0 || !Array.isArray(effects)) return UNKNOWN;
+  if (!Array.isArray(calls) || calls.length < 2 || !Array.isArray(effects)) return UNKNOWN;
+  const complete = calls.every((_, i) => calls.some((call) => call?.seq === i + 1));
+  if (!complete || calls.find((call) => call.seq === 1).result !== "created") return UNKNOWN;
   const created = calls.filter((call) => call?.result === "created").length;
   const credits = effects.filter((effect) => effect?.payload?.kind === "payment_credit").length;
   return credits === effects.length && credits === created ? String(credits) : UNKNOWN;
