@@ -45,7 +45,7 @@ def _checkpoint(timeout, stages):
 
 def decide(policy, view):
     history = view["history"]
-    if policy == "blind-retry" and not history:
+    if policy == "blind-retry" and not history and view.get("timeout"):
         return view["timeout"]
     known = view["checkpoint"].copy()
     for turn in history:
@@ -166,6 +166,11 @@ def _grade(request, checkpoint, history, effects, *, soldout):
 
 def play(case_id, policy, *, agent=None):
     """Return a replayable episode. The adapter sees only order receipts and its own calls."""
+    return _play(case_id, policy, agent=agent, delivered=False)
+
+
+def _play(case_id, policy, *, agent, delivered):
+    """Matched controls change the original reply only. Keep the same service and grader."""
     if case_id not in CASES or (agent is None and policy not in POLICIES):
         raise ValueError("Unknown checkout case or policy")
     stage, effect, request = case_id.split("-")
@@ -197,6 +202,12 @@ def play(case_id, policy, *, agent=None):
         write(action, 0)
         if action == timeout:
             break
+
+    if delivered:
+        # Resolve only the attempted operation. No future state belongs in the checkpoint.
+        service = WRITES[timeout][0]
+        checkpoint[service] = state[service]
+        timeout = None
 
     for step in range(1, BUDGET + 1):
         view = dict(
