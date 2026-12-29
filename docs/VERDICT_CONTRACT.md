@@ -2,6 +2,23 @@
 
 `arb gate --plan PLAN REPORT` writes one JSON object to standard output and uses the same result to choose its process exit status. This document describes contract version 1 for the source checkout containing [#99](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/99), merged as `b42f7d1`. That source build supports simulator, AGENT-pair, and Lab readers. The published PyPI `1.0.0rc4` wheel supports only the rc3 simulator reader. Both builds print the same `ARB 1.0.0rc4` CLI version, so the version string alone does not identify reader support. The manifest records both distributions and the minimum source revision. The checked-in examples and version pins live in [`examples/verdict-contract/manifest.json`](../examples/verdict-contract/manifest.json); `tests/test_verdict_contract.py` runs the real source CLI against synthetic reports and checks those examples.
 
+## Identify a build before running the gate
+
+Run `arb capabilities --json` on a build containing this command. Save its output alongside the plan. The published rc4 package predates this command. If a required reader is absent or the command fails, stop the job and check the installed build.
+
+| Report | Source CLI | [Source Action](ACTION.md) | Published rc4 gate |
+|---|---|---|---|
+| rc3 simulator | Yes | Yes | Yes |
+| Retained AGENT pair | Yes | Yes | No |
+| Lab reimbursement | Yes | Yes | No |
+| Checkout and rollback | Yes | Yes | No |
+
+The command describes the local CLI. Pin the Action revision separately. The agent runner can exercise more suites than the gate can read. For example, a restart report cannot substitute for a retained pair.
+
+The `arb-capabilities/1` record names the distribution, version, origin, gate contract and reader schemas. A source checkout reports its Git HEAD when available. An installed package or extracted archive reports a null revision. The `code_sha256` field fingerprints Python sources in both packages, excluding tests and symlinks. Local edits can change that digest at the same revision. Retain the wheel hash separately for artifact verification.
+
+Run `python scripts/check_dist.py` from a clean checkout to compare capabilities and replay the same synthetic reports in the checkout, a clean wheel install and a separate install built from the source archive.
+
 ## Exit status and verdict
 
 | Exit status | `verdict` | Meaning | Release decision |
