@@ -73,16 +73,30 @@ The observability tools work with saved evidence. ARB does not monitor live traf
 
 In the [reimbursement walkthrough](https://github.com/ankitgoelcmu/agent-recovery-bench#catch-a-failure-in-ci), a one-line change passes **both starter cases**. When two workers race to pay the same claim, the full suite catches duplicate payments in **2 of 30 cases** and exits with code 1. Restore the conditional write and all 30 pass.
 
-<details>
-<summary>Which failures can your version catch before a release?</summary>
+**Which version should I use?** “rc” means *release candidate*, a preview before the final 1.0 release. [rc4](https://pypi.org/project/agent-recovery-bench/1.0.0rc4/) is the fourth candidate, available on PyPI. **rc5** is the fifth candidate, prepared for the next PyPI release. **Source** means running ARB from the [GitHub repository](https://github.com/ankitgoelcmu/agent-recovery-bench), where you can also use the integration examples and review tools.
 
-| Where | What you can verify |
-|---|---|
-| PyPI rc4 | Run your agent against 30 reimbursement cases and verify the saved report offline. Use strict mode to fail CI. The rc4 gate checks rc3 simulator reports only. |
-| rc5 CLI and [GitHub Action](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ACTION.md) | Require simulator, retained AGENT, Lab reimbursement, checkout and rollback cases. Missing or incomplete evidence blocks release. |
-| rc5 experimental [scorecard](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/PRS.md) | Review critical business effects, trial sufficiency and paired controls. Verify a saved receipt against an independent plan and build ID. |
-| [Source examples](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/RELEASE_REVIEW.md) | Compare builds using a supplied interval, replay synthetic incidents and inspect local telemetry. |
-| Planned | Private incident import, collector export, signed provenance and versioned organizational policy templates. |
+<details>
+<summary>What can I run with pip, and what extra checks do I get from GitHub?</summary>
+
+| What you want to do | PyPI rc4 | rc5 wheel | Source |
+|---|:---:|:---:|:---:|
+| Run 240 benchmark cases or [test your own agent](https://github.com/ankitgoelcmu/agent-recovery-bench#test-your-own-agent) | Yes | Yes | Yes |
+| Test [handoffs, concurrent payments, checkout and rollback](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/README.md) | Yes | Yes | Yes |
+| [Replay synthetic incident timelines](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/incident_replay.py) | Yes | Yes | Yes |
+| Require specific cases with [`arb gate`](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GATE_LAB.md) | Simulator | All four formats | All four formats |
+| Test expired approvals, status claims and a second crash with [`arb agent`](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/MCP.md) | — | Yes | Yes |
+| Generate a case plan and inspect supported readers with `arb plan` and `arb capabilities` | — | Yes | Yes |
+| Run [51 recoveries and 40 matched controls](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/PRS.md#verify-the-suite-and-scripted-runner-offline) | — | Yes | Yes |
+| Review [business effects and reliability](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/PRS.md#review-business-effects-and-repeat-reliability) and verify a scorecard receipt offline | — | Experimental | Experimental |
+| [Check gate behavior](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/conformance.py) against known pass, fail, inconclusive and invalid results | — | Yes | Yes |
+| Compare [policy regressions](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/policy_diff.py), [plan trial counts](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/trial_budget.py) and check a [paired margin](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/replayed_margin.py) | — | — | Examples |
+| [Reconcile tool calls with business records](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/reconcile.py) and [inspect local OpenTelemetry spans](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/otel_spans.py) | — | — | Examples |
+| Compare [candidate and baseline signals](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/canary.py) or [review scheduled runs](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/recovery_monitor.py) | — | — | Examples |
+| Export [JUnit reports](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/junit_report.py) or try a [restricted adapter job](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ENTERPRISE.md#data-flow-and-trust) | — | — | Examples |
+
+**Reading the table.** A dash means the distribution does not include that capability. The four gate formats are simulator, retained AGENT pairs, Lab reimbursement and workflows (checkout or rollback). The [GitHub Action](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ACTION.md) runs separately in CI. Pin its revision independently of your Python package.
+
+**Start from source** if you need the examples. Run `python -m recovery_bench capabilities --json` from the checkout root and record the revision. Some integrations require optional dependencies. The monitoring examples analyze saved data. Live enforcement and hosted monitoring are outside ARB’s current scope.
 
 A trusted Python adapter runs with the runner’s permissions. Keep credentials out of the job and retain evidence privately. [Data flow and trust](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ENTERPRISE.md#data-flow-and-trust)
 
