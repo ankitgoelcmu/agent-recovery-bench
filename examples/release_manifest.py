@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import sys
 
 from recovery_bench import gate
 from recovery_bench.validation import decode, require
@@ -60,14 +61,29 @@ def review(directory, expected, plan_path, manifest, pin=None):
         return 2, dict(verdict="invalid", reason="invalid_or_unverified_evidence")
 
 
+class ReviewParser(argparse.ArgumentParser):
+    def error(self, message):
+        # argparse may include private paths and unexpected values in message.
+        self.exit(2, "Invalid manifest arguments. Use --help for usage.\n")
+
+
+class Once(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest) is not None:
+            parser.error("duplicate argument")
+        setattr(namespace, self.dest, values)
+
+
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    # A verification command must never exit successfully just by showing help.
+    parser = ReviewParser(description=__doc__, allow_abbrev=False,
+                          add_help=sys.argv[1:] in (["-h"], ["--help"]))
     parser.add_argument("mode", choices=("create", "verify"))
     for field in ("revision", "run", "attempt", "policy"):
-        parser.add_argument("--" + field, required=True)
+        parser.add_argument("--" + field, action=Once, required=True)
     for field in ("directory", "plan", "manifest"):
-        parser.add_argument("--" + field, required=True, type=Path)
-    parser.add_argument("--pin")
+        parser.add_argument("--" + field, action=Once, required=True, type=Path)
+    parser.add_argument("--pin", action=Once)
     args = parser.parse_args()
     if (args.mode == "verify") != (args.pin is not None):
         parser.error("supply --pin only for verify")
