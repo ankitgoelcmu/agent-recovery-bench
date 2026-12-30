@@ -347,6 +347,8 @@ Include the [feature ID](https://github.com/ankitgoelcmu/agent-recovery-bench/is
 
 ## Documentation
 
+[Verify a signed artifact and review receipt](PROVENANCE.md) when CI needs to authenticate the builder as well as replay the evidence.
+
 | Guide | What you’ll find |
 |---|---|
 | [Installation and testing](TESTING.md) | Check the rc5 build, run the benchmark tests and replay a recorded run. |
