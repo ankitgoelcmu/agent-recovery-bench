@@ -27,3 +27,34 @@ Suggested invitation
 Keep a local row with team alias, consent, ARB commit, plan digest, time to result or stop, first obstacle, assistance, own adapter used, CI executed, blocked promotion observed, repair verified, later revision checked, and keep/drop decision with reason. Retain private run references for the team reviewer. Count failed installations and teams separately from runs.
 
 Target three attempts, one independently repeated block and repair cycle, then replication at a second organization. Summarize consented findings in [#80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80). Never name a team without explicit permission.
+
+## Summarize first attempts offline
+
+Use the source checkout and a private directory outside the repository. The organizer can prepare a record without installing ARB or running an agent.
+
+```sh
+private=$(mktemp -d)
+python examples/pilot_summary.py --template > "$private/attempts.json"
+```
+
+The terminal lists the allowed choices. Edit the JSON array locally. Use one object per independent team, including teams that stopped during installation. Copy the blank object for each additional team. Keep the original setup outcome and update the CI fields in place as the pilot progresses.
+
+| Field | What to record |
+|---|---|
+| `team` | Stable positive integer assigned locally. Check independence manually. Never put the mapping in this file. |
+| `consent` | Boolean. Set true only with permission to include the attempt in an aggregate. Defaults to false. |
+| `version` | ARB release such as `1.0.0rc4` or the full lowercase commit SHA attempted. |
+| `own_agent` | Boolean. Did the team try its own decision logic? A starter-only run cannot count as a valid result. |
+| `minutes`, `result` | Time to first valid result or stop. A verified failure counts. Use `stopped` for setup trouble or invalid evidence. Exactly 30 minutes misses the under-30 target. |
+| `obstacle`, `help` | First obstacle and primary assistance needed. Use `other` for anything outside the choices. |
+| `keep_ci`, `reason` | The team's stated preference and main reason, independent of actual CI use. |
+| `ci` | Furthest observed stage. Use `ran` for a job alone, `blocked` for prevented promotion, `repair_verified` for a passing fix on the same plan, `later_rerun` for a subsequent run, or `cycle_repeated` for another block and verified fix on a later revision. |
+| `regression` | Type of regression that blocked promotion. Use `none` if promotion was never blocked. Keep deliberate tests separate from unplanned regressions. |
+
+```sh
+python examples/pilot_summary.py "$private/attempts.json"
+```
+
+The output counts only consented teams. The under-30 count uses all consented attempts as its base, including stops. Category counts are separate breakdowns of the same teams. CI milestones overlap. A later green run alone does not establish a repeated cycle. Exit 2 means no summary was produced. Check the template, remove extra fields and consolidate duplicate team numbers. All records must validate before aggregation.
+
+This is a private, self-reported summary. It cannot authenticate a team or verify a release. Keep supporting evidence and follow-up notes separately. Small counts can reveal identities. Review the aggregate and obtain permission before sharing. The command never posts anything.
