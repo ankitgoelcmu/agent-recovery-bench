@@ -3,7 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from . import decision, paired_suite, prs, repeat, report
+from . import decision, paired_suite, provenance, prs, repeat, report
 from .repeat import require
 
 SCHEMA = "arb-prs-review/1"
@@ -136,6 +136,11 @@ def review(args):
     else:
         require(args.pin == pin and not args.receipt.is_symlink() and args.receipt.is_file()
                 and args.receipt.read_bytes() == raw, "Review mismatch")
+        if args.require_origin is not None and data["evaluation"] != "invalid":
+            if not provenance.verify(args, pin, root):
+                print("origin unverified / block | unable to authenticate artifact and receipt")
+                return 4
+            print("origin verified | signed artifact and receipt")
     if data["schema"] == decision.SCHEMA:
         print(f"{data['scheduled']} scheduled | {len(data['blockers'])} blocker reasons | "
               f"{len(data['missing'])} evidence gaps | {len(data['holds'])} hold reasons")
@@ -158,7 +163,12 @@ def main():
     parser.add_argument("--pin", help="Independent SHA-256 from the original job, required for verify")
     parser.add_argument("--explain", action="store_true",
                         help="Show replayed case reasons and available v2 metrics after creation or verification")
+    provenance.arguments(parser, verify=True)
     args = parser.parse_args()
+    origin = (args.require_origin, args.issuer_key, args.issuer, args.repository,
+              args.revision, args.artifact)
+    if any(x is not None for x in origin) and (args.mode != "verify" or not all(origin)):
+        parser.error("Origin verification requires all inputs and verify mode")
     try:
         return review(args)
     except prs.ERRORS:
