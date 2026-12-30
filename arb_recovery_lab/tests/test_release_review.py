@@ -3,6 +3,8 @@ from hashlib import sha256
 import io
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -58,6 +60,39 @@ class Review(unittest.TestCase):
         self.assertIn(pin, summary)
         self.assertEqual(self.check(code, pin), summary)
         return pin
+
+    def test_ambiguous_cli_inputs_cannot_clear_a_release(self):
+        self.fixture()
+        pin = self.create(0)
+
+        def cli(module, *args):
+            return subprocess.run([sys.executable, "-m", "arb_recovery_lab." + module, *args],
+                                  capture_output=True, text=True, timeout=30)
+
+        verify = ["verify", self.run_dir, "--plan", self.plan, "--policy", self.policy,
+                  "--receipt", self.receipt, "--build", "private-build", "--pin", pin]
+        self.assertEqual(cli("release_review", *verify).returncode, 0)
+        for extra in (["--build", "stale"], ["--pin=wrong"], ["--policy", self.plan],
+                      ["--help"], ["--unknown", "private-marker"]):
+            with self.subTest(option=extra[0]):
+                result = cli("release_review", *extra, *verify)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertNotIn("private-marker", result.stderr)
+                self.assertNotIn(str(self.root), result.stderr)
+
+        out = self.root / "card.json"
+        score = [self.run_dir, "--plan", self.plan, "--out", out]
+        for extra in (["--min-trials", "2", "--min-trials=1"], ["--min-t", "1"],
+                      ["--min-trials", "private-marker"], ["-h"]):
+            with self.subTest(extra=extra):
+                result = cli("prs", *score, *extra)
+                self.assertEqual(result.returncode, 2)
+                self.assertNotIn("private-marker", result.stderr)
+                self.assertFalse(out.exists())
+        self.assertEqual(cli("prs", *score, "--min-trials", "2").returncode, 3)
+        for module in ("prs", "release_review"):
+            self.assertEqual(cli(module, "--help").returncode, 0)
 
     def test_deterministic_allow_and_build_binding(self):
         self.fixture()
