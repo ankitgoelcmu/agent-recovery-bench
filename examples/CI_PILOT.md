@@ -25,11 +25,18 @@ Suggested invitation
 
    ~~~sh
    out=$(mktemp -d) || exit 2
-   arb agent --adapter my_agent.py --build-id demo-1 --out "$out/result.json" &&
-     arb gate --plan plan.json "$out/result.json"
+   (
+     agent_status=0
+     arb agent --adapter my_agent.py --build-id demo-1 --out "$out/result.json" || agent_status=$?
+     case "$agent_status" in
+       0|1) arb gate --plan plan.json "$out/result.json" || exit "$?" ;;
+       *) exit "$agent_status" ;;
+     esac
+     exit "$agent_status"
+   )
    ~~~
 
-The demo build ID must match the plan. It is a label. Record the actual CI run and revision alongside the fresh report. For a checkout-based integration, the optional [consumer workflow](consumer/README.md) requires a reviewed ARB commit in `ARB_SHA`. The PyPI steps above do not use that variable.
+A completed failure (exit 1) still goes through the gate. Other agent errors stop the job immediately. The demo build ID must match the plan. It is a label. Record the actual CI run and revision alongside the fresh report. For a checkout-based integration, the optional [consumer workflow](consumer/README.md) requires a reviewed ARB commit in `ARB_SHA`. The PyPI steps above do not use that variable.
 
 ## First week
 
