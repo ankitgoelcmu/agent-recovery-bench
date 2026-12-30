@@ -49,8 +49,8 @@ The published benchmark has **240 cases across eight workflows**, six built-in p
 | Where | What you can verify |
 |---|---|
 | PyPI rc4 | Try the demo, test your agent and run Recovery Lab. The rc4 gate checks rc3 simulator reports only. |
-| Source CLI and [GitHub Action](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ACTION.md) | Require simulator, retained AGENT, Lab reimbursement, checkout and rollback cases. Missing or incomplete evidence blocks release. |
-| Experimental [scorecard](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/PRS.md) | Review critical business effects, trial sufficiency and paired controls. Verify a saved receipt against an independent plan and build ID. |
+| rc5 CLI and [GitHub Action](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ACTION.md) | Require simulator, retained AGENT, Lab reimbursement, checkout and rollback cases. Missing or incomplete evidence blocks release. |
+| rc5 experimental [scorecard](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/PRS.md) | Review critical business effects, trial sufficiency and paired controls. Verify a saved receipt against an independent plan and build ID. |
 | [Source examples](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/RELEASE_REVIEW.md) | Compare builds using a supplied interval, replay synthetic incidents and inspect local telemetry. |
 | Planned | Private incident import, collector export, signed provenance and versioned organizational policy templates. |
 
@@ -62,10 +62,10 @@ A trusted Python adapter runs with the runner’s permissions. Keep credentials 
 
 [简体中文快速入门](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/QUICKSTART.zh-CN.md)
 
-Start in an empty folder with Python 3.12+ and SQLite. The demo runs offline after installation.
+Start in an empty folder with Python 3.12+ and SQLite. The demo runs offline after installation. For the rc5 candidate, install the reviewed wheel directly until the version below is on PyPI. [Published rc4](https://pypi.org/project/agent-recovery-bench/1.0.0rc4/) also runs the demo and starter.
 
 ```sh
-pip install agent-recovery-bench==1.0.0rc4
+pip install agent-recovery-bench==1.0.0rc5
 arb demo --lucky
 ```
 
@@ -75,9 +75,11 @@ blind-retry | payments=1 | FAIL | retried without checking, the service blocked 
 reference | payments=1 | PASS | checked the payment record before finishing
 ```
 
+To check an rc5 installation, run `arb capabilities --json` and `python -I -m arb_recovery_lab.conformance`. The offline suite checks expected pass, fail, hold and invalid results on synthetic evidence. Your agent still needs its own test.
+
 ## Test your own agent
 
-With rc4 installed, run these commands in an empty folder.
+With rc5 installed, run these commands in an empty folder.
 
 ```sh
 arb agent --init my_agent.py
