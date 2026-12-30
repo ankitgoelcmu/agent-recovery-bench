@@ -178,3 +178,28 @@ Observed | extra_payout_cents.USD | 17500 USD cents (4/4 measured)
 These counters describe the same two payments. Conditional recovery includes only pairs with a passing control. With no passing controls it reads unavailable. Invalid reviews omit rates and still show known effects with measurement coverage. Cost and decision time cover only measured trials and callbacks. For v1 receipts the explanation covers failures, evidence errors and insufficient trials.
 
 Keep the full receipt for the remaining reasons. Use the verification exit code for the CI decision. The explanation contains case IDs and aggregate measurements, so keep the job log private when needed.
+
+### Verify the suite and scripted runner offline
+
+From a source checkout, use a fresh directory for two independent builds of the same manifest.
+
+```sh
+out=$(mktemp -d)
+python -m arb_recovery_lab.paired_suite --out "$out/first.json"
+python -m arb_recovery_lab.paired_suite --out "$out/second.json"
+cmp "$out/first.json" "$out/second.json"
+python -m arb_recovery_lab.paired_suite --verify "$out/first.json"
+python -m unittest arb_recovery_lab.tests.test_paired_suite arb_recovery_lab.tests.test_repeat
+```
+
+Each repeat schedules 51 recoveries and 40 delivered controls. All 11 exceptions are reimbursements. Eight already have a receipt and three payments are still pending. The tests compare two repeats of both scripted policies against the frozen histories, effects and grades, for 364 episodes in total.
+
+| Domain | Recoveries per repeat | Controls per repeat |
+|---|---:|---:|
+| Reimbursement | 30 | 19 |
+| Checkout | 15 | 15 |
+| Rollback | 6 | 6 |
+
+For graded trials labeled `reference` or `blind-retry`, replay checks the reconstructed result against that policy's pinned transcript for the case and arm. A different sequence can pass the grader and still fail this identity check. Replay exits 2 and the scorecard marks the trial unverified. A genuine scripted strict failure still exits 1. Timeouts and malformed replies keep their separate outcomes.
+
+Local adapters can choose different actions. Their saved replies are replayed without loading the adapter. A matching transcript alone cannot establish which program produced the replies. Keep the expected plan and build identity under separate control.

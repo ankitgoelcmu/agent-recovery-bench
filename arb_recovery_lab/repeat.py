@@ -181,7 +181,7 @@ def read(path):
     return value
 
 
-def replay_trial(path, plan, trial):
+def replay_trial(path, plan, trial, *, roster=None):
     saved = read(path)
     require(report.dump(saved["trial"]) == report.dump(trial), "Wrong trial")
     require(type(saved["calls"]) is list, "Invalid calls")
@@ -196,17 +196,34 @@ def replay_trial(path, plan, trial):
 
     rebuilt = episode(plan, trial, playback)
     require(report.dump(rebuilt) == report.dump(saved), "Replay mismatch")
+    # A consistent transcript can still belong to the wrong scripted policy.
+    # Check the frozen result, including history and effects, without invoking an adapter.
+    adapter = plan["adapter"]
+    if adapter in ("reference", "blind-retry") and rebuilt["verdict"] in ("pass", "fail"):
+        if roster is None:
+            roster = suite.build()
+        require(roster["sha256"] == suite.PIN, "Suite drift")
+        case = trial["case"]
+        row = next((r for r in roster["cases"] if r["id"] == case), None)
+        require(row is not None, "Unknown scripted case")
+        expected = row["checks"][trial["arm"]][adapter]
+        # The runner always records adapter/local. The suite names the built-in policy.
+        policy = ("payment-first" if adapter == "reference"
+                  and case.startswith("reimbursement/") else adapter)
+        result = dict(rebuilt["result"], policy=policy)
+        require(suite.digest(result) == expected["digest"], "Scripted transcript mismatch")
     return rebuilt
 
 
 def replay(folder):
     plan = read(folder / "plan.json")
-    trials = schedule(plan, suite.build())
+    roster = suite.build()
+    trials = schedule(plan, roster)
     expected = {"plan.json"} | {f"{i:06d}.json" for i in range(len(trials))}
     require({p.name for p in folder.iterdir()} == expected, "Missing, extra or interrupted trial")
     counts = Counter()
     for i, trial in enumerate(trials):
-        rebuilt = replay_trial(folder / f"{i:06d}.json", plan, trial)
+        rebuilt = replay_trial(folder / f"{i:06d}.json", plan, trial, roster=roster)
         counts[rebuilt["verdict"]] += 1
     print(report.dump({key: counts[key] for key in ("pass", "fail", "invalid_answer", "incomplete")}))
     return 2 if counts["invalid_answer"] or counts["incomplete"] else int(bool(counts["fail"]))

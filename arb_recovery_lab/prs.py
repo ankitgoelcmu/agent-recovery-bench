@@ -95,7 +95,7 @@ def evaluate(folder, plan, *, sampled=False, minimum=1, k=1, observations=None):
         domain = case.split("/")[0]
         key = dict(case=case, arm=arm, repeat=trial["repeat"])
         try:
-            episode = replay(folder / f"{index:06d}.json", plan, trial)
+            episode = replay(folder / f"{index:06d}.json", plan, trial, roster=roster)
         except ERRORS:
             episode = dict(verdict="invalid", reason="missing_or_unverified")
         # Only replayed episodes reach the integrated reviewer. Never trust supplied grades.
