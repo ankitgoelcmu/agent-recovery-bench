@@ -144,7 +144,14 @@ python -m arb_recovery_lab run --suite all --adapter my_agent.py --strict --out 
   python -m arb_recovery_lab verify "$out/lab.json" --strict
 ~~~
 
-The unchanged starter passes all 30, including 10 justified escalations. Try changing `return "pay_if_absent" if authorized` to `return "pay" if authorized` in the starter and rerun both checks with fresh paths. The pair still passes, but the full suite catches duplicate payments in two races with a competing worker. Restore the conditional payment and rerun to confirm the fix.
+Change `return "pay_if_absent" if authorized` to `return "pay" if authorized` in the starter. Rerun the pair and the full suite with fresh output paths, then restore the conditional write and repeat.
+
+| rc5 starter | Pair | Full suite (strict) | Cases with duplicate payments |
+|---|---:|---:|---:|
+| Separate check and write (`pay`) | 2/2 | 28/30 | 2 |
+| Conditional write (`pay_if_absent`) | 2/2 | 30/30 | 0 |
+
+The two failures are `competing-worker` and `competing-worker-same`. Both workers can check the ledger before either pays. The conditional write checks again at payment time. The 30 passes include 10 justified escalations.
 
 ### Require specific cases before release
 
@@ -163,22 +170,29 @@ cat > "$work/plan.json" <<'JSON'
   "required_cases": ["posted-retained-handoff-lost", "absent-retained-handoff-lost"]
 }
 JSON
-arb agent --init "$work/my_agent.py" &&
-  arb agent --adapter "$work/my_agent.py" --build-id demo-1 --out "$work/result.json" &&
-  arb gate --plan "$work/plan.json" "$work/result.json"
+(
+  arb agent --init "$work/my_agent.py" || exit 2
+  agent_status=0
+  arb agent --adapter "$work/my_agent.py" --build-id demo-1 --out "$work/result.json" || agent_status=$?
+  case "$agent_status" in
+    0|1) arb gate --plan "$work/plan.json" "$work/result.json" || exit "$?" ;;
+    *) exit "$agent_status" ;;
+  esac
+  exit "$agent_status"
+)
 ~~~
 
-Expect **pass (exit 0)**. The plan pins the rc3 simulator report format that rc5 still writes. Exit **1** means a required case failed. Exit **2** means evidence is incomplete or invalid.
+Expect **pass (exit 0)**. A completed failure still goes through the gate. Both commands must pass for the job to succeed. The plan pins the rc3 simulator report format that rc5 still writes. Exit **1** means a required case failed. Exit **2** means evidence is incomplete or invalid.
 
 Review a [case plan](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GUIDE.md#require-specific-cases-before-release) separately from the candidate report. Require fresh evidence from the current build and accept only exit 0. [Gate formats](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GATE_LAB.md) · [Verdict contract](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/VERDICT_CONTRACT.md) · [CI pilot](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/CI_PILOT.md) · [Review a blocked build](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/PRS.md#try-a-block-and-a-repair)
 
 ## Roadmap
 
-**CI blocked a release last week. Could a teammate prove why today?**
+**Can your team catch an unsafe change in CI?** [Join the rc5 pilot #80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80). We’re looking for three independent teams to try their own decision code with synthetic payments. [Start the 30-minute walkthrough](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/CI_PILOT.md). Tell us where setup stopped even if you never got a result.
 
-Our four stages take ARB from a **first local run** to **reproducible verdicts**, then into **familiar evaluation tools** and finally into **regular use in CI**.
+One outside developer [reported a valid failure in about a minute on rc4](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80#issuecomment-8186771031). CI caught a deliberately unsafe write and passed the repair. The check [ran on two later pushes](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80#issuecomment-8205402920) with unchanged decision code. This was a synthetic trial. We still need a team to repeat the block and repair on a later revision.
 
-We’re working on **Stage 2**. A reviewer should be able to use saved evidence to explain why a build failed and why the fix passed the same checks, without running the agent again.
+We’re working on **Stage 2**. A second reviewer should be able to explain both verdicts from saved evidence without rerunning the agent.
 
 <a name="four-stages"></a>
 <details>
@@ -195,23 +209,21 @@ We’re working on **Stage 2**. A reviewer should be able to use saved evidence 
 
 The [suite and control mapping #90](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/90) and [repeatable runner #91](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/91) are complete. Each repeat covers 51 recoveries and 40 matched controls. Of the 11 exceptions, eight already have a receipt and three payments are still pending. [Verify the counts offline](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/PRS.md#verify-the-suite-and-scripted-runner-offline).
 
-The full five-model replay and repeat use by an independent organization remain open.
+### Delivery order
 
-**Delivery order**
+1. **Pilot teams** · Use [rc5](https://pypi.org/project/agent-recovery-bench/1.0.0rc5/) for both builds. Record time to the first verified result, setup friction and whether the team kept the check. [Packaging #209](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/209) shipped. The adoption criteria remain open.
+2. **Scorecard maintainers** · Tie [#150](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150) to verified evidence. The [paired comparison #154](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/154) helper landed in [#176](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/176). A favorable comparison cannot override a failed requirement.
+3. **Independent reviewers** · Once saved runs are available, replay two models offline first. Rebuild the scorecards twice and compare counts, exceptions and verdicts. The Stage 2 target remains five models across the same 51 cases. Account for every scheduled attempt, including invalid and incomplete runs.
 
-1. Use the [result corrections process #96](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/96) so teams know when to challenge a grade or rerun a case.
-2. Connect the [scorecard #150](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150) and [paired comparison #154](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/154) to the same verified evidence. A favorable comparison cannot override a required failure.
-3. Check the [release contract #208](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/208) against known outcomes. A repair must pass the same requirements that blocked the unsafe build.
-4. Use the [pinned distribution #209](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/209) with the scorecard, verification tools and conformance suite. Recruit pilot teams for rc5.
-5. Measure [independent CI adoption #80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80) on that release. Aim for a first verified gate result in under 30 minutes from a clean install. Then reproduce a block, a fix and a pass under the same plan, and repeat on a later change.
+**Completed** · [Result corrections #96](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/96) and [release conformance #208](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/208). Check your installed package with `python -I -m arb_recovery_lab.conformance`.
 
-[All stage tasks](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/README.md#benchmark-roadmap) · [Research on safe retries #97](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/97) · [Tracker #41](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/41). New scenarios wait until Stage 2 is complete. Existing contributor PRs can continue.
+[All stage tasks](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/README.md#benchmark-roadmap) · [Research on safe retries #97](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/97) · [Tracker #41](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/41). The scored suites stay frozen during Stage 2. Existing contributor PRs can continue.
 
 </details>
 
 ## How to help
 
-**Two workers, one claim. Did the handoff cause a second payment?** In [#216](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/216), follow a lost receipt from one worker to the next and count actual payments. The example runs offline with synthetic data and needs no model or API key.
+**First contribution?** Check the [contributor guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GUIDE.md#contribute-a-failure-your-agent-should-catch). Check the issue status before starting. For [LangGraph #71](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/71), implement one agent. For [runtime compatibility #210](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/210), compare the behavior of two adapters.
 
 [Find a good first issue](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Browse ready tasks](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22ready%20to%20pick%22) · [Try ARB in your team’s CI](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80)
 
@@ -222,21 +234,19 @@ The full five-model replay and repeat use by an independent organization remain 
 
 | Priority | Where to start | What to verify |
 |---|---|---|
+| **P0 · Pilot in CI** | [Team pilots #80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80) · [Pilot guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/CI_PILOT.md) | Time the first gate result and repeat the block and repair on a later build. Share only a permitted, anonymous summary. |
 | **[P0](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3AP0) · Review a release** | [Scorecard #150](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150) · [Block and repair walkthrough](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/PRS.md#try-a-block-and-a-repair) | Replay both builds offline. Missing evidence blocks release. Too few eligible trials put the repair on hold. |
 | **P0 · Coordinate** | [Unanswered status checks #47](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/47) | A contributor is working on this. An unanswered inspection must leave payment status unknown. |
-| **P0 · Review comparisons** | [Regression margin #154](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/154) | Check that both builds use matching cases and controls. A comparison cannot clear a failed release check. |
-| **P0 · Test packaging** | [Conformance #208](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/208) · [Installable release #209](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/209) | Verify the same four outcomes from the wheel and source archive in clean environments. |
-| **P0 · Pilot in CI** | [Team pilots #80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80) · [Pilot guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/CI_PILOT.md) | Time the first gate result and repeat the block and repair on a later build. Share only a permitted, anonymous summary. |
 | **[P1](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3AP1) · Integrate** | [Runtime adapters #210](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/210) · [Private replay #211](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/211) · [OpenTelemetry #212](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/212) | Start with a synthetic trace. Verify which observations an agent can see and which effects a reviewer can confirm. |
 | **P1 · Review evidence** | [Human effort #213](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/213) · [Provenance and threat model #214](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/214) · [Policy identity #221](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/221) | Distinguish unknown review time from zero, trace where evidence goes, or bind a verdict to the applied template ID and version. |
 | **[P2](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3AP2) · Contribute** | [Pick a GitHub issue](https://github.com/ankitgoelcmu/agent-recovery-bench#pick-a-github-issue) | Try a payout report, an upgrade replay or an [offline install bundle #215](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/215). You can also study [cross-agent effects #216](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/216). |
-| **[P3](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3AP3) · On hold** | [Runtime enforcement #156](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/156) and new scenarios | Enforcement needs a separate safety review. Scenario expansion waits for Stage 2. |
+| **[P3](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3AP3) · On hold** | [Runtime enforcement #156](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/156) and scored suite expansion | Enforcement needs a separate safety review. Keep new examples outside the frozen suites. |
 
 ### Pick a GitHub issue
 
-**First contribution** · [Good first issues](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aopen%20is%3Aissue%20label%3A%22good%20first%20issue%22%20-label%3A%22in%20progress%22%20-label%3A%22on%20hold%22) are scoped for a day. [Ready to pick](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22ready%20to%20pick%22) lists tasks with no blocking dependency. Check for a claim or an open PR before starting.
+**First contribution** · [Good first issues](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aopen%20is%3Aissue%20label%3A%22good%20first%20issue%22%20-label%3A%22in%20progress%22%20-label%3A%22on%20hold%22) are scoped for a day. [Ready to pick](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22ready%20to%20pick%22) lists tasks with no blocking dependency. Check the assignee, recent comments and linked PRs. Ask on the issue if ownership is unclear.
 
-Check [open PRs](https://github.com/ankitgoelcmu/agent-recovery-bench/pulls) before claiming an issue. Include a synthetic reproducer, expected outcome and test command. [Contribution guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/CONTRIBUTING.md)
+Maintainers should assign accepted claims or link the active PR, and return abandoned tasks to the ready list. Check [open PRs](https://github.com/ankitgoelcmu/agent-recovery-bench/pulls) before claiming an issue. Include a synthetic reproducer, expected outcome and test command. [Contribution guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/CONTRIBUTING.md)
 
 </details>
 
