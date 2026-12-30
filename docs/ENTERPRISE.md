@@ -1,5 +1,7 @@
 # Evaluating ARB for your team
 
+[Troubleshoot a gate or install offline](../SUPPORT.md)
+
 Start with a release decision your team owns. For example, can a worker resume a reimbursement after a timeout without paying twice? Use a synthetic service, a known unsafe change and its repair. Keep the same required cases for both builds.
 
 [Capabilities](#capabilities) · [Data flow and trust](#data-flow-and-trust) · [Pilot checklist](#pilot-checklist) · [Release decisions](#release-decisions)
