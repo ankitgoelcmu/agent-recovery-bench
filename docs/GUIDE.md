@@ -349,6 +349,7 @@ Include the [feature ID](https://github.com/ankitgoelcmu/agent-recovery-bench/is
 | [Interoperability](INTEROPERABILITY.md) | Follow one refund through the recorded traces and signed receipts. |
 | [简体中文快速入门](QUICKSTART.zh-CN.md) | Run the refund demo with instructions in Simplified Chinese. |
 | [Benchmark rules](BENCHMARK_SPEC.md) | See what an agent can observe and when a recovery passes. |
+| [Challenge a result](RESULT_CORRECTIONS.md) | Report a synthetic replay, identify affected scores and link a correction. |
 | [Scenarios](SCENARIOS.md) | Explore the eight workflows and their failure conditions. |
 | [Metrics](METRICS.md) | Understand how ARB counts retries, duplicate effects and masked failures. |
 | [Refund scorecard example](SCORECARD_EXAMPLE.md) | Decide whether to fix a retry or collect missing evidence. |
