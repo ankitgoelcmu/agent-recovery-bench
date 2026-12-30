@@ -65,7 +65,7 @@ The observability tools work with saved evidence. ARB does not monitor live traf
 - **CI release checks.** Define required cases, block failed or incomplete runs and share results through GitHub Actions and JUnit.
 - **An experimental reliability scorecard.** Replay saved evidence, inspect critical violations and distinguish a failed check from too few trials. See version support below.
 
-[Enterprise adoption guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ENTERPRISE.md) · Security boundaries, CI setup and a pilot checklist.
+[Enterprise adoption guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ENTERPRISE.md) · Security boundaries, CI setup and a pilot checklist. · [Troubleshoot a gate or install offline](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/SUPPORT.md)
 
 ## What works today
 
