@@ -107,7 +107,9 @@ This walkthrough uses a local pin. In CI, supply the original job's protected pi
 
 The policy selects the exact case or null for the full suite. Every scheduled arm is mandatory. Minimum and k must be positive integers. Use independent_sampled only for independently sampled trials, never scripted repetitions. The existing scorecard supplies all grades and decisions. This first version does not apply custom monetary thresholds or compare builds.
 
-Both commands return 0 for pass, 1 for verified failure, 2 for invalid evidence or a review mismatch, and 3 for insufficient trials. Only 0 allows promotion. Use a fresh receipt path for create. A receipt records the policy and plan digests, a digest of ordered evidence hashes, the build digest, scorecard identity, counts, known failures and evidence errors. Verification replays the original evidence without loading an adapter and checks the complete receipt byte for byte.
+With this source revision, [require signed build provenance](../docs/PROVENANCE.md) to bind the artifact and receipt to a trusted issuer, repository and revision. This adds exit 4 for unverified origin.
+
+By default, both commands return 0 for pass, 1 for verified failure, 2 for invalid evidence or a review mismatch, and 3 for insufficient trials. Only 0 allows promotion. Use a fresh receipt path for create. A receipt records the policy and plan digests, a digest of ordered evidence hashes, the build digest, scorecard identity, counts, known failures and evidence errors. Verification replays the original evidence without loading an adapter and checks the complete receipt byte for byte.
 
 ## Review business effects and repeat reliability
 
