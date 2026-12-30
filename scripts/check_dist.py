@@ -1,9 +1,10 @@
 """Build both distributions and exercise the installed CLI outside the checkout.
 
-Run from clean source with the declared uv_build backend. Only the local wheel is
-installed. No package index, model, API key or publication step is involved.
+Run from clean source with the declared uv_build backend. Both installs use local wheels, one rebuilt
+from the source archive. No package index, model, API key or publication step is involved.
 """
 from contextlib import chdir
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -321,4 +322,19 @@ with tempfile.TemporaryDirectory() as folder:
     run('Install separately from the rebuilt source archive', archive_bin / python.name,
         '-I', '-m', 'pip', '--isolated', 'install', '--no-deps', '--no-index', second, cwd=cwd)
     check_capabilities(arb, cwd, archive_bin / arb.name, version)
+
+    # Copy only the trusted test outside the tree. Import ARB from each install.
+    contract = 'test_release_conformance.py'
+    test = (ROOT / 'tests' / contract).read_bytes()
+    if (source / 'tests' / contract).read_bytes() != test:
+        raise SystemExit('Release contract changed in the source archive')
+    for label, interpreter in [('wheel', python), ('archive', archive_bin / python.name)]:
+        isolated = out / f'contract-{label}'
+        isolated.mkdir()
+        (isolated / contract).write_bytes(test)
+        run(f'Native release verdicts from {label}', interpreter, '-B', '-m', 'unittest',
+            'test_release_conformance.ReleaseContract.test_repair_and_evidence_requirements',
+            cwd=isolated)
+    for artifact in (wheel, archive):
+        print(f'{hashlib.sha256(artifact.read_bytes()).hexdigest()}  {artifact.name}')
 print(f'{archive.name} and {wheel.name} are ready')
