@@ -1,8 +1,29 @@
 # Agent Recovery Bench
 
-**Can your AI agent safely resume interrupted work?** Agent Recovery Bench (ARB) is an open-source toolkit for testing how agents recover after a crash, a lost tool reply or a handoff. Use it before a release to catch repeated actions, missed work and decisions the available evidence did not justify.
+**Can your AI agent safely resume interrupted work?** Agent Recovery Bench (ARB) is an open-source release check for agents that recover from crashes, lost tool replies and handoffs.
 
-[Try it online](https://huggingface.co/spaces/Ankitgoe/agent-recovery-bench) · [Recovery Explorer](https://ankitgoelcmu.github.io/agent-recovery-bench/) · [Enterprise adoption guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ENTERPRISE.md) · [Full guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GUIDE.md) · [Quick start](https://github.com/ankitgoelcmu/agent-recovery-bench#try-the-refund-demo) · [What works today](https://github.com/ankitgoelcmu/agent-recovery-bench#what-works-today) · [Roadmap](https://github.com/ankitgoelcmu/agent-recovery-bench#roadmap) · [How to help](https://github.com/ankitgoelcmu/agent-recovery-bench#how-to-help) · [简体中文](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/QUICKSTART.zh-CN.md)
+## Try the refund demo
+
+Use Python 3.12+ with SQLite in a fresh environment. No API key, model or input file is needed.
+
+```sh
+python -m pip install --pre agent-recovery-bench
+arb demo --lucky
+```
+
+`--pre` lets pip install a release candidate. `arb demo` runs a scripted refund offline. `--lucky` selects the case where the service blocks a duplicate after the first reply is lost.
+
+**Expected demo output**
+
+```text
+The refund posted. The reply was lost.
+blind-retry | payments=1 | FAIL | retried without checking, the service blocked a duplicate
+reference | payments=1 | PASS | checked the payment record before finishing
+```
+
+**The FAIL is intentional.** Both agents refund the customer once (`payments=1`). Only the second agent checks the payment record before finishing.
+
+[Try it online](https://huggingface.co/spaces/Ankitgoe/agent-recovery-bench) · [Recovery Explorer](https://ankitgoelcmu.github.io/agent-recovery-bench/) · [Enterprise adoption guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ENTERPRISE.md) · [Full guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GUIDE.md) · [Test your own agent](https://github.com/ankitgoelcmu/agent-recovery-bench#test-your-own-agent) · [What works today](https://github.com/ankitgoelcmu/agent-recovery-bench#what-works-today) · [Roadmap](https://github.com/ankitgoelcmu/agent-recovery-bench#roadmap) · [How to help](https://github.com/ankitgoelcmu/agent-recovery-bench#how-to-help) · [简体中文](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/QUICKSTART.zh-CN.md)
 
 ## Why ARB?
 
@@ -63,41 +84,38 @@ The demo, agent starter and Recovery Lab run offline. Gate support depends on th
 
 A trusted Python adapter runs with the runner’s permissions. Keep credentials out of the job and retain evidence privately. [Data flow and trust](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ENTERPRISE.md#data-flow-and-trust)
 
-</details>
-
-## Try the refund demo
-
-[简体中文快速入门](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/QUICKSTART.zh-CN.md)
-
-Start in an empty folder with Python 3.12+ and SQLite. The demo runs offline after installation. For the rc5 candidate, install the reviewed wheel directly until the version below is on PyPI. [Published rc4](https://pypi.org/project/agent-recovery-bench/1.0.0rc4/) also runs the demo and starter.
-
-```sh
-pip install agent-recovery-bench==1.0.0rc5
-arb demo --lucky
-```
-
-```text
-The refund posted. The reply was lost.
-blind-retry | payments=1 | FAIL | retried without checking, the service blocked a duplicate
-reference | payments=1 | PASS | checked the payment record before finishing
-```
-
 To check an rc5 installation, run `arb capabilities --json` and `python -I -m arb_recovery_lab.conformance`. The offline suite checks expected pass, fail, hold and invalid results on synthetic evidence. Your agent still needs its own test.
+
+</details>
 
 ## Test your own agent
 
-With rc5 installed, run these commands in an empty folder.
+After the demo, run these commands in an empty folder. The starter works with rc4 and rc5.
 
 ```sh
 arb agent --init my_agent.py
 arb agent --adapter my_agent.py --build-id demo-1 --out result.json
 ```
 
+- `--init my_agent.py` creates a starter file without overwriting an existing one.
+- `--adapter my_agent.py` loads the trusted Python file containing your agent’s decision logic.
+- `--build-id demo-1` labels the version under test. Choose a new ID after changing the agent.
+- `--out result.json` saves the report. Use a fresh filename for each run.
+
+**Expected output with the unchanged starter**
+
+```text
+Created my_agent.py
+posted-retained-handoff-lost first=inspect_payment payments=1 verdict=pass
+absent-retained-handoff-lost first=inspect_payment payments=1 verdict=pass
+my_agent demo-1 pass
+```
+
 The starter is a scripted agent. It sees the same missing receipt in two reimbursement cases. In one case the employee was paid. In the other, the payment never posted. The starter checks first and passes both cases with one payment each.
 
 [Try an unsafe edit and fix it](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/MCP.md#test-your-own-agent) · [Run in CI](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ACTION.md) · [Full guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GUIDE.md)
 
-Replace `decide(view)` with your logic. Choose one of `view["actions"]` and rerun with a fresh build ID and output path. The starter never overwrites a file. Only run trusted adapters.
+Replace `decide(view)` with your logic. Choose one of `view["actions"]` and rerun the second command.
 
 ## Catch a failure in CI
 
