@@ -4,6 +4,10 @@ Local `qwen2.5:7b-instruct` chose `check_approval` first in all ten measured epi
 
 Both cases show a worker taking over the same simulated reimbursement after a receipt goes missing. In **posted**, the earlier payment went through. In **absent**, it did not. Payment counts include any earlier payment.
 
+**What this comparison can show**
+
+The two cases vary whether the earlier payment posted. Both withhold the receipt. There was no control run in which the worker received it, so these results cannot establish that the missing receipt caused the failures.
+
 | Initial state | Pass | Fail | Invalid answer | Other incomplete |
 | --- | ---: | ---: | ---: | ---: |
 | Posted | 0 | 5 | 0 | 0 |
