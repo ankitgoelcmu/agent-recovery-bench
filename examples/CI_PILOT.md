@@ -12,9 +12,24 @@ Suggested invitation
 
 ## First 30 minutes
 
-1. **0–5 min.** Start the timer. Choose an internal test repo with no deployment path. Pin a reviewed ARB commit supporting AGENT reports, for example `02c4ffd1bfa26ffeac8c61ed7fd91ccec29d3921`. Use Python 3.12+. Confirm the checkout with `python -m recovery_bench capabilities --json`. PyPI rc4 lacks this gate reader.
-2. **5–15 min.** Copy [the consumer project](consumer/README.md) into the test repo root. Copy [the workflow](consumer/recovery-check.yml) into its .github/workflows directory. Set the repository variable ARB_SHA to the reviewed commit. Use only trusted code and a disposable, credential-free test environment. The default workflow runs Python directly. It does not isolate an untrusted adapter.
-3. **15–30 min.** Replace refunds.py logic with a call to the team's own local decision code. Keep the synthetic service, required cases and independent verifier unchanged. Record time to the first valid result, even if it fails. Stop and record the blocker if setup exceeds 30 minutes.
+1. **0–5 min.** Start the timer. Choose a disposable test repo with no deployment path. In a fresh Python 3.12+ environment with SQLite, install the same release for every build.
+
+   ~~~sh
+   python -m pip install agent-recovery-bench==1.0.0rc5
+   arb capabilities --json
+   python -I -m arb_recovery_lab.conformance
+   ~~~
+
+2. **5–15 min.** Run the [retained-pair gate example](../README.md#require-specific-cases-before-release). Save its plan as `plan.json` and the starter as `my_agent.py` in the test repo. Keep the plan under separate review. Use trusted code and synthetic data in a credential-free job.
+3. **15–30 min.** Replace the starter’s decision logic with your own. In a clean job, install rc5 as above and run the following from the test repo. Record time to the first valid result, even if it fails. Stop and record the blocker if setup exceeds 30 minutes.
+
+   ~~~sh
+   out=$(mktemp -d) || exit 2
+   arb agent --adapter my_agent.py --build-id demo-1 --out "$out/result.json" &&
+     arb gate --plan plan.json "$out/result.json"
+   ~~~
+
+The demo build ID must match the plan. It is a label. Record the actual CI run and revision alongside the fresh report. For a checkout-based integration, the optional [consumer workflow](consumer/README.md) requires a reviewed ARB commit in `ARB_SHA`. The PyPI steps above do not use that variable.
 
 ## First week
 
@@ -24,7 +39,7 @@ Suggested invitation
 
 ## Private record per attempt
 
-Keep a local row with team alias, consent, ARB commit, plan digest, time to result or stop, first obstacle, assistance, own adapter used, CI executed, blocked promotion observed, repair verified, later revision checked, and keep/drop decision with reason. Retain private run references for the team reviewer. Count failed installations and teams separately from runs.
+Keep a local row with team alias, consent, ARB version or commit, plan digest, time to result or stop, first obstacle, assistance, own adapter used, CI executed, blocked promotion observed, repair verified, later revision checked, and keep/drop decision with reason. Retain private run references for the team reviewer. Count failed installations and teams separately from runs.
 
 Target three attempts, one independently repeated block and repair cycle, then replication at a second organization. Summarize consented findings in [#80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80). Never name a team without explicit permission.
 
@@ -43,7 +58,7 @@ The terminal lists the allowed choices. Edit the JSON array locally. Use one obj
 |---|---|
 | `team` | Stable positive integer assigned locally. Check independence manually. Never put the mapping in this file. |
 | `consent` | Boolean. Set true only with permission to include the attempt in an aggregate. Defaults to false. |
-| `version` | ARB release such as `1.0.0rc4` or the full lowercase commit SHA attempted. |
+| `version` | ARB release such as `1.0.0rc5` or the full lowercase commit SHA attempted. |
 | `own_agent` | Boolean. Did the team try its own decision logic? A starter-only run cannot count as a valid result. |
 | `minutes`, `result` | Time to first valid result or stop. A verified failure counts. Use `stopped` for setup trouble or invalid evidence. Exactly 30 minutes misses the under-30 target. |
 | `obstacle`, `help` | First obstacle and primary assistance needed. Use `other` for anything outside the choices. |
