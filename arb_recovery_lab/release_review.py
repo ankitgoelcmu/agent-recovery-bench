@@ -1,5 +1,4 @@
 """Create or verify a private-evidence scorecard receipt. No adapter is executed."""
-import argparse
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -149,7 +148,7 @@ def review(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = prs.ReleaseParser(description=__doc__)
     parser.add_argument("mode", choices=("create", "verify"))
     parser.add_argument("directory", type=Path)
     for key in ("plan", "policy", "receipt"):
