@@ -1,12 +1,17 @@
 # Changes
 
-## Unreleased
+## 1.0.0rc5 (candidate, pending publication)
+
+- Verify a clean installation with `python -I -m arb_recovery_lab.conformance`. The packaged suite checks a repair, unauthorized writes, duplicate payments, insufficient trials and corrupt or missing evidence (#217, #219).
+- Review [enterprise capabilities and trust boundaries](docs/ENTERPRISE.md) and follow the [result corrections process](docs/RESULT_CORRECTIONS.md) contributed by @CalibratedGhosts (#207).
+- The installed gate adds retained AGENT, reimbursement, checkout and rollback readers. Inspect capabilities with `arb capabilities --json`. The rc3 simulator scoring, dataset and report versions stay frozen.
+- Reject conflicting CLI inputs (#204). Compare independently replayed receipts using a predeclared margin and a separately supplied interval in the source example (#218). The comparison cannot authorize release.
 
 - [Review business effects and repeat reliability](arb_recovery_lab/PRS.md#review-business-effects-and-repeat-reliability) in a v2 offline receipt (#150). This integrates @Nitjsefnie’s business-risk and repeat estimates (#179 and #180). Missing evidence blocks release, known violations remain visible and insufficient precision holds a build for review. The original receipt and rc3 formats are unchanged.
 
 - Inspect local gate support with `arb capabilities --json` from source (#171). Published rc4 still checks rc3 simulator reports only.
 - Generate the paired suite manifest with `python -m arb_recovery_lab.paired_suite --out manifest.json` (#172). It records 40 matched cases and 11 exceptions.
-- [Replay a scripted scorecard](arb_recovery_lab/PRS.md) from a trusted plan and saved replies (#175). The runner and scorecard are available from source. They are separate from rc4 and the published simulator scores.
+- [Replay a scripted scorecard](arb_recovery_lab/PRS.md) from a trusted plan and saved replies (#175). The runner and scorecard are included in rc5. They are separate from rc4 and the published simulator scores.
 - [Review a release offline](examples/RELEASE_REVIEW.md) with a local simulator manifest, synthetic policy fixtures and an advisory paired comparison. [Plan a CI pilot](examples/CI_PILOT.md) with an independent team. The examples leave scoring and gate formats unchanged.
 
 - An adapter that exits, also with status 0, leaves an unusable run: `arb run`, the Recovery Lab, its workflows and the sweep return 2 and leave no usable report ([#102](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/102)).
