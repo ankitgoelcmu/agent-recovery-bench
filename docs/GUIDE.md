@@ -26,7 +26,7 @@ A support agent refunds **$42**. The payment service credits the customer, but t
 
 Both retries return `credited`. Counting successful tool calls misses the difference. ARB checks the agent’s decision against the information available at that moment, then checks the actual effects independently.
 
-New scenarios wait until Stage 2 is complete. Existing contributor pull requests can continue. See the [roadmap](../README.md#roadmap) or [pick a GitHub issue](../README.md#pick-a-github-issue).
+During Stage 2, keep the scored suites frozen. [Small contributor tasks](#contribute-a-failure-your-agent-should-catch) use separate examples. Existing contributor pull requests can continue. See the [roadmap](../README.md#roadmap) or [pick a GitHub issue](../README.md#pick-a-github-issue).
 
 ## Try the refund demo
 
@@ -318,7 +318,12 @@ The [worked example](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v
 
 ## Contribute a failure your agent should catch
 
-After Stage 2, describe what the agent saw and what it should have done. [Propose a synthetic case](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/new?template=recovery-case.md) or follow these steps.
+These four tasks are candidates for reopening outside the scored suites. Check for a [ready issue](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22ready%20to%20pick%22) and confirm the scope with a maintainer before starting. If a task is still on hold, wait for it to reopen.
+
+- **One gallery file** · Show an [expired retry key #37](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/37) or [cancellation during settlement #38](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/38). Use the steps below.
+- **One offline example** · Demonstrate an [unposted refund #4](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/4) or check [record order #5](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/5). Follow the issue’s test instructions. Keep default behavior, grading and published scores unchanged.
+
+For a gallery case, describe what the agent saw and what it should have done. [Propose a synthetic case](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/new?template=recovery-case.md) or follow these steps.
 
 1. [Browse the gallery](https://ankitgoelcmu.github.io/agent-recovery-bench/#gallery) and pick a failure the examples miss.
 2. Follow the [one-file contribution guide](../arb_recovery_lab/CONTRIBUTING.md). Describe the scenario, expected outcome and one mistake the test should catch.
