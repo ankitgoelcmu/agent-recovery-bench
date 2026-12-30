@@ -1,5 +1,6 @@
 """Rebuild an offline scorecard from a trusted runner plan and private trial files."""
 import argparse
+import sys
 from collections import Counter, defaultdict
 from math import sqrt
 from pathlib import Path
@@ -144,8 +145,33 @@ def evaluate(folder, plan, *, sampled=False, minimum=1, k=1, observations=None):
                                  decision_ms_p95=None, latency_observations=0))
 
 
+class ReleaseParser(argparse.ArgumentParser):
+    """Each release input has one explicit value. Keep private arguments out of logs."""
+
+    def __init__(self, description):
+        super().__init__(description=description, allow_abbrev=False)
+
+    def parse_args(self, args=None, namespace=None):
+        tokens = list(sys.argv[1:] if args is None else args)
+        seen = set()
+        for token in tokens:
+            if token == "--":
+                break
+            flag = token.partition("=")[0]
+            if flag in ("-h", "--help") and len(tokens) != 1:
+                self.error("help must be used alone")
+            if flag.startswith("--"):
+                if flag in seen:
+                    self.error("duplicate option")
+                seen.add(flag)
+        return super().parse_args(tokens, namespace)
+
+    def error(self, message):
+        self.exit(2, "Invalid release arguments. Release blocked. Use --help for usage.\n")
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ReleaseParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--plan", type=Path, required=True, help="Independent expected runner plan")
     parser.add_argument("--out", type=Path, required=True)
@@ -157,19 +183,19 @@ def main():
     try:
         root = args.directory.resolve()
         if not root.is_dir():
-            parser.error("Run directory unavailable. Release blocked.")
+            parser.exit(2, "Run directory unavailable. Release blocked.\n")
         require(not args.plan.resolve().is_relative_to(root)
                 and not args.out.resolve().is_relative_to(root), "Separate inputs required")
         if (root / "plan.json").exists():
             require(not args.plan.samefile(root / "plan.json"), "Independent plan required")
         if args.independent_samples and args.min_trials is None:
-            parser.error("Independent samples require a predeclared minimum trial count.")
+            parser.exit(2, "Independent samples require a predeclared minimum trial count.\n")
         data = evaluate(root, read(args.plan), sampled=args.independent_samples,
                         minimum=1 if args.min_trials is None else args.min_trials, k=args.k)
         with args.out.open("x", encoding="utf8", newline="\n") as stream:
             stream.write(report.dump(data) + "\n")
     except ERRORS:
-        parser.error("Invalid expected plan, run or output path. Release blocked.")
+        parser.exit(2, "Invalid expected plan, run or output path. Release blocked.\n")
     print(f"{data['evaluation']} / {data['decision']} | {data['scheduled']} scheduled | "
           f"{len(data['failures'])} strict failures | {len(data['errors'])} evidence errors")
     return {"pass": 0, "fail": 1, "invalid": 2, "inconclusive": 3}[data["evaluation"]]
