@@ -1,7 +1,7 @@
 {
   "contract": "arb-gate-json",
   "contract_version": 1,
-  "cli_version": "1.0.0rc4",
+  "cli_version": "1.0.0rc5",
   "versions": {
     "simulator": {
       "implementation": "1.0.0rc3",
