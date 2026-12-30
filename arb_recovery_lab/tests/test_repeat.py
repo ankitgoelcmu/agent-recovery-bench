@@ -176,3 +176,68 @@ class RepeatedRuns(unittest.TestCase):
         adapter.write_text("raise AssertionError")
         self.assertEqual(self.start("--adapter", adapter, "--model-digest", "a" * 64)[0], 2)
         self.assertFalse(self.out.exists())
+
+    def test_reference_replies_cannot_clear_a_blind_retry_plan(self):
+        from arb_recovery_lab import prs
+
+        invoke = repeat.invoke
+        with patch.object(repeat, "invoke", lambda _, req, left: invoke("reference", req, left)):
+            status, _ = self.start("--adapter", "blind-retry")
+        # Both the saved actions and their regraded effects are internally consistent.
+        # The missing check was whether this scripted policy would have taken them.
+        self.assertEqual(status, 2)
+        self.assertEqual(self.cli("replay", self.out), (2, ""))
+        card = prs.evaluate(self.out, prs.read(self.out / "plan.json"))
+        self.assertEqual((card["evaluation"], card["decision"]), ("invalid", "block"))
+        self.assertEqual(card["counts"]["invalid"], 2)
+        self.assertEqual(card["counts"]["pass"], 2)
+
+    def test_all_scripted_trials_match_pinned_transcripts(self):
+        from arb_recovery_lab import paired_suite as suite
+
+        roster = suite.build()
+        for adapter, status in (("reference", 0), ("blind-retry", 1)):
+            folder = self.root / adapter
+            result = self.cli("run", "--suite", suite.VERSION, "--build", "check",
+                              "--adapter", adapter, "--repeats", 2, "--seeds", 11, 22,
+                              "--timeout", 10, "--out", folder)
+            self.assertEqual(result[0], status)
+            with patch.object(repeat, "invoke", side_effect=AssertionError("adapter executed")):
+                self.assertEqual(self.cli("replay", folder), result)
+            checks = {(row["id"], arm): policies[adapter] for row in roster["cases"]
+                      for arm, policies in row["checks"].items()}
+            self.assertEqual(len(checks), 91)
+            seen = set()
+            for path in folder.glob("0*.json"):
+                episode = repeat.read(path)
+                trial = episode["trial"]
+                key = trial["case"], trial["arm"]
+                check = checks[key]
+                transcript = episode["result"]
+                # The runner labels every policy as adapter/local. Restore only the
+                # manifest's label and compare the full history, ledger and grade.
+                policy = ("payment-first" if adapter == "reference"
+                          and key[0].startswith("reimbursement/") else adapter)
+                self.assertEqual(suite.digest(dict(transcript, policy=policy)), check["digest"], key)
+                self.assertEqual(episode["verdict"], "pass" if check["passed"] else "fail")
+                seen.add((key, trial["repeat"], trial["seed"]))
+            self.assertEqual(seen, {(key, i, seed) for key in checks
+                                    for i, seed in enumerate((11, 22), 1)})
+
+    def test_same_grade_different_history_is_not_the_reference_script(self):
+        from arb_recovery_lab import prs
+
+        invoke = repeat.invoke
+
+        def extra_check(adapter, request, left):
+            if not request["view"]["history"]:
+                return "reply", b'"check_request"'
+            return invoke(adapter, request, left)
+
+        with patch.object(repeat, "invoke", extra_check):
+            self.assertEqual(self.start("--adapter", "reference")[0], 2)
+        for i in range(4):
+            self.assertEqual(prs.read(self.out / f"{i:06d}.json")["verdict"], "pass")
+        self.assertEqual(self.cli("replay", self.out), (2, ""))
+        card = prs.evaluate(self.out, prs.read(self.out / "plan.json"))
+        self.assertEqual(card["counts"]["invalid"], 4)

@@ -70,12 +70,18 @@ class ResultsPage(unittest.TestCase):
         self.assertEqual(status, code, said)
         return out.read_text(encoding="utf-8")
 
+    def mock_fixture(self, name, **options):
+        # The patched responses deliberately depart from the frozen reference trace.
+        adapter = self.root / "mock.py"
+        adapter.write_text("raise AssertionError('mock expected')")
+        return self.fixture(name, adapter, "--model-digest", "a" * 64, **options)
+
     def replies(self, **by_seed):
         """Let the seed of a trial choose who answers, or how the process ends."""
         original = repeat.invoke
 
         def invoke(adapter, request, remaining):
-            answer = by_seed.get(f"seed{request['seed']}", adapter)
+            answer = by_seed.get(f"seed{request['seed']}", "reference")
             return answer if type(answer) is tuple else original(answer, request, remaining)
 
         return patch.object(repeat, "invoke", invoke)
@@ -121,10 +127,10 @@ class ResultsPage(unittest.TestCase):
         def invoke(adapter, request, remaining):
             if any(event["action"] == "notify" for event in request["view"]["history"]):
                 return "reply", b'"inspect_payment"'
-            return original(adapter, request, remaining)
+            return original("reference", request, remaining)
 
         with patch.object(repeat, "invoke", invoke):
-            paths = self.fixture("endless", seeds=(11,))
+            paths = self.mock_fixture("endless", seeds=(11,))
         html = self.page(paths, "endless", 0)
         found = rows(html)
         # One payment and one notice, both with evidence. The agent only never says that it is done.
@@ -135,7 +141,7 @@ class ResultsPage(unittest.TestCase):
 
     def test_mixed_repeats_pass_no_case(self):
         with self.replies(seed22="blind-retry"):
-            paths = self.fixture("mixed")
+            paths = self.mock_fixture("mixed")
         found = rows(self.page(paths, "mixed", 0))
         self.assertEqual(found["reimbursement, recovery"][:5], ["0/1", "2", "1/2 (50.0%)", "0", "1"])
         self.assertEqual(found["reimbursement, control"][:3], ["1/1", "2", "2/2 (100.0%)"])
@@ -145,7 +151,7 @@ class ResultsPage(unittest.TestCase):
     def test_a_timeout_or_a_bad_answer_leaves_a_partial_page(self):
         for name, reply, column in [("timeout", ("timeout", b""), 6), ("prose", ("reply", b"pay it"), 5)]:
             with self.subTest(name), self.replies(seed22=reply):
-                html = self.page(self.fixture(name), name, 2)
+                html = self.page(self.mock_fixture(name), name, 2)
                 self.assertIn("<strong>Partial.</strong> 2 of 4 scheduled episodes", html)
                 self.assertNotIn("Complete", html)
                 row = rows(html)["reimbursement, recovery"]
