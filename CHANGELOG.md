@@ -1,6 +1,6 @@
 # Changes
 
-## 1.0.0rc5 (candidate, pending publication)
+## 1.0.0rc5 — 2026-12-30
 
 - Verify a clean installation with `python -I -m arb_recovery_lab.conformance`. The packaged suite checks a repair, unauthorized writes, duplicate payments, insufficient trials and corrupt or missing evidence (#217, #219).
 - Review [enterprise capabilities and trust boundaries](docs/ENTERPRISE.md) and follow the [result corrections process](docs/RESULT_CORRECTIONS.md) contributed by @CalibratedGhosts (#207).
@@ -9,7 +9,7 @@
 
 - [Review business effects and repeat reliability](arb_recovery_lab/PRS.md#review-business-effects-and-repeat-reliability) in a v2 offline receipt (#150). This integrates @Nitjsefnie’s business-risk and repeat estimates (#179 and #180). Missing evidence blocks release, known violations remain visible and insufficient precision holds a build for review. The original receipt and rc3 formats are unchanged.
 
-- Inspect local gate support with `arb capabilities --json` from source (#171). Published rc4 still checks rc3 simulator reports only.
+- Inspect local gate support with `arb capabilities --json` (#171).
 - Generate the paired suite manifest with `python -m arb_recovery_lab.paired_suite --out manifest.json` (#172). It records 40 matched cases and 11 exceptions.
 - [Replay a scripted scorecard](arb_recovery_lab/PRS.md) from a trusted plan and saved replies (#175). The runner and scorecard are included in rc5. They are separate from rc4 and the published simulator scores.
 - [Review a release offline](examples/RELEASE_REVIEW.md) with a local simulator manifest, synthetic policy fixtures and an advisory paired comparison. [Plan a CI pilot](examples/CI_PILOT.md) with an independent team. The examples leave scoring and gate formats unchanged.
@@ -26,7 +26,7 @@
 - [CASCADE.md](arb_recovery_lab/CASCADE.md) is a research note on when existing traces show that a failure spread across a handoff, and when they do not ([#157](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/157)).
 - [plan_coverage.py](arb_recovery_lab/examples/plan_coverage.py) shows [which built-in recovery mistakes a list of required cases misses](arb_recovery_lab/README.md#which-mistakes-would-your-list-of-cases-miss) ([#132](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/132)).
 - [examples/reconcile.py](examples/reconcile.py) compares [observed calls with independent business records](docs/DUPLICATE_TRIAGE.md#compare-two-exports-offline) and answers `unknown` when either export has a gap ([#139](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/139)).
-- [#99](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/99) adds [release plans for saved AGENT pairs and Recovery Lab reimbursement reports](docs/GATE_LAB.md). Only the current source supports all three formats. The published rc4 gate still accepts only rc3 simulator reports.
+- [#99](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/99) adds [release plans for saved AGENT pairs and Recovery Lab reimbursement reports](docs/GATE_LAB.md).
 - [graph_parity.py](arb_recovery_lab/examples/graph_parity.py) runs one policy [directly and as a LangGraph graph](arb_recovery_lab/README.md#does-the-framework-change-what-the-agent-does) through all 30 reimbursement cases and compares calls, effects and grades ([#27](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/27)).
 - `python -m arb_recovery_lab.incident_replay --check` says [whether an incident can be replayed](arb_recovery_lab/README.md#can-this-incident-be-replayed-at-all) as `eligible`, `insufficient` or `unsupported`, before anything is shared ([#159](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/159)).
 - [results_page.py](arb_recovery_lab/examples/results_page.py) puts [the figures of one saved run on a static page](arb_recovery_lab/PRS.md#show-the-figures-of-a-run-on-one-page), offline: safe passes over all scheduled episodes, right effects with a strict failure, incomplete runs and unknown costs ([#92](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/92)).
