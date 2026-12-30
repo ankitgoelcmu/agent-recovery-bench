@@ -441,6 +441,8 @@ The 16 core cases miss the same four. Add `stale`, `competing-worker` and `delay
 
 **Next milestone** · Have a second reviewer reproduce a blocked build and its repair under the same requirements. The full five-model replay and repeat use by an independent organization remain open.
 
+**Delivery order for maintainers** · Finish [result corrections #96](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/96), verify the [release contract #208](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/208), check [paired comparisons #154](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/154) against saved evidence and test the [next installable release #209](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/209). In parallel, [pilot teams #80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80) can use the same plan to block a regression, verify the fix and repeat the check on a later change.
+
 [What to pick next](../README.md#what-to-pick-next) lists priorities across the four stages. Start with the [offline walkthrough](PRS.md#try-a-block-and-a-repair) or the [CI pilot](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/CI_PILOT.md). Coordinate [unanswered checks #47](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/47) with the current contributor.
 
 | Stage | Key work | How we know it works |
@@ -525,8 +527,8 @@ Report each milestone as a count out of teams that started. Separate setup under
 
 | Priority | Help wanted | What a first PR should show |
 |---|---|---|
-| P1 | [Paired recovery #148](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/148) | Extend the existing 2/3 example with a missing control and an invalid answer. Show which pairs qualify and why the run cannot clear release. |
-| P2 | [Result corrections #96](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/96) | Walk through a grading dispute and a documentation typo. Explain which results need rerunning and how to link a correction. |
+| P1 | [Human review effort #213](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/213) | Separate waiting time from handling time in a synthetic handoff. Report missing measurements as unknown. |
+| P1 | [Evidence provenance #214](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/214) | Demonstrate that a changed artifact or a different build identity fails verification. |
 | P2 | [Payout exposure #26](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/26) | Verify a saved Lab report and show extra payments in cents separately from blocked attempts and notices. |
 | P2 | [Upgrade replay #131](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/131) | Resume a booking started by the previous build. Check the existing discussion before starting. |
 
