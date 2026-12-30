@@ -33,10 +33,12 @@ class Review(unittest.TestCase):
                     contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(repeat.main(), int(not extra and adapter == "blind-retry"))
 
-    def check(self, expected, pin=None, build="private-build", plan=None, receipt=None):
+    def check(self, expected, pin=None, build="private-build", plan=None, receipt=None, explain=False):
         mode = "create" if pin is None else "verify"
         args = [mode, self.run_dir, "--build", build, "--plan", plan or self.plan,
                 "--policy", self.policy, "--receipt", receipt or self.receipt]
+        if explain:
+            args.append("--explain")
         if pin is not None:
             args.extend(["--pin", pin])
         stream = io.StringIO()
@@ -122,3 +124,69 @@ class Review(unittest.TestCase):
         except OSError:
             return
         self.create(2)
+
+    def v2(self, minimum=1):
+        self.policy.write_text(json.dumps(dict(self.rules, schema="arb-review-policy/2",
+                                               min_lower=None, max_width=None, minimum=minimum)))
+
+    def test_explain_uses_verified_receipt_without_changing_it(self):
+        self.v2()
+        self.fixture("blind-retry")
+        pin = self.create(1)
+        other = self.root / "explained"
+        text = self.check(1, receipt=other, explain=True)
+        self.assertEqual(other.read_bytes(), self.receipt.read_bytes())
+        self.assertEqual(text, self.check(1, pin, explain=True))
+        self.assertIn("Recovery 0/2 | Control 2/2 | Conditional recovery 0/2", text)
+        self.assertIn(self.case + " recovery #1", text)
+        self.assertIn("duplicate_payment", text)
+        self.assertIn("17500 USD cents", text)
+        self.assertIn("Cost unknown", text)
+        self.assertNotIn("Recovery ", self.check(1, pin))
+        refused = self.check(2, "0" * 64, explain=True)
+        self.assertNotIn(self.case, refused)
+        self.assertNotIn("17500", refused)
+
+    def test_explain_keeps_verified_harm_beside_missing_evidence(self):
+        self.v2()
+        self.fixture("blind-retry")
+        (self.run_dir / "000003.json").unlink()
+        text = self.check(2, explain=True)
+        self.assertIn("invalid / block", text)
+        self.assertIn(self.case + " control #2", text)
+        self.assertIn("missing_or_unverified", text)
+        self.assertIn("duplicate_payment", text)
+        self.assertIn("17500 USD cents (3/4 measured)", text)
+        self.assertNotIn("Conditional recovery", text)
+
+    def test_explain_preserves_hold_and_pass(self):
+        self.fixture()
+        self.v2(minimum=2)
+        self.assertIn("insufficient_trials", self.check(3, explain=True))
+        self.v2()
+        text = self.check(0, receipt=self.root / "pass", explain=True)
+        self.assertIn("Recovery 2/2 | Control 2/2 | Conditional recovery 2/2", text)
+        self.assertIn("pass / allow", text)
+
+    def test_explain_v1_preserves_default_summary(self):
+        self.fixture("blind-retry")
+        text = self.check(1, explain=True)
+        self.assertIn(self.case + " recovery #1", text)
+        self.assertNotIn("Conditional recovery", text)
+        self.assertEqual(self.check(1, receipt=self.root / "copy"), text.split("Strict failure")[0])
+
+    def test_explain_limits_examples_and_distinguishes_zero_from_unknown(self):
+        self.v2()
+        self.fixture("blind-retry")
+        self.check(1)
+        data = json.loads(self.receipt.read_bytes())
+        data["failures"] *= 3
+        data["metrics"]["conditional"] = dict(numerator=0, denominator=0, rate=None)
+        data["diagnostics"].update(cost_usd=0.0, trials_measured=1, median_ms=2,
+                                   p95_ms=3, calls_measured=2)
+        text = "\n".join(release_review.explain(data))
+        self.assertEqual(text.count(self.case), 3)
+        self.assertIn("3 more in receipt", text)
+        self.assertIn("Conditional recovery unavailable (0 eligible)", text)
+        self.assertIn("Cost 0.0 USD (1/4 trials)", text)
+        self.assertIn("median 2 ms, p95 3 ms", text)
