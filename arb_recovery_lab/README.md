@@ -4,7 +4,7 @@
 
 Run 30 reimbursement cases, 6 deployment rollbacks or 15 checkout recoveries. Each suite checks the worker’s decisions and the resulting business records. A separate concurrency probe forces two real SQLite clients to observe the same empty ledger.
 
-The rc4 build includes this experimental Lab. The examples below use a source checkout. Run from the directory that contains `arb_recovery_lab/` with Python 3.12+ and SQLite. The built-in examples use the standard library. All amounts and conversations are fictional. The 240 cases in ARB 1.0.0rc3 retain their original definitions.
+The rc5 build includes this experimental Lab. The examples below use a source checkout. Run from the directory that contains `arb_recovery_lab/` with Python 3.12+ and SQLite. The built-in examples use the standard library. All amounts and conversations are fictional. The 240 cases in ARB 1.0.0rc3 retain their original definitions.
 
 [Rollback and checkout](#rollback-and-checkout) · [Find a minimal failure](#find-a-minimal-failure) · [Benchmark roadmap](#benchmark-roadmap)
 
@@ -55,7 +55,7 @@ Each valid strategy completes 20 payments with a notice and correctly escalates 
 
 ## Bring your own policy
 
-Use an installed rc4 build for the starter command. Write to a fresh path for each run and require the separate verification step. [An adapter can exit before a report exists](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/102).
+Use an installed rc5 build for the starter command. Write to a fresh path for each run and require the separate verification step. [An adapter can exit before a report exists](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/102).
 
 ~~~sh
 arb agent --init my_agent.py
@@ -439,15 +439,9 @@ The 16 core cases miss the same four. Add `stale`, `competing-worker` and `delay
 
 **Stage 2 is in progress.** The [suite and control mapping #90](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/90) and [repeatable runner #91](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/91) are complete. Each repeat covers 51 recoveries and 40 matched controls. Of the 11 exceptions, eight already have a receipt and three payments are still pending. [Verify the counts offline](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/PRS.md#verify-the-suite-and-scripted-runner-offline).
 
-**Next milestone** · Have a second reviewer reproduce a blocked build and its repair under the same requirements. The full five-model replay and repeat use by an independent organization remain open.
+**Next milestone** · [Run the rc5 CI pilot #80](../examples/CI_PILOT.md) with three outside teams. Ask a second reviewer to reproduce the block and repair under the same plan. Track repeat use on a later revision separately.
 
-**Delivery order**
-
-1. Use the [result corrections process #96](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/96) so teams know when to challenge a grade or rerun a case.
-2. Connect the [scorecard #150](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150) and [paired comparison #154](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/154) to the same verified evidence. A favorable comparison cannot override a required failure.
-3. Check the [release contract #208](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/208) against known outcomes. A repair must pass the same requirements that blocked the unsafe build.
-4. Ship a [pinned distribution #209](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/209) with the scorecard, verification tools and conformance suite. Recruit pilot teams during packaging.
-5. Measure [independent CI adoption #80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80) on that release. Aim for a first verified gate result in under 30 minutes from a clean install. Then reproduce a block, a fix and a pass under the same plan, and repeat on a later change.
+The [delivery order](../README.md#delivery-order) tracks shipped work and open validation. Start the offline replay with two models and retain the five-model Stage 2 target.
 
 [What to pick next](../README.md#what-to-pick-next) lists priorities across the four stages. Start with the [offline walkthrough](PRS.md#try-a-block-and-a-repair) or the [CI pilot](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/CI_PILOT.md). Coordinate [unanswered checks #47](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/47) with the current contributor.
 
@@ -540,21 +534,21 @@ Report each milestone as a count out of teams that started. Separate setup under
 
 Check [open PRs](https://github.com/ankitgoelcmu/agent-recovery-bench/pulls) and [Tracker #41](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/41) before claiming work. Coordinate [service compliance #3](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/3) with its current contributor.
 
-New scenarios wait until Stage 2 is complete, except for existing contributor PRs. The backlog includes [Unposted refund #4](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/4) · [Order ID #5](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/5) · [Pending incident #7](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/7) · [Expired protection #37](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/37) · [Cancellation #38](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/38) · [Revoked approval #73](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/73) · [Changed hotel dates #128](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/128) · [New cancellation terms #129](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/129) · [Concurrent CRM edits #130](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/130).
+See the [shortlist for gallery cases and offline examples](../docs/GUIDE.md#contribute-a-failure-your-agent-should-catch). Check issue status before claiming a task. Keep the scored suites frozen during Stage 2. Existing contributor PRs can continue.
 
 ### Available on PyPI
 
-The [rc4 release](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/79) includes the [agent starter](MCP.md#test-your-own-agent) and [release gate](../docs/GUIDE.md#require-specific-cases-before-release). In rc4, `arb gate` accepts only rc3 simulator reports. For the starter, require exit 0 and a fresh, complete passing result from `arb agent`.
+The [rc5 package](https://pypi.org/project/agent-recovery-bench/1.0.0rc5/) includes the [agent starter](MCP.md#test-your-own-agent) and [release gate](../README.md#require-specific-cases-before-release). Run `arb capabilities --json` to check the installed readers.
 
 ### Available from source
 
-The source CLI and [GitHub Action](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ACTION.md#check-a-checkout-or-a-rollback) check [rollback and checkout reports](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GATE_LAB.md#check-a-rollback-or-a-checkout) ([workflow gate #135](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/135)). The PyPI rc4 gate accepts rc3 simulator reports only.
+The rc5 CLI and [GitHub Action](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ACTION.md#check-a-checkout-or-a-rollback) check [rollback and checkout reports](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GATE_LAB.md#check-a-rollback-or-a-checkout) ([workflow gate #135](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/135)).
 
 From source, [restart tests](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/143) let a team resume its adapter after a second crash. The [trial planner](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/161) estimates the smallest sample that could meet a single-case target if every independent trial passed. Use the [duplicate guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/DUPLICATE_TRIAGE.md) to investigate suspected extra writes.
 
 Use the [verdict contract #115](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/115) to read gate output, [plan coverage #136](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/136) to find known mistakes your plan misses, and the [refund summary #134](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/134) to share a verified failure without raw traces.
 
-From source, `arb gate` and the [GitHub Action](../docs/ACTION.md) also check saved [AGENT pairs and Lab reimbursement reports](../docs/GATE_LAB.md). The PyPI rc4 gate and baseline comparisons still accept only rc3 simulator reports. The job summary shows up to five cases, and the JUnit file lists every required case. The [restart comparison PR #94](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/94) explains a refund across two engines.
+The rc5 `arb gate` command and the [GitHub Action](../docs/ACTION.md) also check saved [AGENT pairs and Lab reimbursement reports](../docs/GATE_LAB.md). Baseline comparisons still accept only rc3 simulator reports. The job summary shows up to five cases, and the JUnit file lists every required case. The [restart comparison PR #94](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/94) explains a refund across two engines.
 
 Before testing, [generate a simulator plan](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GUIDE.md#write-a-plan-from-the-catalog) with `arb plan`. Review the required cases and keep that list separate from the agent’s report. For CI, require a fresh report even when an adapter exits with code 0. See the [adapter fix #104](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/104), [Action checks #105](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/105) and [installed wheel tests #114](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/114).
 
