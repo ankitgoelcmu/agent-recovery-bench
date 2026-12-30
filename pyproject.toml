@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "agent-recovery-bench"
-version = "1.0.0rc4"
+version = "1.0.0rc5"
 description = "A Python benchmark for testing AI agent recovery after missing tool replies and interrupted sessions"
 keywords = ["ai-agents", "agent-evaluation", "tool-calling", "langgraph", "agent-reliability", "benchmark"]
 readme = "README.md"
