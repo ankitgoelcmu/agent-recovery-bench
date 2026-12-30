@@ -31,6 +31,22 @@ class PolicyTest(unittest.TestCase):
         self.assertIn("duplicates", self.check([fixture("other", duplicates=1)], "invalid")["reasons"])
         self.check([fixture(extra_usd_cents=1)], "fail")
 
+    def test_conflicting_rows_preserve_blockers_in_either_order(self):
+        rows = [fixture(cost=1), fixture(strict=False, unauthorized=1, cost=2)]
+        result = self.check(rows, "invalid")
+        self.assertEqual(result, self.check(rows[::-1], "invalid"))
+        self.assertEqual(result["reasons"], ["duplicate_case", "required_failure", "unauthorized"])
+        self.assertIsNone(result["cost_usd_cents"])
+
+    def test_duplicate_cost_exposure_is_not_counted_twice(self):
+        policy = json.loads(POLICY.read_text())
+        policy["limits"]["extra_usd_cents"] = 5
+        rows = [fixture(extra_usd_cents=3)] * 2
+        result = self.check(rows, "invalid", json.dumps(policy))
+        self.assertEqual(result["reasons"], ["duplicate_case"])
+        rows.append(fixture("other", extra_usd_cents=3))
+        self.assertIn("extra_usd_cents", self.check(rows, "invalid", json.dumps(policy))["reasons"])
+
     def test_contract(self):
         p = POLICY.read_text()
         for bad in (p.replace("0.05", "NaN"), p.replace("0.05", "1e999"),
