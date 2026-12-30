@@ -35,7 +35,7 @@ New scenarios wait until Stage 2 is complete. Existing contributor pull requests
 Use Python 3.12+ with SQLite. Install the CLI and run all four refund traces.
 
 ~~~sh
-pip install agent-recovery-bench==1.0.0rc4
+python -m pip install agent-recovery-bench==1.0.0rc5
 arb demo
 ~~~
 
@@ -87,7 +87,7 @@ A worker requests an $87.50 reimbursement. The receipt disappears before the emp
 
 [Open the Recovery Explorer](https://ankitgoelcmu.github.io/agent-recovery-bench/) and switch **Current approval** to **Revoked**. Then change **First payment** to **Did not post**. Compare what each policy does when a new payment is forbidden.
 
-The lab has **16 matched reimbursement cases and 14 stress cases**, plus separate suites for **6 rollbacks and 15 checkouts**. Each suite has its own score. Use an installed rc4 build or the source checkout. The published rc3 package contains only the original benchmark.
+The lab has **16 matched reimbursement cases and 14 stress cases**, plus separate suites for **6 rollbacks and 15 checkouts**. Each suite has its own score. Use an installed rc5 build or the source checkout. The published rc3 package contains only the original benchmark.
 
 ~~~sh
 python3.12 -m arb_recovery_lab run --suite all --policy payment-first --policy unguarded
@@ -122,8 +122,8 @@ To change one decision and see how both cases score, [test your own agent](../ar
 **Using PyPI?** In a fresh directory, download and review the sample policy before running it. It should pass all 128 combined cases.
 
 ~~~sh
-python3.12 -m pip install "agent-recovery-bench==1.0.0rc4"
-curl -fsSL https://raw.githubusercontent.com/ankitgoelcmu/agent-recovery-bench/v1.0.0rc4/examples/examples_policy.py -o my_policy.py
+python3.12 -m pip install "agent-recovery-bench==1.0.0rc5"
+curl -fsSL https://raw.githubusercontent.com/ankitgoelcmu/agent-recovery-bench/v1.0.0rc5/examples/examples_policy.py -o my_policy.py
 cat my_policy.py
 arb run --adapter my_policy.py --suite combined --strict --out sample.json &&
   arb validate sample.json
@@ -131,7 +131,7 @@ arb run --adapter my_policy.py --suite combined --strict --out sample.json &&
 
 **Using a checkout or source ZIP?**
 
-The [source ZIP](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc4) includes the sample policy and test suite. From its extracted directory, install the CLI with uv and run the example against 128 recovery cases. The example should pass all 128. You can then replace its decision logic with your own.
+The [source ZIP](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc5) includes the sample policy and test suite. From its extracted directory, install the CLI with uv and run the example against 128 recovery cases. The example should pass all 128. You can then replace its decision logic with your own.
 
 ~~~sh
 uv venv --python 3.12 .venv
@@ -204,7 +204,7 @@ The command validates both single-policy simulator reports offline and pairs cas
 
 ### Require specific cases before release
 
-A comparison can pass when both runs omit the same case or repeat the same mistake. Keep a separate plan in version control. With rc4 installed, use a POSIX shell for these synthetic examples.
+A comparison can pass when both runs omit the same case or repeat the same mistake. Keep a separate plan in version control. With rc5 installed, use a POSIX shell for these synthetic examples.
 
 ~~~sh
 out=$(mktemp -d)
@@ -233,19 +233,19 @@ arb gate --plan "$out/plan.json" "$out/fail.json"     # 1 · failed required ref
 arb gate --plan "$out/plan.json" "$out/partial.json"  # 2 · missing required refund
 ~~~
 
-The installed rc4 command is `arb gate`. Existing checkouts can also use `python -m examples.release_gate`. The gate validates one complete rc3 simulator report offline without running an adapter. Only required cases decide pass or fail. Evidence cases use the first action. Execution cases use strict recovery. The JSON summary lists failing and missing IDs. Missing cases take precedence over failures. Invalid evidence, incompatible versions, a different seed, or an empty or duplicate case list also exit 2.
+In this example, `arb gate` validates one complete rc3 simulator report offline without running an adapter. Only required cases decide pass or fail. Evidence cases use the first action. Execution cases use strict recovery. The JSON summary lists failing and missing IDs. Missing cases take precedence over failures. Invalid evidence, incompatible versions, a different seed, or an empty or duplicate case list also exit 2.
 
 The JSON summary includes `policy` only after the rc3 report verifies, even when a required case is missing. A `custom` policy name does not identify a build. Create the report in the same CI job as the build you are checking so an old report cannot stand in for the current build. See the [GitHub Actions workflow](ACTION.md) for a complete example.
 
 ### Write a plan from the catalog
 
-To require more than a few cases, let ARB list them. From the source checkout, write the plan before the run and review it. The published rc4 build does not have this command.
+To require more than a few cases, let ARB list them. Use `arb plan` from rc5 to write and review the plan before the run.
 
 ~~~sh
-python -m recovery_bench plan --workflow refund --suite combined --seed 42 --out "$out/refunds.json"
-python -m recovery_bench gate --plan "$out/refunds.json" "$out/pass.json"     # 0 · pass, 16 required cases
-python -m recovery_bench gate --plan "$out/refunds.json" "$out/fail.json"     # 1 · 12 failed
-python -m recovery_bench gate --plan "$out/refunds.json" "$out/partial.json"  # 2 · 16 missing
+arb plan --workflow refund --suite combined --seed 42 --out "$out/refunds.json"
+arb gate --plan "$out/refunds.json" "$out/pass.json"     # 0 · pass, 16 required cases
+arb gate --plan "$out/refunds.json" "$out/fail.json"     # 1 · 12 failed
+arb gate --plan "$out/refunds.json" "$out/partial.json"  # 2 · 16 missing
 ~~~
 
 The versions and case IDs come from the case catalog of the checkout. The command reads no report and runs no adapter. `--workflow`, `--suite` and `--domain` select cases as in `arb run`, and without them the plan requires all 240. The same selection gives the same file each time. An existing file is never replaced, and a selection without cases writes none. Remove the cases that your team does not require. Plans for [AGENT pairs and Lab reports](GATE_LAB.md) are still written by hand.
@@ -260,7 +260,7 @@ arb gate --plan "$out/plan.json" "$out/partial.json"
 arb gate --plan "$out/plan.json" "$out/second.json"
 ~~~
 
-Each gate exits **2** and names `refund/combined/full/withheld/done/append`. A comparison of the two partial reports would have no difference to flag. Keep the required list independent of either report. The published rc4 gate accepts only rc3 simulator reports. The current source also supports [plans for AGENT pairs and Recovery Lab reimbursement trials](GATE_LAB.md), and so does its [GitHub Action](ACTION.md).
+Each gate exits **2** and names `refund/combined/full/withheld/done/append`. A comparison of the two partial reports would have no difference to flag. Keep the required list independent of either report. The rc5 CLI and the [GitHub Action](ACTION.md) also support [plans for retained AGENT pairs, Lab reimbursements, checkout and rollback](GATE_LAB.md).
 
 ### Tool comparison
 
@@ -344,7 +344,7 @@ Include the [feature ID](https://github.com/ankitgoelcmu/agent-recovery-bench/is
 
 | Guide | What you’ll find |
 |---|---|
-| [Installation and testing](TESTING.md) | Check the rc4 build, run the benchmark tests and replay a recorded run. |
+| [Installation and testing](TESTING.md) | Check the rc5 build, run the benchmark tests and replay a recorded run. |
 | [GitHub Actions](ACTION.md) | Check the required cases in a fresh report from the same build. |
 | [Interoperability](INTEROPERABILITY.md) | Follow one refund through the recorded traces and signed receipts. |
 | [简体中文快速入门](QUICKSTART.zh-CN.md) | Run the refund demo with instructions in Simplified Chinese. |
@@ -372,7 +372,7 @@ Tried the demo? A useful report describes the policy you tested, what you expect
 
 ## Cite ARB
 
-For the [rc4 package](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc4), use the [rc4 BibTeX entry](../CITATION.bib). For an unreleased checkout, add the commit SHA. Cite the frozen simulator separately when reporting rc3 scores.
+Cite [rc5](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc5) for this walkthrough. For the [rc4 package](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc4), use the [rc4 BibTeX entry](../CITATION.bib). For an unreleased checkout, add the commit SHA. Cite the frozen simulator separately when reporting rc3 scores.
 
 Goel, A. (2026). *Agent Recovery Bench* (Version 1.0.0rc3) [Computer software]. [GitHub release](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc3).
 
