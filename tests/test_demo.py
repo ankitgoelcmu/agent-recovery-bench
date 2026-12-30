@@ -122,7 +122,7 @@ class Compatibility(unittest.TestCase):
 
     def test_release_and_original_versions(self):
         meta = tomllib.loads((ROOT / 'pyproject.toml').read_text())
-        self.assertEqual(meta['project']['version'], '1.0.0rc4')
+        self.assertEqual(meta['project']['version'], '1.0.0rc5')
         self.assertEqual(VERSIONS, dict(implementation='1.0.0rc3', scoring='1.0.0',
                                         dataset='1.0.0', report_schema='1.0.0'))
         plan = json.loads((ROOT / 'experiments/mock-smoke.json').read_text())
