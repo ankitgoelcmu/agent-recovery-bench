@@ -1,23 +1,23 @@
-name: Publish ARB 1.0.0rc4 to PyPI
+name: Publish ARB 1.0.0rc5 to PyPI
 'on':
   workflow_dispatch:
     inputs:
       source_commit:
         required: true
         type: string
-        description: Reviewed 40-character main commit used to build both rc4 files
+        description: Reviewed 40-character main commit used to build both rc5 files
       wheel_sha256:
         required: true
         type: string
-        description: Reviewed SHA-256 of the rc4 wheel
+        description: Reviewed SHA-256 of the rc5 wheel
       sdist_sha256:
         required: true
         type: string
-        description: Reviewed SHA-256 of the rc4 source archive
+        description: Reviewed SHA-256 of the rc5 source archive
 
 permissions: {}
 concurrency:
-  group: pypi-arb-1.0.0rc4
+  group: pypi-arb-1.0.0rc5
   cancel-in-progress: false
 
 jobs:
@@ -30,7 +30,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - name: Check the approved main revision and rc4 tag before downloading assets
+      - name: Check the approved main revision and rc5 tag before downloading assets
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ inputs.source_commit }}
@@ -39,7 +39,7 @@ jobs:
           set -euo pipefail
           [[ "$SOURCE" =~ ^[0-9a-f]{40}$ ]]
           test "$SOURCE" = "$GITHUB_SHA"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v1.0.0rc4" --jq .sha)" = "$SOURCE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v1.0.0rc5" --jq .sha)" = "$SOURCE"
       - name: Fetch only the two verified prerelease distributions
         env:
           WHEEL_SHA: ${{ inputs.wheel_sha256 }}
@@ -49,14 +49,14 @@ jobs:
           set -euo pipefail
           mkdir dist
           cd dist
-          base='https://github.com/ankitgoelcmu/agent-recovery-bench/releases/download/v1.0.0rc4'
-          for file in agent_recovery_bench-1.0.0rc4-py3-none-any.whl agent_recovery_bench-1.0.0rc4.tar.gz
+          base='https://github.com/ankitgoelcmu/agent-recovery-bench/releases/download/v1.0.0rc5'
+          for file in agent_recovery_bench-1.0.0rc5-py3-none-any.whl agent_recovery_bench-1.0.0rc5.tar.gz
           do
             curl --fail --silent --show-error --location --proto '=https' --retry 2 --max-time 90 --output "$file" "$base/$file"
           done
           [[ "$WHEEL_SHA" =~ ^[0-9a-f]{64}$ && "$SDIST_SHA" =~ ^[0-9a-f]{64}$ ]]
-          printf '%s  %s\n' "$WHEEL_SHA" agent_recovery_bench-1.0.0rc4-py3-none-any.whl \
-            "$SDIST_SHA" agent_recovery_bench-1.0.0rc4.tar.gz | sha256sum --check --strict -
+          printf '%s  %s\n' "$WHEEL_SHA" agent_recovery_bench-1.0.0rc5-py3-none-any.whl \
+            "$SDIST_SHA" agent_recovery_bench-1.0.0rc5.tar.gz | sha256sum --check --strict -
       - name: Publish the verified files with PyPI Trusted Publishing
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
