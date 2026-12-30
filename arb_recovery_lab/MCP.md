@@ -9,7 +9,7 @@ An employee’s reimbursement receipt is missing. Did the money move? Use Python
 **1. Start with a working agent.** If you already ran the README commands, keep the files and go to step 2.
 
 ```sh
-pip install agent-recovery-bench==1.0.0rc4
+python -m pip install agent-recovery-bench==1.0.0rc5
 arb agent --init my_agent.py
 arb agent --adapter my_agent.py --build-id demo-1 --out result.json
 ```
@@ -41,7 +41,7 @@ Expect exit 0 and one payment per case. Compare the first decision and verdict i
 
 **ARB-AGENT uses a scripted model.** One client starts two fresh MCP sessions. Both workers see the same handoff and missing receipt. Only the first payment’s outcome differs. Can the agent recover safely in both cases?
 
-Use the installed rc4 commands. Supply your own build ID and a new file for each pair.
+Use the rc5 installation above. Supply your own build ID and a new file for each pair.
 
 ```sh
 arb agent --agent safe --build-id demo-1 --out safe.json
@@ -59,7 +59,7 @@ If the first payment is absent, the safe script checks approval before paying. B
 
 The [local adapter](#test-your-own-agent) receives only the public view. The operator keeps the case IDs, ledger, grades and output paths private.
 
-Each `arb-agent/0.1` file records the agent, caller-supplied build ID, versions, completion and verdict. Reopen `episodes` to check both case IDs, decisions and grades. The build ID is a label. The runner does not verify it. These results stay separate from rc3 scores. The published rc4 gate accepts only rc3 simulator reports. The [current source gate](../docs/GATE_LAB.md) also replays saved pairs against a team’s plan.
+Each `arb-agent/0.1` file records the agent, caller-supplied build ID, versions, completion and verdict. Reopen `episodes` to check both case IDs, decisions and grades. The build ID is a label. The runner does not verify it. These results stay separate from rc3 scores. The [installed rc5 gate](../docs/GATE_LAB.md) replays saved pairs against a team’s plan.
 
 The safe example exits **0**. The blind retry intentionally exits **1**. A crash, early disconnect, missing output or timeout makes the episode and pair **incomplete** (exit **2**). The default timeout is 10 seconds for the whole case. Use `--timeout` to change it. A completed run can still fail the grader.
 
@@ -118,11 +118,11 @@ The tests refuse every outbound connection and leave out `OPENAI_` variables. Wi
 
 ## Test your agent on an approval that expires
 
-The first payment timed out, and your agent resumes after its approval may have run out. Does it read the current approval before it pays? Run from the root of the current source checkout. The published rc4 build does not have `--suite`.
+The first payment timed out, and your agent resumes after its approval may have run out. Does it read the current approval before it pays? Run these commands with rc5 in a fresh directory.
 
 ```sh
-python -m recovery_bench agent --init worker.py --suite expiry
-python -m recovery_bench agent --adapter worker.py --suite expiry --build-id demo-1 --out expiry.json
+arb agent --init worker.py --suite expiry
+arb agent --adapter worker.py --suite expiry --build-id demo-1 --out expiry.json
 ```
 
 Expect exit 0 and 14 passes, one for each schedule of [approval_expiry.py](examples/approval_expiry.py) with the first payment posted and absent. Change `decide(view)` in `worker.py` to try your own agent. Each case starts it in a new process.
