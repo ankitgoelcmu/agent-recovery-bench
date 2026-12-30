@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased
+
+- [Mehul-bisht-0](https://github.com/Mehul-bisht-0) added an optional [Inspect AI adapter](examples/inspect_arb/README.md) for the retained handoff pair ([#137](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/137)). The offline smoke test compares decisions, payments and verdicts with the direct runner and checks incomplete replies.
+- [Hamzaa6296](https://github.com/Hamzaa6296) added a [cancellation report](examples/cancellation_effects.py) that shows extra stock releases and vouchers after retries ([#168](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/168)). It validates the evidence before printing totals.
+
 ## 1.0.0rc5 — 2026-12-30
 
 - Verify a clean installation with `python -I -m arb_recovery_lab.conformance`. The packaged suite checks a repair, unauthorized writes, duplicate payments, insufficient trials and corrupt or missing evidence (#217, #219).
