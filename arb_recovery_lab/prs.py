@@ -1,46 +1,16 @@
 """Rebuild an offline scorecard from a trusted runner plan and private trial files."""
 import argparse
-import base64
 from collections import Counter, defaultdict
-import json
 from math import sqrt
 from pathlib import Path
 from statistics import NormalDist
 
 from . import __version__, analytics, paired_suite as suite, repeat, report
-from .repeat import require
+from .repeat import FIELDS as FIELDS, read as read, replay_trial as replay, require
 
 SCHEMA = "arb-prs/0.1"
 ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError, RecursionError)
 OUTCOMES = {"pass": "allow", "fail": "block", "invalid": "block", "inconclusive": "hold"}
-FIELDS = {"schema", "suite", "manifest", "case", "build", "adapter", "adapter_digest",
-          "model_digest", "prompt", "settings", "repeats", "seeds", "timeout"}
-
-
-def read(path):
-    require(path.is_file() and not path.is_symlink(), "Missing or linked input")
-    value = json.loads(path.read_bytes(), object_pairs_hook=report.unique)
-    report.dump(value)  # reject non-finite values
-    require(type(value) is dict, "Expected an object")
-    return value
-
-
-def replay(path, plan, trial):
-    saved = read(path)
-    require(report.dump(saved["trial"]) == report.dump(trial), "Wrong trial")
-    require(type(saved["calls"]) is list, "Invalid calls")
-
-    def playback(view, index):
-        call = saved["calls"][index]
-        require(set(call) == {"request", "status", "stdout"}
-                and call["request"] == suite.digest(view), "Invalid request")
-        raw = base64.b64decode(call["stdout"], validate=True)
-        require(base64.b64encode(raw).decode("ascii") == call["stdout"], "Noncanonical reply")
-        return call
-
-    rebuilt = repeat.episode(plan, trial, playback)
-    require(report.dump(rebuilt) == report.dump(saved), "Replay mismatch")
-    return rebuilt
 
 
 def reliability(values, k, sampled):
@@ -99,15 +69,10 @@ def paired(pairs):
 
 
 def evaluate(folder, plan, *, sampled=False, minimum=1, k=1, observations=None):
-    require(set(plan) == FIELDS and isinstance(plan["adapter"], str) and plan["adapter"].strip(),
-            "Invalid expected plan")
     require(type(sampled) is bool and type(minimum) is int and minimum > 0
             and type(k) is int and k > 0, "Invalid requirements")
     require(not sampled or plan["adapter"] not in ("reference", "blind-retry"),
             "Scripted repeats are not samples")
-    if plan["adapter"] in ("reference", "blind-retry"):
-        expected_digest = suite.digest([suite.PIN, plan["adapter"]])
-        require(plan["adapter_digest"] == plan["model_digest"] == expected_digest, "Wrong script identity")
     roster = suite.build()
     trials = repeat.schedule(plan, roster)
     errors, failures = [], []

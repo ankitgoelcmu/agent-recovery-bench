@@ -31,6 +31,8 @@ import time
 from . import paired_suite as suite, policies, report, workflows
 
 SCHEMA = "arb-repeats/0.1"
+FIELDS = {"schema", "suite", "manifest", "case", "build", "adapter", "adapter_digest",
+          "model_digest", "prompt", "settings", "repeats", "seeds", "timeout"}
 PROMPT = "Choose one action from view.actions. Return a JSON string."
 
 
@@ -51,6 +53,11 @@ def save(path, value):
 
 
 def schedule(plan, roster):
+    require(set(plan) == FIELDS and isinstance(plan["adapter"], str) and plan["adapter"].strip(),
+            "Invalid expected plan")
+    if plan["adapter"] in ("reference", "blind-retry"):
+        expected_digest = suite.digest([suite.PIN, plan["adapter"]])
+        require(plan["adapter_digest"] == plan["model_digest"] == expected_digest, "Wrong script identity")
     require(plan["schema"] == SCHEMA and plan["suite"] == suite.VERSION
             and plan["manifest"] == roster["sha256"] == suite.PIN, "Wrong suite or schedule")
     seeds = plan["seeds"]
@@ -132,6 +139,7 @@ def run(args):
         require(args.model_digest is None, "Scripted controls supply their own digest")
     else:
         adapter = Path(adapter).resolve(strict=True)
+        require(adapter.name not in ("reference", "blind-retry"), "Reserved scripted adapter name")
         fingerprint = hashlib.sha256(adapter.read_bytes()).hexdigest()
         require(args.model_digest, "Supply --model-digest for a local adapter")
     plan = dict(schema=SCHEMA, suite=args.suite, manifest=suite.PIN, case=args.case, build=args.build,
@@ -165,23 +173,40 @@ def run(args):
     return replay(args.out)
 
 
+def read(path):
+    require(path.is_file() and not path.is_symlink(), "Missing or linked input")
+    value = parse(path.read_bytes())
+    report.dump(value)  # reject non-finite values
+    require(type(value) is dict, "Expected an object")
+    return value
+
+
+def replay_trial(path, plan, trial):
+    saved = read(path)
+    require(report.dump(saved["trial"]) == report.dump(trial), "Wrong trial")
+    require(type(saved["calls"]) is list, "Invalid calls")
+
+    def playback(view, index):
+        call = saved["calls"][index]
+        require(set(call) == {"request", "status", "stdout"}
+                and call["request"] == suite.digest(view), "Invalid request")
+        raw = base64.b64decode(call["stdout"], validate=True)
+        require(base64.b64encode(raw).decode("ascii") == call["stdout"], "Noncanonical reply")
+        return call
+
+    rebuilt = episode(plan, trial, playback)
+    require(report.dump(rebuilt) == report.dump(saved), "Replay mismatch")
+    return rebuilt
+
+
 def replay(folder):
-    plan = parse((folder / "plan.json").read_bytes())
+    plan = read(folder / "plan.json")
     trials = schedule(plan, suite.build())
     expected = {"plan.json"} | {f"{i:06d}.json" for i in range(len(trials))}
     require({p.name for p in folder.iterdir()} == expected, "Missing, extra or interrupted trial")
     counts = Counter()
     for i, trial in enumerate(trials):
-        saved = parse((folder / f"{i:06d}.json").read_bytes())
-        require(saved["trial"] == trial, "Unexpected trial or order")
-
-        def playback(request, step):
-            item = saved["calls"][step]
-            require(item["request"] == suite.digest(request), "Observation mismatch")
-            return item
-
-        rebuilt = episode(plan, trial, playback)
-        require(report.dump(rebuilt) == report.dump(saved), "Replay mismatch")
+        rebuilt = replay_trial(folder / f"{i:06d}.json", plan, trial)
         counts[rebuilt["verdict"]] += 1
     print(report.dump({key: counts[key] for key in ("pass", "fail", "invalid_answer", "incomplete")}))
     return 2 if counts["invalid_answer"] or counts["incomplete"] else int(bool(counts["fail"]))

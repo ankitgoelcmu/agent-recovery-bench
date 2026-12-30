@@ -2,6 +2,8 @@
 
 This experimental scorecard reads the scripted runner's private trial files. It uses a fixed rule requiring every scheduled arm to pass. It does not modify rc3 reports, call a model or deploy anything.
 
+For a local consistency check, run `python -m arb_recovery_lab.repeat replay private-run` on a saved run. Replay and the scorecard use the same plan and trial validation. Unexpected call fields, noncanonical Base64 replies and symlinked plan or trial files cause replay to exit 2. Use ordinary files and keep the original reply bytes intact. Local replay reads the plan inside the run directory. For a release decision, supply the scorecard with a separately trusted plan to check the intended build and scope.
+
 ## Try a block and a repair
 
 Run this Bash example in a **new private directory** using a Python 3.12+ environment with this branch installed. The PyPI rc4 release predates these commands. For a source checkout, run from the repository root with fresh paths outside any existing evidence directory.
