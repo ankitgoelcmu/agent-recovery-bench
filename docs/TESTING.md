@@ -1,6 +1,6 @@
 # Installation and verification
 
-With Python 3.12+ and SQLite, install rc4 to run the [refund demo](GUIDE.md#try-the-refund-demo) and [test your own agent](../arb_recovery_lab/MCP.md#test-your-own-agent) from an empty folder. Both run offline after installation. The developer checks below use a POSIX shell and a clean checkout.
+With Python 3.12+ and SQLite, install the rc5 candidate to run the [refund demo](GUIDE.md#try-the-refund-demo) and [test your own agent](../arb_recovery_lab/MCP.md#test-your-own-agent) from an empty folder. Both run offline after installation. The developer checks below use a POSIX shell and a clean checkout.
 
 To run the commands below as `arb`, install the current checkout in a fresh environment. Building from source needs a cached build backend or access to a package index.
 
@@ -12,9 +12,9 @@ arb --version
 arb demo --lucky
 ~~~
 
-If you already built the wheel in `dist/`, replace the install line with `uv pip install --offline --python .venv/bin/python dist/agent_recovery_bench-1.0.0rc4-py3-none-any.whl`. The wheel includes the simulator, Recovery Lab, `arb gate` and `arb agent`. Use the checkout for tests, example scripts and guides.
+If you already built the wheel in `dist/`, replace the install line with `uv pip install --offline --python .venv/bin/python dist/agent_recovery_bench-1.0.0rc5-py3-none-any.whl`. The wheel includes the simulator, Recovery Lab, `arb gate` and `arb agent`. Use the checkout for tests, example scripts and guides.
 
-Expect package version **1.0.0rc4** and report implementation **1.0.0rc3**. The simulator keeps the published 240 cases, their scoring and the rc3 report format. The [PyPI rc4 gate](GUIDE.md#require-specific-cases-before-release) reads only single-policy rc3 simulator reports. The current checkout also reads [saved AGENT pairs and Lab reports](GATE_LAB.md). Both builds still show the rc4 version, so use the source commands in that guide to check the new formats. To reproduce the original package, use the [rc3 instructions](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/TESTING.md).
+Expect package version **1.0.0rc5** and report implementation **1.0.0rc3**. The simulator keeps the published 240 cases, their scoring and the rc3 report format. The [PyPI rc4 gate](GUIDE.md#require-specific-cases-before-release) reads only single-policy rc3 simulator reports. The current checkout also reads [saved AGENT pairs and Lab reports](GATE_LAB.md). The rc5 wheel adds those readers plus checkout and rollback. Run `arb capabilities --json` and `python -I -m arb_recovery_lab.conformance` outside the checkout to verify the installed contract. To reproduce the original package, use the [rc3 instructions](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/TESTING.md).
 
 ## Core and record/replay
 
@@ -242,4 +242,4 @@ The [distribution check](../scripts/check_dist.py) builds fresh artifacts in a t
 
 The installed CLI must report the package version and produce four verified demo rows. The `--lucky` demo must show one payment for each policy with opposite verdicts. Gate checks cover pass, failure, a missing case and damaged evidence. The installed safe and blind-retry agents must match the source results, including payment counts of 1 and 1 for safe and 2 and 1 for blind retry.
 
-Success ends with `agent_recovery_bench-1.0.0rc4.tar.gz and agent_recovery_bench-1.0.0rc4-py3-none-any.whl are ready`. The check removes its temporary files and publishes nothing.
+Success ends with `agent_recovery_bench-1.0.0rc5.tar.gz and agent_recovery_bench-1.0.0rc5-py3-none-any.whl are ready`. The check removes its temporary files and publishes nothing.

@@ -65,7 +65,7 @@ def capabilities():
 def parser():
     p = argparse.ArgumentParser(prog='arb', description=__doc__)
     p.add_argument('--version', action='version',
-                   version=f"ARB 1.0.0rc4 (report implementation {VERSIONS['implementation']})")
+                   version=f"ARB 1.0.0rc5 (report implementation {VERSIONS['implementation']})")
     sub = p.add_subparsers(dest='command', required=True)
     caps = sub.add_parser('capabilities', help='Identify the local build and supported gate reports')
     caps.add_argument('--json', action='store_true', required=True, help='Write machine-readable JSON')
