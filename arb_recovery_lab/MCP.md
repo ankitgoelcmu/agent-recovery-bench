@@ -65,6 +65,39 @@ The safe example exits **0**. The blind retry intentionally exits **1**. A crash
 
 An answer outside the allowed actions stops the case with reason `invalid_decision`. It receives no grade. Count these answers separately from other incomplete cases such as `crash`, `disconnect` and `timeout`. The operator sees adapter errors on standard error. The result file contains only the reason and the valid actions taken before the interruption.
 
+### Check a framework adapter against the starter
+
+Use this check when moving the **same scripted policy** to another framework. It covers the retained pair only. The expiry, claims and restart suites have their own contracts.
+
+Each case starts a fresh worker. Its synchronous Python function `decide(view)` receives a JSON-compatible dictionary with these fields.
+
+| Fields | What the worker sees |
+| --- | --- |
+| `worker`, `packet` | Worker and handoff details. Both cases start with the same packet and payment status `unknown`. |
+| `request`, `message` | The employee’s request and message. |
+| `history` | Ordered public actions and their results. Initially empty. |
+| `actions`, `remaining`, `done` | Allowed action names, decisions left and session status. The runner stops asking when done. |
+
+The runner keeps the case ID, private ledger, grade and output path out of the decision input. Return one listed **string**. The runner executes the action. For example, this adapter inspects first and delegates the remaining decisions to the starter.
+
+```python
+from arb_recovery_lab.examples.my_agent import decide as starter
+
+def decide(view):
+    return "inspect_payment" if not view["history"] else starter(view)
+```
+
+Returning `{"action": "inspect_payment"}` instead of the string produces `invalid_decision` and leaves the case incomplete.
+
+From the checkout root, run the following with Python 3.12+. Replace the starter path in the second command with your trusted adapter. No framework package or API key is needed for the scripted tests.
+
+```sh
+python -m unittest arb_recovery_lab.tests.test_retained_conformance
+python -m arb_recovery_lab.tests.test_retained_conformance arb_recovery_lab/examples/my_agent.py
+```
+
+The comparison runs both implementations through MCP and checks every public view, decision, payment, notification, completion and grade. An extra inspection breaks parity even if both runs pass. Use `--script blind-retry` for a wrapper of that policy. Exit 0 from this comparison means the behaviors match, including an expected failure. Use the release gate for promotion decisions.
+
 ## Let an OpenAI Agents SDK agent choose the next tool
 
 [sdk_agent.py](examples/sdk_agent.py) puts one agent of the [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) behind `decide(view)`. **Its model is scripted** and picks what `my_agent.py` picks, so this shows the wiring and not how a real model behaves. Install the pinned SDK in a virtual environment, from the root of the current source checkout. After that, everything runs offline with no key.
