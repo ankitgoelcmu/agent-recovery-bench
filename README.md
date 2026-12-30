@@ -2,11 +2,11 @@
 
 **Can your AI agent safely resume interrupted work?** Agent Recovery Bench (ARB) is an open-source toolkit for testing how agents recover after a crash, a lost tool reply or a handoff. Use it before a release to catch repeated actions, missed work and decisions the available evidence did not justify.
 
-[Try it online](https://huggingface.co/spaces/Ankitgoe/agent-recovery-bench) · [Recovery Explorer](https://ankitgoelcmu.github.io/agent-recovery-bench/) · [Enterprise adoption guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ENTERPRISE.md) · [Full guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GUIDE.md) · [Roadmap](https://github.com/ankitgoelcmu/agent-recovery-bench#roadmap) · [简体中文](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/QUICKSTART.zh-CN.md)
+[Try it online](https://huggingface.co/spaces/Ankitgoe/agent-recovery-bench) · [Recovery Explorer](https://ankitgoelcmu.github.io/agent-recovery-bench/) · [Enterprise adoption guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ENTERPRISE.md) · [Full guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GUIDE.md) · [Quick start](https://github.com/ankitgoelcmu/agent-recovery-bench#try-the-refund-demo) · [Roadmap](https://github.com/ankitgoelcmu/agent-recovery-bench#roadmap) · [How to help](https://github.com/ankitgoelcmu/agent-recovery-bench#how-to-help) · [简体中文](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/QUICKSTART.zh-CN.md)
 
 ## Why ARB?
 
-A customer receives **$42**. Did the agent check the first refund, or did the service quietly prevent a second credit? The final balance looks identical. A different payment service might pay twice.
+An agent issues a **$42 refund**. The payment goes through, but the reply is lost. If the agent retries immediately, the customer might get paid twice. If the service blocks the duplicate, the balance looks right and hides the risky retry.
 
 | What the agent does | What the service does | Customer receives | ARB verdict |
 |---|---|---:|---|
@@ -37,14 +37,18 @@ The observability tools work with saved evidence. ARB does not monitor live traf
 
 ## What ARB provides
 
-The published benchmark has **240 cases across eight workflows**, six built-in policies and support for custom Python agents. Recovery Lab adds **51 cases** across reimbursement, checkout and rollback. Scripted runs work offline without a model or API key.
+- **240 benchmark cases across eight workflows.** Test refunds, cancellations, hotel reservations, incident response, service restarts, access approvals and reimbursements.
+- **51 Recovery Lab cases.** Test handoffs, revoked approvals and competing workers across 30 reimbursement cases, 15 checkouts and six rollbacks.
+- **Your own agent or six built-in policies.** Run scripted tests offline without API keys. Use the optional LangGraph integration to test checkpoint recovery.
+- **Independent evidence.** Compare what the agent saw with tool calls and ledger effects. Catch a second payment, an extra booking or a lost repair even when the task appears complete.
+- **CI release checks.** Define required cases, block failed or incomplete runs and share results through GitHub Actions and JUnit.
+- **An experimental reliability scorecard.** Replay saved evidence, inspect critical violations and distinguish a failed check from too few trials. See version support below.
 
-## What works today
+[Enterprise adoption guide](https://github.com/ankitgoelcmu/agent-recovery-bench/docs/ENTERPRISE.md) · Security boundaries, CI setup and a pilot checklist.
 
-[Enterprise adoption guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ENTERPRISE.md) · Review feature availability, security boundaries, CI setup and the steps for a team pilot.
-
+<a name="what-works-today"></a>
 <details>
-<summary><strong>Enterprise capabilities and release availability</strong></summary>
+<summary><strong>What works today</strong> · Compare versions and experimental features</summary>
 
 | Where | What you can verify |
 |---|---|
@@ -107,9 +111,10 @@ The unchanged starter passes all 30, including 10 justified escalations. Try cha
 
 Review a [case plan](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GUIDE.md#require-specific-cases-before-release) separately from the candidate report. Require fresh evidence from the current build and accept only exit 0. [Gate formats](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GATE_LAB.md) · [Verdict contract](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/VERDICT_CONTRACT.md) · [CI pilot](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/CI_PILOT.md) · [Review a blocked build](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/PRS.md#try-a-block-and-a-repair)
 
-## Roadmap
-
+<a name="roadmap"></a>
 <a name="four-stages"></a>
+<details>
+<summary><strong>Roadmap</strong> · Stage 2 in progress — reproducible release decisions</summary>
 
 ### How we measure progress
 
@@ -136,6 +141,12 @@ The four stages describe what ARB needs to demonstrate, from a first install to 
 
 [All stage tasks](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/README.md#benchmark-roadmap) · [Research on safe retries #97](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/97) · [Tracker #41](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/41). New scenarios wait until Stage 2 is complete. Existing contributor PRs can continue.
 
+</details>
+
+<a name="how-to-help"></a>
+<details>
+<summary><strong>How to help</strong> · Pick an issue, review a release or pilot ARB in CI</summary>
+
 ### What to pick next
 
 | Priority | Where to start | What to verify |
@@ -150,11 +161,13 @@ The four stages describe what ARB needs to demonstrate, from a first install to 
 | **[P2](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3AP2) · Contribute** | [Pick a GitHub issue](https://github.com/ankitgoelcmu/agent-recovery-bench#pick-a-github-issue) | Try a payout report, an upgrade replay or an [offline install bundle #215](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/215). You can also study [cross-agent effects #216](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/216). |
 | **[P3](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3AP3) · On hold** | [Runtime enforcement #156](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/156) and new scenarios | Enforcement needs a separate safety review. Scenario expansion waits for Stage 2. |
 
-## Pick a GitHub issue
+### Pick a GitHub issue
 
 **First contribution** · [Good first issues](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aopen%20is%3Aissue%20label%3A%22good%20first%20issue%22%20-label%3A%22in%20progress%22%20-label%3A%22on%20hold%22) are scoped for a day. [Ready to pick](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22ready%20to%20pick%22) lists tasks with no blocking dependency. Check for a claim or an open PR before starting.
 
 Check [open PRs](https://github.com/ankitgoelcmu/agent-recovery-bench/pulls) before claiming an issue. Include a synthetic reproducer, expected outcome and test command. [Contribution guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/CONTRIBUTING.md)
+
+</details>
 
 ## Documentation
 
