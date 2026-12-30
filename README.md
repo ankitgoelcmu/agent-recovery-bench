@@ -74,7 +74,7 @@ The observability tools work with saved evidence. ARB does not monitor live traf
 In the [reimbursement walkthrough](https://github.com/ankitgoelcmu/agent-recovery-bench#catch-a-failure-in-ci), a one-line change passes **both starter cases**. When two workers race to pay the same claim, the full suite catches duplicate payments in **2 of 30 cases** and exits with code 1. Restore the conditional write and all 30 pass.
 
 <details>
-<summary>See which checks you can run today, which block a release and which version you need</summary>
+<summary>Which failures can your version catch before a release?</summary>
 
 | Where | What you can verify |
 |---|---|
@@ -138,15 +138,17 @@ Review a [case plan](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/m
 
 ## Roadmap
 
-**Stage 2 is in progress.** Our next milestone is for a second reviewer to reproduce a blocked build and its repair from saved evidence under the same requirements. [Track progress on GitHub](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/41).
+**CI blocked a release last week. Could a teammate prove why today?**
+
+Our four stages take ARB from a **first local run** to **reproducible verdicts**, then into **familiar evaluation tools** and finally into **regular use in CI**.
+
+We’re working on **Stage 2**. A reviewer should be able to use saved evidence to explain why a build failed and why the fix passed the same checks, without running the agent again.
 
 <a name="four-stages"></a>
 <details>
-<summary>Explore the four stages, exit criteria and delivery order</summary>
+<summary>What still stands between a local test and a trusted CI gate? See all four milestones.</summary>
 
 ### How we measure progress
-
-The four stages describe what ARB needs to demonstrate, from a first install to repeated use in another team’s CI.
 
 | Stage | Key work | How we know it works |
 |---|---|---|
@@ -173,10 +175,12 @@ The full five-model replay and repeat use by an independent organization remain 
 
 ## How to help
 
+**Two workers, one claim. Did the handoff cause a second payment?** In [#216](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/216), follow a lost receipt from one worker to the next and count actual payments. The example runs offline with synthetic data and needs no model or API key.
+
 [Find a good first issue](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Browse ready tasks](https://github.com/ankitgoelcmu/agent-recovery-bench/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22ready%20to%20pick%22) · [Try ARB in your team’s CI](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80)
 
 <details>
-<summary>Choose a task by priority and see what to test</summary>
+<summary>Prefer a different challenge? Find a first PR, review a release or run a team pilot.</summary>
 
 ### What to pick next
 
