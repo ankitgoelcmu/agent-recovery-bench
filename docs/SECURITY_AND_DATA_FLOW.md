@@ -16,7 +16,7 @@
 - **Code and credentials.** A Python adapter executes with job privileges and can read inherited secrets, change files or contact services. Review it first. Use a disposable unprivileged runner with synthetic inputs, no secrets, restricted mounts and outbound networking denied. Keep the verifier, plan and workflow outside candidate control.
 - **Network and exports.** The starter path requires no remote service and sends no default telemetry. Custom adapters, model providers, CI log forwarding, artifact uploads and optional tracing can change the data flow. Review each destination before enabling it.
 - **Access and retention.** Create a fresh private directory with `umask 077` and `out=$(mktemp -d)`. Restrict report and log access to reviewers. Set a retention period in CI. Remove local copies after review and expire uploaded artifacts, caches and logs separately. ARB does not manage their lifetime. Share only approved summaries.
-- **Evidence integrity.** A build label can be copied. A checksum alone cannot identify the producer. Bind the run to the reviewed revision and artifact in CI. Origin verification remains open in [#214](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/214).
+- **Evidence integrity.** A build label can be copied. A checksum alone cannot identify the producer. Bind the run to the reviewed revision and artifact in CI. The [optional signed receipt check](PROVENANCE.md) runs separately from the rc5 gate. It trusts a protected builder and pinned public key. The verifier reads the artifact and signature locally, then removes its temporary public key list and signature copy. Protect retained signatures and receipts like other evidence.
 
 ## Offline check
 
