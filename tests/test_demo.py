@@ -120,6 +120,21 @@ class Compatibility(unittest.TestCase):
                 if not link.startswith(("https://", "#")):
                     self.assertTrue((guide.parent / link.split("#")[0]).is_file(), link)
 
+    def test_readme_navigation_and_enterprise_guide(self):
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        repo = "https://github.com/ankitgoelcmu/agent-recovery-bench"
+        links = re.findall(r"\]\(([^)]+)\)", text)
+        guide = repo + "/blob/main/docs/ENTERPRISE.md"
+        self.assertIn(guide, links)
+        for url in links:
+            if url.split("#")[0].endswith("/docs/ENTERPRISE.md"):
+                self.assertEqual(url.split("#")[0], guide)
+        visible = re.sub(r"<details[^>]*>.*?</details>", "", text, flags=re.S)
+        for title in ("What works today", "Roadmap", "How to help"):
+            anchor = title.lower().replace(" ", "-")
+            self.assertIn(repo + "#" + anchor, links)
+            self.assertIn("## " + title + "\n", visible.splitlines(keepends=True))
+
     def test_release_and_original_versions(self):
         meta = tomllib.loads((ROOT / 'pyproject.toml').read_text())
         self.assertEqual(meta['project']['version'], '1.0.0rc5')
