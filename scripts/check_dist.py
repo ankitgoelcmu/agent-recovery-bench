@@ -323,18 +323,14 @@ with tempfile.TemporaryDirectory() as folder:
         '-I', '-m', 'pip', '--isolated', 'install', '--no-deps', '--no-index', second, cwd=cwd)
     check_capabilities(arb, cwd, archive_bin / arb.name, version)
 
-    # Copy only the trusted test outside the tree. Import ARB from each install.
-    contract = 'test_release_conformance.py'
-    test = (ROOT / 'tests' / contract).read_bytes()
-    if (source / 'tests' / contract).read_bytes() != test:
-        raise SystemExit('Release contract changed in the source archive')
+    # No checkout or copied tests. Each installed package supplies the suite.
     for label, interpreter in [('wheel', python), ('archive', archive_bin / python.name)]:
         isolated = out / f'contract-{label}'
         isolated.mkdir()
-        (isolated / contract).write_bytes(test)
-        run(f'Native release verdicts from {label}', interpreter, '-B', '-m', 'unittest',
-            'test_release_conformance.ReleaseContract.test_repair_and_evidence_requirements',
-            cwd=isolated)
+        version_line = run(f'Native release verdicts from {label}', interpreter, '-I', '-m',
+                           'arb_recovery_lab.conformance', cwd=isolated)
+        if version_line.strip() != 'arb-release-conformance/1':
+            raise SystemExit(f'Unexpected release contract in {label}: {version_line}')
     for artifact in (wheel, archive):
         print(f'{hashlib.sha256(artifact.read_bytes()).hexdigest()}  {artifact.name}')
 print(f'{archive.name} and {wheel.name} are ready')
