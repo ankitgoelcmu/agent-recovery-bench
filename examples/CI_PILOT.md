@@ -1,5 +1,7 @@
 # Try ARB in one team's CI
 
+[Troubleshoot a gate or install offline](../SUPPORT.md)
+
 **Goal** — A team uses its own decision code and synthetic tools. The same reviewed plan catches a deliberate unsafe edit, verifies the repair and runs again on a later revision. A local example alone does not count.
 
 ## Before the first run
