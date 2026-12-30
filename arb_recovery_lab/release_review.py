@@ -71,6 +71,51 @@ def rebuild(root, expected, policy, build, measurements=None):
     return receipt
 
 
+def explain(data):
+    """Render only replay-derived fields. Never print adapter or measurement inputs."""
+    def slot(item):
+        return f"{item['case']} {item['arm']} #{item['repeat']}"
+
+    def examples(label, items, describe):
+        for item in items[:3]:
+            yield f"{label} | {describe(item)}"
+        if len(items) > 3:
+            yield f"{label} | {len(items) - 3} more in receipt"
+
+    yield from examples("Evidence error", data["errors"],
+                        lambda e: e if isinstance(e, str) else f"{slot(e)} | {e['reason']}")
+    yield from examples("Strict failure", data["failures"],
+                        lambda f: f"{slot(f)} | {', '.join(f['violations'])}")
+    if data["schema"] != decision.SCHEMA:
+        if data["insufficient_trials"]:
+            yield "Hold reason | insufficient_trials"
+        return
+
+    if data["evaluation"] != "invalid":
+        def rate(key):
+            metric = data["metrics"][key]
+            if not metric["denominator"]:
+                return "unavailable (0 eligible)"
+            return f"{metric['numerator']}/{metric['denominator']}"
+
+        yield (f"Recovery {rate('recovery')} | Control {rate('nominal')} | "
+               f"Conditional recovery {rate('conditional')}")
+    if "invalid_measurements" in data["missing"]:
+        yield "Evidence error | invalid_measurements"
+    for name, effect in sorted(data["business_effects"].items()):
+        if effect["observed"]:
+            yield (f"Observed | {name} | {effect['observed']} {effect['unit']} "
+                   f"({effect['measured']}/{effect['trials']} measured)")
+    yield from examples("Hold reason", data["holds"], lambda h: " | ".join(h))
+    d = data["diagnostics"]
+    cost = "unknown" if d["cost_usd"] is None else f"{d['cost_usd']} USD"
+    latency = ("unknown" if d["median_ms"] is None
+               else f"median {d['median_ms']} ms, p95 {d['p95_ms']} ms")
+    calls = "unknown" if d["calls_total"] is None else d["calls_total"]
+    yield (f"Cost {cost} ({d['trials_measured']}/{d['trials_scheduled']} trials) | "
+           f"Decision time {latency} ({d['calls_measured']}/{calls} calls)")
+
+
 def review(args):
     root = args.directory.resolve(strict=True)
     require(root.is_dir() and not args.directory.is_symlink(), "Invalid evidence root")
@@ -97,6 +142,9 @@ def review(args):
               f"{len(data['missing'])} evidence gaps | {len(data['holds'])} hold reasons")
     print(f"{data['evaluation']} / {data['decision']} | {len(data['failures'])} failures | "
           f"{len(data['errors'])} evidence errors | sha256={pin}")
+    if args.explain:
+        for line in explain(data):
+            print(line)
     return CODES[data["evaluation"]]
 
 
@@ -109,6 +157,8 @@ def main():
     parser.add_argument("--build", required=True)
     parser.add_argument("--measurements", type=Path, help="Optional trusted v2 diagnostic inputs")
     parser.add_argument("--pin", help="Independent SHA-256 from the original job, required for verify")
+    parser.add_argument("--explain", action="store_true",
+                        help="Show replayed case reasons and available v2 metrics after creation or verification")
     args = parser.parse_args()
     try:
         return review(args)

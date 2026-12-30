@@ -131,3 +131,19 @@ The receipt reports exact ratios as [numerator, denominator] for single-run rate
 Supply the same trusted JSON file outside the evidence directory with `--measurements FILE` at creation and verification. Use schema `arb-diagnostics/1`, the expected `plan_sha256` and a list called `rows`. Each row has a unique zero-based trial file index (`index`), `episode_sha256` from `paired_suite.digest(prs.read(path))`, `cost_usd` for that trial, and `decision_ms` with one entry per callback in recorded order. Use null for unmeasured values. Only verified trials can carry measurements.
 
 The reviewer checks identity and shape, not the truth of the measurements. Keep the source trustworthy. Invalid bindings block verification. Values themselves never authorize or block release. The receipt reports measured cost, median and nearest-rank p95 callback time with separate coverage. These times exclude tool execution. No prices or durations are inferred from old reports.
+
+### Explain a release decision in CI
+
+Add `--explain` to `create` or `verify` to print up to three examples each of evidence errors, strict failures and reasons to hold. A failed pin or receipt check prints no case details. The flag leaves the receipt bytes, pin and exit code unchanged.
+
+In the v2 walkthrough above, add `--explain` to the verification command inside `review_build`. The unsafe build includes these lines.
+
+```text
+Recovery 0/2 | Control 2/2 | Conditional recovery 0/2
+Observed | duplicate_payments | 2 payments (4/4 measured)
+Observed | extra_payout_cents.USD | 17500 USD cents (4/4 measured)
+```
+
+These counters describe the same two payments. Conditional recovery includes only pairs with a passing control. With no passing controls it reads unavailable. Invalid reviews omit rates and still show known effects with measurement coverage. Cost and decision time cover only measured trials and callbacks. For v1 receipts the explanation covers failures, evidence errors and insufficient trials.
+
+Keep the full receipt for the remaining reasons. Use the verification exit code for the CI decision. The explanation contains case IDs and aggregate measurements, so keep the job log private when needed.
