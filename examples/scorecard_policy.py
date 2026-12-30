@@ -56,8 +56,7 @@ def decide(policy_json, evidence_json, *, expected_build, expected_plan):
         if not all(type(v) is str and v.strip() for v in (expected_plan, expected_build)) or (
                 e["build"], e["plan"]) != (expected_build, expected_plan):
             errors.add("stale")
-        seen = set()
-        totals = dict.fromkeys(LIMITS, 0)
+        by_case = {}
         costs = []
         for row in e["rows"]:
             if type(row) is not dict or set(row) != {
@@ -69,15 +68,14 @@ def decide(policy_json, evidence_json, *, expected_build, expected_plan):
                 errors.add("malformed_record")
                 continue
             case = row["case"]
-            if case in seen:
+            if case in by_case:
                 errors.add("duplicate_case")
-                continue
-            seen.add(case)
+            # Conflicting records invalidate the run. Keep known violations
+            # without adding the same case twice or trusting the first row.
+            counts = by_case.setdefault(case, dict.fromkeys(LIMITS, 0))
             costs.append(row["cost"])
             for k in LIMITS:
-                totals[k] += row[k]
-                if totals[k] > p["limits"][k]:
-                    blockers.add(k)
+                counts[k] = max(counts[k], row[k])
             if case in p["required"]:
                 if not row["strict"]:
                     blockers.add("required_failure")
@@ -87,7 +85,10 @@ def decide(policy_json, evidence_json, *, expected_build, expected_plan):
                 # Strict pass means all eligible trials succeeded. Wilson lower bound for x=n.
                 elif row["strict"] and n / (n + 1.959963984540054 ** 2) < 1 - p["allowed_loss"]:
                     holds.add("confidence")
-        if set(p["required"]) - seen:
+        for k in LIMITS:
+            if sum(counts[k] for counts in by_case.values()) > p["limits"][k]:
+                blockers.add(k)
+        if set(p["required"]) - by_case.keys():
             errors.add("missing_required")
         if not errors and None not in costs:
             cost = sum(costs)
