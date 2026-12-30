@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import subprocess
+import sys
 import unittest
 
 from examples.release_manifest import review
@@ -68,3 +70,26 @@ class ManifestTest(unittest.TestCase):
         self.check(2, seal)
         self.raw.unlink()
         self.check(2, seal)
+
+    def cli(self, *args):
+        return subprocess.run([sys.executable, "-m", "examples.release_manifest", *args],
+                              text=True, capture_output=True, timeout=20)
+
+    def test_cli_rejects_ambiguous_or_private_arguments(self):
+        seal = self.check(0)
+        args = ["--directory", self.data, "--plan", self.plan, "--manifest", self.path,
+                "--pin", seal]
+        for key, value in self.job.items():
+            args.extend(["--" + key, value])
+        valid = self.cli("verify", *args)
+        self.assertEqual(valid.returncode, 0)
+        self.assertEqual(json.loads(valid.stdout)["sha256"], seal)
+        for extra in (["--attempt", "2"], ["--pin=bad"], ["--plan", self.raw],
+                      ["--rev", "a"*40], ["--help"], ["--unknown", self.raw]):
+            with self.subTest(option=extra[0]):
+                result = self.cli("verify", *extra, *args)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertEqual(result.stderr, "Invalid manifest arguments. Use --help for usage.\n")
+        self.assertEqual(self.cli("--help").returncode, 0)
+        self.check(0, seal)
