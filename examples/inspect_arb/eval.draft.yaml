@@ -1,4 +1,4 @@
-# Draft only. Update the source pin after the adapter has merged.
+# Draft only. The source pin includes the adapter.
 full_title: "Agent Recovery Bench: Retained Handoff Pair"
 common_title: "ARB Retained"
 description: |
@@ -9,5 +9,5 @@ tasks:
     task_path: examples/inspect_arb/task.py
 source:
   repository_url: https://github.com/ankitgoelcmu/agent-recovery-bench
-  repository_commit: 80938d650240150945847c6720ddf5c471f8c53d
-  comment: "Tested suite baseline only. Replace with the merged adapter revision before submission."
+  repository_commit: 571364e721974ab568c32d63b9db1911139a71d4
+  comment: "Merged retained-pair adapter. External registration is pending review."
