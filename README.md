@@ -69,14 +69,16 @@ The observability tools work with saved evidence. ARB does not monitor live traf
 
 ## What works today
 
-The demo, agent starter and Recovery Lab run offline. Gate support depends on the version you install.
+**Would your CI catch a duplicate payment before you ship?** Connect your agent’s decision logic to ARB’s synthetic tools, run the same failures against each build and save the evidence for independent review.
+
+In the [reimbursement walkthrough](https://github.com/ankitgoelcmu/agent-recovery-bench#catch-a-failure-in-ci), a one-line change passes **both starter cases**. When two workers race to pay the same claim, the full suite catches duplicate payments in **2 of 30 cases** and exits with code 1. Restore the conditional write and all 30 pass.
 
 <details>
-<summary>Compare rc4, rc5 and experimental features</summary>
+<summary>See which checks you can run today, which block a release and which version you need</summary>
 
 | Where | What you can verify |
 |---|---|
-| PyPI rc4 | Try the demo, test your agent and run Recovery Lab. The rc4 gate checks rc3 simulator reports only. |
+| PyPI rc4 | Run your agent against 30 reimbursement cases and verify the saved report offline. Use strict mode to fail CI. The rc4 gate checks rc3 simulator reports only. |
 | rc5 CLI and [GitHub Action](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ACTION.md) | Require simulator, retained AGENT, Lab reimbursement, checkout and rollback cases. Missing or incomplete evidence blocks release. |
 | rc5 experimental [scorecard](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/arb_recovery_lab/PRS.md) | Review critical business effects, trial sufficiency and paired controls. Verify a saved receipt against an independent plan and build ID. |
 | [Source examples](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/RELEASE_REVIEW.md) | Compare builds using a supplied interval, replay synthetic incidents and inspect local telemetry. |
