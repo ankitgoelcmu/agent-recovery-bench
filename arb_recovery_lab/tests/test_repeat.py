@@ -105,3 +105,74 @@ class RepeatedRuns(unittest.TestCase):
     def test_bad_schedule(self):
         self.assertEqual(self.start("--adapter", "reference", "--seeds", 11, 11)[0], 2)
         self.assertFalse(self.out.exists())
+
+    def test_replay_rejects_unverified_calls_and_links(self):
+        from arb_recovery_lab import prs
+
+        self.assertEqual(self.start("--adapter", "reference")[0], 0)
+        plan = prs.read(self.out / "plan.json")
+        trial = self.out / "000000.json"
+        original = trial.read_bytes()
+
+        def rejected():
+            self.assertEqual(self.cli("replay", self.out), (2, ""))
+            self.assertTrue(prs.evaluate(self.out, plan)["errors"])
+
+        row = json.loads(original)
+        row["calls"][0]["extra"] = "unexpected"
+        trial.write_text(json.dumps(row))
+        rejected()
+        external = self.root / "external.json"
+        external.write_bytes(original)
+        trial.unlink()
+        trial.symlink_to(external)
+        rejected()
+        trial.unlink()
+        trial.write_bytes(original)
+        path = self.out / "plan.json"
+        external.write_bytes(path.read_bytes())
+        path.unlink()
+        path.symlink_to(external)
+        rejected()
+
+    def test_replay_rejects_malformed_plan_even_with_matching_trials(self):
+        from arb_recovery_lab import paired_suite, prs
+
+        self.assertEqual(self.start("--adapter", "reference")[0], 0)
+        path = self.out / "plan.json"
+        original = prs.read(path)
+        for change in ({"extra": True}, {"adapter": " "}, {"adapter_digest": "a" * 64}):
+            with self.subTest(change=change):
+                plan = dict(original, **change)
+                path.write_text(json.dumps(plan))
+                for trial in self.out.glob("0*.json"):
+                    row = prs.read(trial)
+                    row["trial"]["plan"] = paired_suite.digest(plan)
+                    trial.write_text(json.dumps(row))
+                self.assertEqual(self.cli("replay", self.out), (2, ""))
+                with self.assertRaises(ValueError):
+                    prs.evaluate(self.out, plan)
+
+    def test_noncanonical_reply_with_same_decoded_action(self):
+        from arb_recovery_lab import prs
+
+        self.assertEqual(self.start("--adapter", "reference")[0], 0)
+        trial = self.out / "000000.json"
+        row = prs.read(trial)
+        call = next(c for c in row["calls"] if c["stdout"].endswith("="))
+        encoded = call["stdout"]
+        alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+        pos = len(encoded.rstrip("=")) - 1
+        # Set an unused padding bit. The decoded action is unchanged.
+        alternate = alphabet[alphabet.index(encoded[pos]) + 1]
+        call["stdout"] = encoded[:pos] + alternate + encoded[pos + 1:]
+        self.assertEqual(repeat.base64.b64decode(encoded), repeat.base64.b64decode(call["stdout"]))
+        trial.write_text(json.dumps(row))
+        self.assertEqual(self.cli("replay", self.out), (2, ""))
+        self.assertTrue(prs.evaluate(self.out, prs.read(self.out / "plan.json"))["errors"])
+
+    def test_reserved_script_filename_rejected_before_execution(self):
+        adapter = self.root / "reference"
+        adapter.write_text("raise AssertionError")
+        self.assertEqual(self.start("--adapter", adapter, "--model-digest", "a" * 64)[0], 2)
+        self.assertFalse(self.out.exists())
