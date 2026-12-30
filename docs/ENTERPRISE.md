@@ -34,7 +34,7 @@ Start with a release decision your team owns. For example, can a worker resume a
 3. **After the run**, retain raw evidence privately. Treat prompts, responses, tool arguments, identifiers and CI logs as sensitive. Restrict artifact access and set deletion and retention rules in your own CI and storage. Review even derived summaries before sharing.
 4. **During review**, verify the evidence independently. A digest detects changes relative to a trusted copy. It does not authenticate a publisher. Keep signing credentials and production secrets out of adapter jobs.
 
-Use a disposable least-privilege runner. The [Linux isolation example](../examples/ISOLATION.md) covers a single stateless decision. It does not sandbox arbitrary workflows. Review external dependencies and optional integrations separately. ARB supplies evidence for review and makes no compliance certification.
+Use a disposable least-privilege runner. The [Linux isolation example](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/ISOLATION.md) covers a single stateless decision. It does not sandbox arbitrary workflows. Review external dependencies and optional integrations separately. ARB supplies evidence for review and makes no compliance certification.
 
 ## Pilot checklist
 
