@@ -4,9 +4,15 @@ This optional example compares Inspect's scripted mock model with ARB's
 direct MCP runner. All payments are synthetic. No provider key, API call
 or external service is required for the smoke test.
 
-Tested suite revision: `80938d650240150945847c6720ddf5c471f8c53d`.
-Use a checkout at this revision with the example applied. Run from the
-repository root. Install dependencies in an isolated environment:
+The [merged adapter](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/571364e721974ab568c32d63b9db1911139a71d4/examples/inspect_arb) is included on `main`. For a reproducible run, start in a fresh clone and check out the revision that introduced the example.
+
+```sh
+git clone https://github.com/ankitgoelcmu/agent-recovery-bench.git
+cd agent-recovery-bench
+git checkout --detach 571364e721974ab568c32d63b9db1911139a71d4
+```
+
+Run the remaining commands from the repository root. Install dependencies in an isolated environment:
 
 ```sh
 uv venv --python 3.12 .venv-inspect
@@ -52,7 +58,7 @@ zero and distinguished from failures in the score metadata.
 ## Registration status
 
 The adjacent YAML is a draft only. After Stage 2 and maintainer review,
-replace the source pin with the merged revision containing this task,
-check the current Inspect Evals register schema and supply any required
+verify the pinned revision against the current Inspect Evals register
+schema and supply any required
 publication metadata. Track an external submission and an accepted public
 listing separately. Neither has happened as part of this example.
