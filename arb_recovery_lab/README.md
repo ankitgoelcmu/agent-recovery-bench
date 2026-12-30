@@ -441,7 +441,13 @@ The 16 core cases miss the same four. Add `stale`, `competing-worker` and `delay
 
 **Next milestone** · Have a second reviewer reproduce a blocked build and its repair under the same requirements. The full five-model replay and repeat use by an independent organization remain open.
 
-**Delivery order for maintainers** · Finish [result corrections #96](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/96), verify the [release contract #208](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/208), check [paired comparisons #154](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/154) against saved evidence and test the [next installable release #209](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/209). In parallel, [pilot teams #80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80) can use the same plan to block a regression, verify the fix and repeat the check on a later change.
+**Delivery order**
+
+1. Finish [result corrections #96](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/96) so teams know when to challenge a grade or rerun a case.
+2. Connect the [scorecard #150](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150) and [paired comparison #154](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/154) to the same verified evidence. A favorable comparison cannot override a required failure.
+3. Check the [release contract #208](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/208) against known outcomes. A repair must pass the same requirements that blocked the unsafe build.
+4. Ship a [pinned distribution #209](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/209) with the scorecard, verification tools and conformance suite. Recruit pilot teams during packaging.
+5. Measure [independent CI adoption #80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80) on that release. Aim for a first verified gate result in under 30 minutes from a clean install. Then reproduce a block, a fix and a pass under the same plan, and repeat on a later change.
 
 [What to pick next](../README.md#what-to-pick-next) lists priorities across the four stages. Start with the [offline walkthrough](PRS.md#try-a-block-and-a-repair) or the [CI pilot](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/CI_PILOT.md). Coordinate [unanswered checks #47](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/47) with the current contributor.
 
