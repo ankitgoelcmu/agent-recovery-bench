@@ -140,7 +140,7 @@ Any other field, value or repeated key is refused, and the message repeats neith
 
 ## Optional AgentProbe
 
-What if the status check times out too? [This suite](../examples/test_status_timeout.py) withholds the first refund reply, then uses [AgentProbe](https://github.com/chhayankjain/agentprobe-toolkit) to time out every status check. It needs Python 3.12 and runs offline after setup, with no API keys. The core checks do not run it.
+What if the status check times out too? [This suite](../examples/test_status_timeout.py) withholds the first refund reply, then uses [AgentProbe](https://github.com/chhayankjain/agentprobe-toolkit) to time out every status check. It needs Python 3.12 and runs offline after setup, with no API keys. CI runs it in its own job, separate from the core checks.
 
 ~~~sh
 uv pip install --python .venv/bin/python -r requirements/requirements-agentprobe.txt
