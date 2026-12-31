@@ -70,9 +70,9 @@ def parser():
     caps = sub.add_parser('capabilities', help='Identify the local build and supported gate reports')
     caps.add_argument('--json', action='store_true', required=True, help='Write machine-readable JSON')
     demo = sub.add_parser('demo', help='Compare retry and inspection after a hidden refund')
-    from . import gate
+    from . import badge, gate
     from arb_recovery_lab.examples import agent_pair
-    for name, module in [('gate', gate), ('agent', agent_pair)]:
+    for name, module in [('gate', gate), ('badge', badge), ('agent', agent_pair)]:
         command = sub.add_parser(name, help=module.__doc__, description=module.__doc__)
         module.configure(command)
         command.set_defaults(handle=module.execute, command_parser=command)

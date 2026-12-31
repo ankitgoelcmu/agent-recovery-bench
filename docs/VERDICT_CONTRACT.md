@@ -60,10 +60,47 @@ Parse the complete JSON object and check both values before making a release dec
 
 The contract is additive only when the version is intentionally updated. Consumers should pin the CLI/report versions recorded in the fixture manifest and review a contract change before upgrading.
 
+## Publish a local verdict badge
+
+`arb badge` reads the team's independent plan and the original report through
+the same verifier as `arb gate`. It writes a self-contained SVG to standard
+output or to a new file with `--out`. It returns the gate status, including
+exit 1 for a verified failure and exit 2 for invalid evidence. Missing files,
+damaged reports and a JSON object that merely says `pass` produce an invalid
+badge. Missing command arguments are rejected before rendering.
+
+For example, review a synthetic refund run from a checkout of the revision
+under review. Use fresh output paths for each review.
+
+```sh
+arb plan --seed 42 --workflow refund --suite combined --out plan.json
+arb run --seed 42 --workflow refund --suite combined --policy reference --out report.json
+arb badge --plan plan.json report.json --revision "$(git rev-parse HEAD)" \
+  --evidence report.json --out verdict.svg
+```
+
+Keep the plan, report and badge together at an immutable revision. In the
+review notes, embed `verdict.svg` with the actual verdict as alt text, such
+as `ARB pass` for this example. Wrap the image in a link to `report.json`.
+Link to `plan.json` beside it and record the full commit ID under review.
+
+`--revision` and `--evidence` are optional publisher-supplied notes in the
+SVG description. The CLI escapes them as text and never follows the link or
+verifies that the revision produced the report. With the same verdict and
+notes the UTF-8 bytes are identical. The badge contains a visible label and
+a distinct symbol for each state. It needs no external assets or services.
+
+The Python renderer `recovery_bench.badge.render_badge` also supports
+`inconclusive` for callers with an independently verified inconclusive result.
+Only set `verified=True` after verification. Unknown and unverified inputs
+render as `invalid`. Gate contract v1 has no inconclusive status, so
+`arb badge` never infers it from missing evidence. Keep using the gate's JSON
+and exit status for release decisions.
+
 ## Verify locally
 
 From the repository root, run:
 
 ```sh
-python -m unittest tests.test_verdict_contract
+python -m unittest tests.test_verdict_contract tests.test_badge
 ```

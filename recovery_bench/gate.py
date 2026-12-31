@@ -76,19 +76,24 @@ def main():
     return execute(parser.parse_args(), parser)
 
 
-def execute(args, parser):
+def evaluate(plan_path, report_path):
+    """Read local inputs and return the gate's exit status and JSON result together."""
     try:
-        report = read(args.report)
+        report = read(report_path)
         try:
-            plan = read(args.plan)
+            plan = read(plan_path)
         except (OSError, ValueError, RecursionError):
             # A bad plan must not hide the policy of a verified report.
             plan = None
-        code, result = check(plan, report)
+        return check(plan, report)
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError,
             OverflowError, RecursionError):
         # Input errors can contain untrusted file paths or raw tool payloads.
-        code, result = invalid('unreadable input or unverified report')
+        return invalid('unreadable input or unverified report')
+
+
+def execute(args, parser):
+    code, result = evaluate(args.plan, args.report)
     print(json.dumps(result))
     return code
 
