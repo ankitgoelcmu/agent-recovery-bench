@@ -5,8 +5,8 @@ title: "Agent Recovery Bench"
 authors:
   - family-names: "Goel"
     given-names: "Ankit"
-version: "1.0.0rc4"
-date-released: "2026-12-29"
+version: "1.0.0rc5"
+date-released: "2026-12-30"
 license: Apache-2.0
-url: "https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc4"
+url: "https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc5"
 repository-code: "https://github.com/ankitgoelcmu/agent-recovery-bench"
