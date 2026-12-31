@@ -181,7 +181,7 @@ def execute(args):
         if args.check:
             from . import doctor
             return doctor.execute(args)
-        require(not (args.output_dir or args.adapter or args.import_adapter), 'these options need --check')
+        require(not (args.strict or args.output_dir or args.adapter or args.import_adapter), 'these options need --check')
     if (cmd in ('providers','doctor','models','resume','replay')
         or cmd=='run' and (args.provider is not None or args.config or args.model is not None
             or args.endpoint or args.source or args.run or args.dry_run or args.allow_live
