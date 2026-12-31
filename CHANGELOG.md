@@ -2,11 +2,12 @@
 
 ## Unreleased
 
-- `arb doctor --check` [checks a setup offline](SUPPORT.md#check-the-setup-before-the-first-run) before an agent runs and names one fix for each problem ([#237](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/237)). It does not run an adapter unless asked.
+- [Nitjsefnie](https://github.com/Nitjsefnie) added [offline setup checks](SUPPORT.md#check-the-setup-before-the-first-run) with `arb doctor --check` ([#251](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/251)). Advisories exit 0 by default. Add `--strict` to exit 1 on advice alone. Broken checks always exit 2.
 - [Mehul-bisht-0](https://github.com/Mehul-bisht-0) added an optional [Inspect AI adapter](examples/inspect_arb/README.md) for the retained handoff pair ([#137](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/137)). The offline smoke test compares decisions, payments and verdicts with the direct runner and checks incomplete replies.
-- `arb agent --adapter my_agent.py --check` [checks the interface of an adapter](arb_recovery_lab/MCP.md#check-the-interface-before-the-first-run) with one synthetic view before a run ([#241](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/241)). It grades nothing.
+- [Nitjsefnie](https://github.com/Nitjsefnie) added an [adapter interface check](arb_recovery_lab/MCP.md#check-the-interface-before-the-first-run) with `arb agent --adapter my_agent.py --check` ([#252](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/252)). It uses one synthetic view and issues no grade.
 - [Hamzaa6296](https://github.com/Hamzaa6296) added a [cancellation report](examples/cancellation_effects.py) that shows extra stock releases and vouchers after retries ([#168](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/168)). It validates the evidence before printing totals.
-- `arb report --format markdown` and `--format html` write [a verified release decision for a ticket or as an offline page](arb_recovery_lab/PRS.md#put-the-decision-in-a-ticket-or-on-a-page): blockers beside evidence gaps, coverage, digests and the changes from a comparable baseline ([#242](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/242), [#243](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/243)).
+- [Nitjsefnie](https://github.com/Nitjsefnie) added [Markdown and HTML release summaries](arb_recovery_lab/PRS.md#put-the-decision-in-a-ticket-or-on-a-page) with `arb report --format markdown` and `--format html` ([#250](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/250)).
+- [SuNeK9](https://github.com/SuNeK9) added [offline SVG verdict badges](docs/VERDICT_CONTRACT.md#publish-a-local-verdict-badge) with `arb badge` ([#249](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/249)).
 
 ## 1.0.0rc5 — 2026-12-30
 
