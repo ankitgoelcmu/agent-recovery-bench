@@ -78,6 +78,39 @@ class ToolsCheck(unittest.TestCase):
     def statuses(self, evidence):
         return {row["check"]: row["status"] for row in evidence["checks"]}
 
+    def projected_ledger(self, projection, change="good"):
+        # Hide keys only in the independent listing. The tool still deduplicates by key.
+        return self.tool(f"""
+def effects(order):
+    good = [{projection} for ref, row in rows if ref == order]
+    return {change} if good and order.endswith("T01") else good
+def refund(key, order, cents):
+    if any(row["key"] == key for ref, row in rows if ref == order):
+        return "repeat"
+    add(key, order, cents)
+    return "done"
+""")
+
+    def test_optional_refund_keys_preserve_evidence(self):
+        for projection in ('{k: v for k, v in row.items() if k != "key"}', 'dict(row, key=None)'):
+            with self.subTest(projection=projection):
+                code, printed, evidence = self.projected_ledger(projection)
+                self.assertEqual(code, 0, printed)
+                self.assertEqual(len(evidence["orders"]), len(tools_check.PLAN))
+                self.assertEqual(evidence["actual_refunds"], 9)
+                self.assertEqual(evidence["key_comparison"], "keys not compared")
+                self.assertEqual(evidence["orders_without_keys"], evidence["orders"])
+                self.assertIn("keys not compared", printed)
+
+    def test_missing_keys_do_not_hide_bad_counts_amounts_or_visible_mismatches(self):
+        for change in ("good + [dict(good[0], id=999)]", "[dict(good[0], cents=1)]",
+                       "[dict(good[0], key='different')]"):
+            with self.subTest(change=change):
+                code, printed, evidence = self.projected_ledger("dict(row, key=None)", change)
+                self.assertEqual(code, 1, printed)
+                self.assertEqual(self.statuses(evidence)["T01"], "risk")
+                self.assertEqual(len(evidence["orders"]), len(tools_check.PLAN))
+
     def test_a_race_is_found_only_when_two_calls_overlap(self):
         code, printed, evidence = self.check(EXAMPLES / "refund_tool_racing.py", "--yes")
         self.assertEqual(code, 1, printed)
