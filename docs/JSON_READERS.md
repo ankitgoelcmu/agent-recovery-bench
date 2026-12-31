@@ -5,9 +5,9 @@ Run `arb capabilities --json` on the executable that will run the job. The
 Check `readers` and `gate_contract` before selecting a plan. Record the build
 origin and code digest with the job. A source checkout and a wheel can both
 report `1.0.0rc5`. The [offline rc5 example](../examples/offline_rc5.py) and
-[rc5 walkthrough](GATE_LAB.md) exercise the released CLI. The scorecard,
-review and manifest examples below refer to the source tree. Check out the
-same revision when reproducing them.
+[rc5 walkthrough](GATE_LAB.md) exercise the released CLI. The wheel also
+includes experimental review modules. Use a matching source checkout to run
+the example scripts and inspect the linked tests.
 
 ## Plan and report pairs
 
@@ -35,7 +35,11 @@ include `required`, `missing` and `failed`. The simulator adds `policy`.
 Invalid input (2) can return just `verdict` and `reason` or a simulator
 summary listing missing cases. Never interpret missing evidence as a pass.
 
-## Source-only review tools
+## Experimental review readers in the 1.0.0rc5 wheel
+
+The published wheel installs the five modules below under `arb_recovery_lab`.
+Import them directly to read these artifacts. The links to synthetic tests
+point to the source tree and show how to exercise the readers.
 
 - **Paired manifest.** [paired_suite.verify](../arb_recovery_lab/paired_suite.py)
   reconstructs the [synthetic roster](../arb_recovery_lab/tests/test_prs.py).
@@ -59,6 +63,12 @@ summary listing missing cases. Never interpret missing evidence as a pass.
   [Integrated review](../arb_recovery_lab/decision.py) pairs policy /2 with
   `arb-prs-review/2`. [Receipt tests](../arb_recovery_lab/tests/test_release_review.py)
   show how a changed pin or mismatched evidence invalidates verification.
+
+## Examples that require a source checkout
+
+The wheel omits both scripts below. Run them from the matching repository
+revision and see the linked tests under `tests/` for sample inputs.
+
 - **Policy example.** [scorecard_policy.decide](../examples/scorecard_policy.py)
   consumes a separate [synthetic fixture](../tests/test_scorecard_policy.py).
   Pair `arb-example-policy/1` with `verified-fixture/1` carrying build, plan,
