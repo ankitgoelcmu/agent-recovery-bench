@@ -139,6 +139,8 @@ def adapter(path, trusted):
 
 def configure(parser):
     parser.add_argument('--check', action='store_true', help='Check this setup offline and name a fix for each problem')
+    parser.add_argument('--strict', action='store_true',
+                        help='With --check, exit 1 for advisories alone (default 0). Broken checks always exit 2.')
     parser.add_argument('--output-dir', type=Path, metavar='DIR',
                         help='Existing folder for reports, with --check (default: the current one)')
     parser.add_argument('--adapter', type=Path, metavar='FILE',
@@ -148,7 +150,7 @@ def configure(parser):
 
 
 def execute(args):
-    """0 for a healthy setup, 1 with advice only and 2 with a broken check."""
+    """Broken checks exit 2. Only strict mode treats advice alone as exit 1."""
     if args.import_adapter and not args.adapter:
         raise ValueError('--import-adapter needs --adapter FILE')
     checks = [('python', python), ('package', package), ('langgraph', langgraph), ('conformance', conformance),
@@ -162,4 +164,6 @@ def execute(args):
         print(f'{name:<12}{status}', flush=True)
         if fix:
             print(f'  fix: {fix}', flush=True)
-    return 2 if 'broken' in seen else 1 if 'advisory' in seen else 0
+    if 'broken' in seen:
+        return 2
+    return 1 if args.strict and 'advisory' in seen else 0
