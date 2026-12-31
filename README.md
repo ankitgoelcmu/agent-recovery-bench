@@ -263,6 +263,6 @@ Passing these synthetic cases cannot establish production safety or predict fail
 
 ## Cite ARB
 
-Cite the version you used. [BibTeX](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/CITATION.bib) · [Citation guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GUIDE.md#cite-arb) · [Apache 2.0 license](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/LICENSE)
+Cite the version you used. For [1.0.0rc5](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc5), use the [citation metadata](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/CITATION.cff) or the first entry in [BibTeX](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/CITATION.bib) · [Citation guide](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GUIDE.md#cite-arb) · [Apache 2.0 license](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/LICENSE)
 
 Copyright 2026 Ankit Goel.
