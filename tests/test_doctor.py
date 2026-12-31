@@ -76,7 +76,7 @@ class Doctor(unittest.TestCase):
 
     def test_installation(self):
         self.install()
-        self.assertEqual(self.check(), HEALTHY)
+        self.assertEqual(self.check('--strict'), HEALTHY)
         self.assertEqual(self.check(), HEALTHY)
 
         broken = HEALTHY.replace('package     ok', f'package     broken\n  fix: {doctor.REINSTALL}')
@@ -124,14 +124,20 @@ class Doctor(unittest.TestCase):
     def test_optional_packages(self):
         self.install()
         old = self.add('langgraph', '1.3.6')
-        self.assertIn('langgraph   advisory\n  fix: ', self.check(expected=1))
+        advice = self.check()
+        self.assertIn('langgraph   advisory\n  fix: ', advice)
+        self.assertEqual(self.check('--strict', expected=1), advice)
         self.add('langgraph-checkpoint-sqlite', '3.2.0')
         self.assertIn('langgraph   ok\n', self.check())
         shutil.rmtree(old)
         self.add('langgraph', '1.2.0')
-        self.assertIn('langgraph   advisory\n  fix: ', self.check(expected=1))
+        advice = self.check()
+        self.assertIn('langgraph   advisory\n  fix: ', advice)
+        self.assertEqual(self.check('--strict', expected=1), advice)
         # A broken check outranks advice.
-        self.assertIn('advisory', self.check('--output-dir', self.cwd / 'missing', expected=2))
+        broken = self.check('--output-dir', self.cwd / 'missing', expected=2)
+        self.assertIn('advisory', broken)
+        self.assertEqual(self.check('--strict', '--output-dir', self.cwd / 'missing', expected=2), broken)
 
     def test_output_folder(self):
         for place in (self.root / 'missing', Path(__file__)):
@@ -183,7 +189,7 @@ class Doctor(unittest.TestCase):
         self.assertEqual(set(doctor.pins()), set(doctor.OPTIONAL))
         with patch('sys.version_info', (3, 11, 9)):
             self.assertEqual(doctor.python()[0], 'broken')
-        for args in (['--adapter', 'agent.py'], ['--output-dir', '.'], ['--check', '--import-adapter']):
+        for args in (['--strict'], ['--adapter', 'agent.py'], ['--output-dir', '.'], ['--check', '--import-adapter']):
             p = subprocess.run([sys.executable, '-B', '-m', 'recovery_bench', 'doctor', *args], cwd=ROOT,
                                text=True, capture_output=True, timeout=60)
             self.assertEqual((p.returncode, p.stdout), (2, ''))
