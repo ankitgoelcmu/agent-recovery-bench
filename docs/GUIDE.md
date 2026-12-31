@@ -2,7 +2,7 @@
 
 **Can your AI agent safely resume interrupted work?** Agent Recovery Bench (ARB) tests how agents handle lost tool replies and interrupted sessions. Compare what the agent saw, which tools it called and what actually changed in the ledger.
 
-[Try the refund demo](#try-the-refund-demo) · [Test your own agent](../arb_recovery_lab/MCP.md#test-your-own-agent) · [Test a policy](#test-your-policy) · [Run a release check](#require-specific-cases-before-release) · [Choose a suite](#choose-a-suite) · [Reference](#documentation)
+[Try the refund demo](#try-the-refund-demo) · [Test your own agent](../arb_recovery_lab/MCP.md#test-your-own-agent) · [Test a policy](#test-your-policy) · [Run a release check](#require-specific-cases-before-release) · [Choose a suite](#choose-a-suite) · [JSON readers](JSON_READERS.md) · [Reference](#documentation)
 
 ## When would I use ARB?
 
