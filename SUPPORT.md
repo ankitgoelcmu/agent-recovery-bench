@@ -28,7 +28,15 @@ This runs offline and contacts no service. It is newer than rc5, so from a check
 
 `--import-adapter` runs the top level of the file in a separate `python -I` process and stops it after ten seconds. That process is no sandbox. Use it only for code you trust.
 
-Exit 0 means a healthy setup, 1 advice only and 2 at least one broken check. These are diagnostics. They say nothing about whether a build or an adapter is safe to release. Only `arb gate` with a reviewed plan does.
+By default, `arb doctor --check` prints advisories and exits 0 so CI can continue. Use `arb doctor --check --strict` to fail a job on advisories. Both modes print the same findings.
+
+| Setup | Default exit | Strict exit |
+|---|---|---|
+| Healthy, including absent optional packages | 0 | 0 |
+| Advisories only | 0 | 1 |
+| Any broken check, even alongside advice | 2 | 2 |
+
+These are diagnostics. They say nothing about whether a build or an adapter is safe to release. Only `arb gate` with a reviewed plan does.
 
 ## Recheck the decision
 
