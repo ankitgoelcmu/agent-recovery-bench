@@ -381,22 +381,28 @@ Tried the demo? A useful report describes the policy you tested, what you expect
 
 ## Cite ARB
 
-Cite [rc5](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc5) for this walkthrough. For the [rc4 package](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc4), use the [rc4 BibTeX entry](../CITATION.bib). For an unreleased checkout, add the commit SHA. Cite the frozen simulator separately when reporting rc3 scores.
+Cite the release you ran. For this walkthrough use [rc5](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc5). For work on an unreleased checkout, give the full commit SHA and link to that revision. Cite the frozen rc3 simulator separately when reporting rc3 scores.
 
-Goel, A. (2026). *Agent Recovery Bench* (Version 1.0.0rc3) [Computer software]. [GitHub release](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc3).
+Goel, A. (2026). *Agent Recovery Bench* (Version 1.0.0rc5) [Computer software]. [GitHub release](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc5).
 
-[Download BibTeX](https://raw.githubusercontent.com/ankitgoelcmu/agent-recovery-bench/v1.0.0rc3/CITATION.bib) · [Citation metadata](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/CITATION.cff)
+[Versioned BibTeX entries](../CITATION.bib) · [Citation metadata](../CITATION.cff)
 
 ~~~bibtex
-@misc{goel_agent_recovery_bench_rc3,
+@misc{goel_agent_recovery_bench_rc5,
   author = {Goel, Ankit},
   title = {{Agent Recovery Bench}},
   year = {2026},
-  version = {1.0.0rc3},
+  version = {1.0.0rc5},
   howpublished = {Computer software, GitHub},
-  url = {https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc3}
+  url = {https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc5}
 }
 ~~~
+
+The `v1.0.0rc5` tag contains a `CITATION.cff` that still identifies rc4. Use the corrected metadata linked above for rc5. When archiving the original tag, set the deposit version to `1.0.0rc5` manually and verify it on the published DOI page.
+
+For [rc4](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc4) or [rc3](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc3), select the matching entry in `CITATION.bib`. Keep the [rc3 citation metadata](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/CITATION.cff) with reproductions of that release.
+
+Before releasing, run `python -m unittest tests.test_citation` from the repository root to check the version, release date and citation links.
 
 For the recorded Hugging Face examples or runs using 1.0.0rc2, cite the [rc2 archive](https://doi.org/10.5281/zenodo.25587041). The [Zenodo project DOI](https://doi.org/10.5281/zenodo.25587040) identifies the collection.
 

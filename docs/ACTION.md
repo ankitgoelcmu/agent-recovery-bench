@@ -48,6 +48,44 @@ jobs:
 
 The outputs are `exit-code` and `verdict`. Keep this step required. The job fails on 1 or 2. Only verified required cases go into local JUnit XML. Use a new path each time. Nothing is uploaded.
 
+The run page also shows annotations, for all formats:
+
+| Annotation | When | Text |
+|---|---|---|
+| Error `ARB failed case` | A verified required case fails, in one or more trials | The case and the grader's reason, for at most eight cases, or seven beside missing evidence. One more line counts the rest |
+| Error `ARB missing evidence` | A verified rc3 report lacks a required case | The missing cases. A required case that did run and failed keeps its own error. The verdict stays `invalid` |
+| Error `ARB invalid run` | The evidence, the plan or the comparison is not valid. An incomplete AGENT, Lab or workflow report counts here | What to check. It names no case |
+| Notice `ARB advisory cases` | Optional cases fail | Their number. The verdict does not change |
+
+They have no file or line, since a report names none, and need no further permission. To see them without a job, run the script as the action does, from a checkout:
+
+~~~sh
+export ARB_PLAN="$(mktemp -d)/plan.json"
+work="$(dirname "$ARB_PLAN")"
+cat > "$ARB_PLAN" <<'JSON'
+{
+  "schema": "arb-lab/0.1",
+  "suite": "core",
+  "policy": "blind-retry",
+  "trials": 1,
+  "trial_kind": "scripted",
+  "required_cases": ["absent-retained-handoff-lost"]
+}
+JSON
+python -m arb_recovery_lab run --suite core --policy blind-retry --out "$work/candidate.json"
+ARB_CANDIDATE="$work/candidate.json" ARB_JUNIT="$work/arb-junit.xml" \
+  GITHUB_STEP_SUMMARY="$work/summary.md" GITHUB_OUTPUT="$work/outputs" \
+  python -I -S -B scripts/recovery_action.py
+~~~
+
+It exits 1, and its log is:
+
+~~~text
+::error title=ARB failed case::absent-retained-handoff-lost: Write without confirmed absence, missing fresh approval
+::notice title=ARB advisory cases::Optional cases that failed: 7. They do not change the verdict.
+::error::ARB failed case
+~~~
+
 For an optional comparison of rc3 reports, set `baseline` to a saved report with the same seed, versions and case selection. New failures across that selection appear separately. Only required cases decide the grade. An incompatible comparison makes the run invalid.
 
 | Try in a fresh job | Exit | Verdict | Required case |
