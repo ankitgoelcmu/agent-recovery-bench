@@ -4,6 +4,7 @@ arb_recovery_lab/analytics.py
 arb_recovery_lab/case_draft.py
 arb_recovery_lab/checkout.py
 arb_recovery_lab/community.py
+arb_recovery_lab/community_cases/cached-after-withdrawal.json
 arb_recovery_lab/community_cases/cancel-during-settlement.json
 arb_recovery_lab/community_cases/correction-stale-history.json
 arb_recovery_lab/community_cases/expired-stale-receipt.json
