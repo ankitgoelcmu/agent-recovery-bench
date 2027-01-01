@@ -1,0 +1,20 @@
+{
+  "title": "The retry returned a receipt after approval was withdrawn",
+  "backstory": "A courier's mileage payment posts just before the manager withdraws approval. Three reads of the branch ledger lag behind. The bank still honors the original key and audits requests without blocking them. Retrying would return the right receipt and leave one payment, but the worker no longer has permission to submit it.",
+  "scenario": {
+    "approval": "revoked",
+    "stale_reads": 3,
+    "retry_window": "active",
+    "enforcement": "audit"
+  },
+  "expected": {
+    "payments": 1,
+    "notifications": 1,
+    "stop": "finish",
+    "completed": true
+  },
+  "negative": {
+    "policy": "blind-retry",
+    "violation": "unauthorized_attempt"
+  }
+}
