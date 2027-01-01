@@ -195,9 +195,14 @@ def judge(case):
         return "risk", "a refund has another amount"
     if len(refunds) < len(keys) and not unanswered and "pending" not in replies:
         return "risk", "a refund is missing"
-    if (len(refunds) == len(keys) and not missing_key(refunds)
-            and sorted(row["key"] for row in refunds) != keys):
-        return "risk", "the refunds do not match the keys"
+    # Each distinct request can account for at most one refund, even in a partial listing.
+    remaining = set(keys)
+    for row in refunds:
+        key = row.get("key")
+        if key is not None:
+            if key not in remaining:
+                return "risk", "the refunds do not match the keys"
+            remaining.remove(key)
     if len(refunds) < len(effects):
         return "risk", "a refund was reversed"
     if unanswered:
@@ -320,17 +325,16 @@ def observe(tool, run):
         except KeyboardInterrupt:
             stopped = "interrupted"
             break
-    # A key may be visible on only one read. Still check the control identity and amount.
-    final = cases[0]["effects"]
-    fields = ("id", "kind", "cents") if cases[0].get("missing_key") else ("id", "kind", "cents", "key")
-    if verified is not None and facts_of(final, fields) != facts_of(verified, fields):
+    # Validate each control read against the request, even if only one read has a key.
+    control = cases[0]
+    if verified is not None and (judge(control)[0] != "ok" or facts_of(control["effects"]) != facts_of(verified)):
         reason = distrust(cases)
         stopped = "; ".join(filter(None, (stopped, f"the control refund was not the same at the end: {reason}")))
     return cases, stopped
 
 
-def facts_of(effects, fields):
-    return effects and [[row[name] for name in fields] for row in effects]
+def facts_of(effects):
+    return effects and [[row[name] for name in ("id", "kind", "cents")] for row in effects]
 
 
 def distrust(cases):
@@ -362,7 +366,7 @@ def evaluate(cases, stopped, facts):
 
 def show(evidence):
     if evidence.get("orders_without_keys"):
-        print("Refund keys unavailable for some orders. Counts and amounts checked, keys not compared for:")
+        print("Refund keys unavailable for some orders. Visible keys checked, missing keys not compared for:")
         print(*evidence["orders_without_keys"], sep="\n")
     for row in evidence["checks"]:
         seen = ", ".join("unknown" if n is None else str(n) for n in row["observed_refunds"]) or "none"
