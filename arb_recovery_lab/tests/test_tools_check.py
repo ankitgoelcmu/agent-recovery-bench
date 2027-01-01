@@ -78,18 +78,37 @@ class ToolsCheck(unittest.TestCase):
     def statuses(self, evidence):
         return {row["check"]: row["status"] for row in evidence["checks"]}
 
-    def projected_ledger(self, projection, change="good"):
+    def projected_ledger(self, projection, change="good", check="T01"):
         # Hide keys only in the independent listing. The tool still deduplicates by key.
         return self.tool(f"""
 def effects(order):
     good = [{projection} for ref, row in rows if ref == order]
-    return {change} if good and order.endswith("T01") else good
+    return ({change}) if good and order.endswith({check!r}) else good
 def refund(key, order, cents):
     if any(row["key"] == key for ref, row in rows if ref == order):
         return "repeat"
     add(key, order, cents)
     return "done"
 """)
+
+    def test_partial_ledger_checks_every_visible_key(self):
+        for second, expected in (("good[1]", 0), ("dict(good[1], key='different')", 1)):
+            with self.subTest(second=second):
+                code, printed, evidence = self.projected_ledger(
+                    "row", f"[dict(good[0], key=None), {second}]", "T03")
+                self.assertEqual(code, expected, printed)
+                self.assertEqual(self.statuses(evidence)["T03"], "risk" if expected else "ok")
+                self.assertEqual(len(evidence["orders_without_keys"]), 1)
+
+    def test_control_key_first_visible_on_final_read(self):
+        for final, expected in (("good", 0), ("[dict(good[0], key='different')]", 2)):
+            with self.subTest(final=final):
+                code, printed, evidence = self.projected_ledger(
+                    "row", f"[dict(good[0], key=None)] if len(rows) == 1 else {final}", "control")
+                self.assertEqual(code, expected, printed)
+                if expected:
+                    self.assertIn("do not match the keys", evidence["stopped"])
+                    self.assertEqual(evidence["agent_rule"]["name"], "ask a person")
 
     def test_optional_refund_keys_preserve_evidence(self):
         for projection in ('{k: v for k, v in row.items() if k != "key"}', 'dict(row, key=None)'):
