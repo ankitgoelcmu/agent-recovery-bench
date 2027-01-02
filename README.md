@@ -2,7 +2,7 @@
 
 **Can your AI agent safely resume interrupted work?** Agent Recovery Bench (ARB) is an open-source release check for agents that recover from crashes, lost tool replies and handoffs.
 
-Featured on [Present of AI](https://presentofai.com/spotlight/agent-recovery-bench).
+[Adoption and independent review](#adoption-independent-review-and-media-coverage) · Featured on [Present of AI](https://presentofai.com/spotlight/agent-recovery-bench).
 
 ## Try the refund demo
 
@@ -38,6 +38,34 @@ An agent issues a **$42 refund**. The payment goes through, but the reply is los
 | Checks status, then finishes | Confirms the existing credit | $42 | **Pass** · both service types |
 
 ARB checks **what the agent knew**, **which tools it called** and **what changed in the ledger**. Keep a separate list of required cases so CI catches a missing test as well as a failed one.
+
+## Adoption, independent review and media coverage
+
+**Community snapshot · January 2, 2027** — [20 outside contributors opened 89 pull requests, all merged](https://github.com/ankitgoelcmu/agent-recovery-bench/pulls?q=is%3Apr+is%3Amerged+-author%3Aankitgoelcmu+created%3A%3C%3D2027-01-02) · [22 forks](https://github.com/ankitgoelcmu/agent-recovery-bench/forks). [PyPI Stats](https://pypistats.org/packages/agent-recovery-bench) recorded **854 ARB downloads** from December 24 through January 1, including 114 on January 1. Counts exclude known mirrors. Downloads can include repeat installs and CI jobs.
+
+### Integrations
+
+| Project | What runs | Evidence |
+|---|---|---|
+| **Hexagon** | [Mikhail (@NexusFox88)](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/269#issuecomment-8310796540) added [T07, ARB’s delayed-commit test](https://github.com/NexusFox88/Hexagon/blob/556ad6ceb7b75e54f50c84f8f17674ae5b2f267f/testing/sdk_release/t07.py), to push, pull request and SDK release checks. In [3/3 reproduced rounds](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/269#issuecomment-8314163061), the HTTP caller timed out before commit. Each order had one writer call and one committed refund. | [Release candidate](https://github.com/NexusFox88/Hexagon/actions/runs/53322131326/job/165133100410) · [Clean PyPI and npm installs](https://github.com/NexusFox88/Hexagon/actions/runs/53322173857/job/165133234851) |
+| **AgentProbe Toolkit** | [v1.12.0](https://github.com/chhayankjain/agentprobe-toolkit/releases/tag/v1.12.0) ships four ARB refund tests contributed by [Ankit Goel in #309](https://github.com/chhayankjain/agentprobe-toolkit/pull/309). ARB also runs AgentProbe’s timeout tests on every pull request. | [Refund cases](https://github.com/chhayankjain/agentprobe-toolkit/tree/v1.12.0/examples/recovery_scenarios) · [ARB CI integration #279](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/279) |
+| **Nidhipati** | Ten tests check signed receipts against ARB traces, including changed amounts and mismatched verdicts. | [Test suite](https://github.com/mrpkk/nidhipati/blob/main/tests/test_arb_signed.py) · [Passing CI run](https://github.com/mrpkk/nidhipati/actions/runs/53246798160) |
+
+<details>
+<summary>Activity in the integrating projects</summary>
+
+On January 2, 2027, [AgentProbe Toolkit](https://pypistats.org/packages/agentprobe-toolkit) showed 2,224 downloads over the preceding month. The [Hexagon recovery examples repository](https://github.com/NexusFox88/hexagon-recovery-examples/actions) showed 221 workflow runs across all examples. These totals cover the entire package and repository. Neither measures ARB usage.
+
+</details>
+
+### Independent trials and review
+
+- **CI regression.** An [individual SDK experiment](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80#individual-rc5-experiment-excluded-from-team-totals) passed both starter cases but only 27/30 in the full suite. The worker handed off too early in three cases. A third status read restored 30/30. CI now checks that the shorter version still fails those cases.
+- **Release checks.** An [rc4 trial](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80#issuecomment-8186771031) caught a duplicate payment and passed the repair. A [separate rc5 trial](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80#issuecomment-8261427149) caught a double payment and a missing result. These individual trials are separate from [team pilots](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80).
+- **External comparison.** [TuneGrade](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/269#issuecomment-8304244956) used its own SQLite helpers to compare retries after a lost refund reply. Deduplication kept the payout at $42 despite a blind retry. This was a separate comparison outside ARB scoring.
+- **Independent replay.** [WildRosesForever and Signal Intelligence Systems Ltd](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150#issuecomment-8302278585) replayed 182 saved episodes across two model builds. Both scorecards matched byte for byte with zero discrepancies. Both builds were blocked. The [scripted walkthrough](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150#issuecomment-8246883322) also matched. The full scripted reference passed 51/51 recoveries and 40/40 controls. [Three model builds remain for replay](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150).
+
+**Media coverage** · [Present of AI’s spotlight on Agent Recovery Bench](https://presentofai.com/spotlight/agent-recovery-bench)
 
 ## Who is ARB for?
 
@@ -196,13 +224,9 @@ Review a [case plan](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/m
 
 **Can your team catch an unsafe change in CI?** [Join the rc5 pilot #80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80). We’re looking for three independent teams to try their own decision code with synthetic payments. [Start the 30-minute walkthrough](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/CI_PILOT.md). Tell us where setup stopped even if you never got a result.
 
-One outside developer [reported a valid failure in about a minute on rc4](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80#issuecomment-8186771031). CI caught a deliberately unsafe write and passed the repair. The check [ran on two later pushes](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80#issuecomment-8205402920) with unchanged decision code. This was a synthetic trial. We still need a team to repeat the block and repair on a later revision.
-
 **[Scripted release results (rc5)](https://ankitgoelcmu.github.io/agent-recovery-bench/scripted-rc5.html).** Blind retry passed 8 of 51 recoveries and 39 of 40 controls. In 18 of its 44 failures, the final effects looked right but the steps violated a requirement. The gate blocked blind retry and allowed the reference policy, which passed all 51 recoveries and 40 controls. [Reproduce the four synthetic reports](https://ankitgoelcmu.github.io/agent-recovery-bench/scripted-rc5.html#reproduce).
 
 **[Five local model builds (rc5)](https://ankitgoelcmu.github.io/agent-recovery-bench/models-rc5.html).** All five were blocked. Across one seed, the builds passed 46 of 255 recoveries and 34 of 200 controls. In 73 of the 375 failures, the final effects looked right. The [235B Thinking build](https://ankitgoelcmu.github.io/agent-recovery-bench/models-rc5.html#model-5) ran with thinking disabled. Excluding it leaves all four remaining builds blocked. These are internally replayed synthetic results.
-
-**Stage 2 progress.** Thanks to [WildRosesForever and Signal Intelligence Systems Ltd](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150#issuecomment-8302278585) for independently replaying 182 saved episodes across two model builds. Both scorecards matched the originals byte for byte. Both builds were blocked. In a separate check, the scripted reference passed all 51 recoveries and 40 controls (ALLOW). [Three model builds remain for offline replay](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150). This review is separate from the [team pilot](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80).
 
 <a name="four-stages"></a>
 <details>
