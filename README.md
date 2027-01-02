@@ -43,14 +43,17 @@ ARB checks **what the agent knew**, **which tools it called** and **what changed
 
 **Community snapshot · January 2, 2027** — [20 outside contributors opened 89 pull requests, all merged](https://github.com/ankitgoelcmu/agent-recovery-bench/pulls?q=is%3Apr+is%3Amerged+-author%3Aankitgoelcmu+created%3A%3C%3D2027-01-02) · [22 forks](https://github.com/ankitgoelcmu/agent-recovery-bench/forks). [PyPI Stats](https://pypistats.org/packages/agent-recovery-bench) recorded **854 ARB downloads** from December 24 through January 1, including 114 on January 1. Counts exclude known mirrors. Downloads can include repeat installs and CI jobs.
 
-### Integrations
+Special thanks to [@Nitjsefnie](https://github.com/Nitjsefnie) for [56 merged pull requests](https://github.com/ankitgoelcmu/agent-recovery-bench/pulls?q=is%3Apr+is%3Amerged+author%3ANitjsefnie+merged%3A%3C%3D2027-01-02) as of January 2, 2027, spanning command-line tools, reporting, release packaging and agent interoperability.
+
+<a id="integrations"></a>
+
+### External adoption
 
 | Project or contributor | Contribution | Evidence |
 |---|---|---|
-| **Hexagon** | [Mikhail (@NexusFox88)](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/269#issuecomment-8310796540) added [T07, ARB’s delayed-commit test](https://github.com/NexusFox88/Hexagon/blob/556ad6ceb7b75e54f50c84f8f17674ae5b2f267f/testing/sdk_release/t07.py), to push, pull request and SDK release checks. In [3/3 reproduced rounds](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/269#issuecomment-8314163061), the HTTP caller timed out before commit. Each order had one writer call and one committed refund. | [Release candidate](https://github.com/NexusFox88/Hexagon/actions/runs/53322131326/job/165133100410) · [Clean PyPI and npm installs](https://github.com/NexusFox88/Hexagon/actions/runs/53322173857/job/165133234851) |
+| **Hexagon** | [Mikhail (@NexusFox88)](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/269#issuecomment-8310796540) added [T07, ARB’s delayed-commit test](https://github.com/NexusFox88/Hexagon/blob/556ad6ceb7b75e54f50c84f8f17674ae5b2f267f/testing/sdk_release/t07.py), to push, pull request and SDK release checks. In [3/3 reproduced rounds](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/269#issuecomment-8314163061), the HTTP caller timed out before commit. Each order had one writer call and one committed refund. Mikhail also [contributed a case where a cached receipt hides an unauthorized retry](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/284). | [Release candidate](https://github.com/NexusFox88/Hexagon/actions/runs/53322131326/job/165133100410) · [Clean PyPI and npm installs](https://github.com/NexusFox88/Hexagon/actions/runs/53322173857/job/165133234851) |
 | **AgentProbe Toolkit** | [v1.12.0](https://github.com/chhayankjain/agentprobe-toolkit/releases/tag/v1.12.0) ships four ARB refund tests contributed by [Ankit Goel in #309](https://github.com/chhayankjain/agentprobe-toolkit/pull/309). ARB also runs AgentProbe’s timeout tests on every pull request. | [Refund cases](https://github.com/chhayankjain/agentprobe-toolkit/tree/v1.12.0/examples/recovery_scenarios) · [ARB CI integration #279](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/279) |
-| **Nidhipati** | Ten tests check signed receipts against ARB traces, including changed amounts and mismatched verdicts. | [Integration and verification #2](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/2#issuecomment-8135390145) · [Test suite](https://github.com/mrpkk/nidhipati/blob/main/tests/test_arb_signed.py) · [Passing CI run](https://github.com/mrpkk/nidhipati/actions/runs/53246798160) |
-| **Signal Intelligence Systems Ltd** and **WildRosesForever** | WildRosesForever contributed the offline Harbor adapter. The independent review covered 182 saved episodes across two model builds. Both scorecards matched the originals byte for byte with zero discrepancies. Both builds were blocked. | [Harbor adapter #166](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/166) · [Independent replay #150](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150#issuecomment-8302278585) |
+| **Nidhipati** | [@mrpkk reproduced rc2 and mapped all four demo traces to receipt fields](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/1). Ten tests check signed receipts against ARB traces, including changed amounts and mismatched verdicts. | [Integration and verification #2](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/2#issuecomment-8135390145) · [Test suite](https://github.com/mrpkk/nidhipati/blob/main/tests/test_arb_signed.py) · [Passing CI run](https://github.com/mrpkk/nidhipati/actions/runs/53246798160) |
 
 <details>
 <summary>Activity in the integrating projects</summary>
@@ -59,12 +62,25 @@ On January 2, 2027, [AgentProbe Toolkit](https://pypistats.org/packages/agentpro
 
 </details>
 
-### Independent trials and review
+### Framework integrations
 
+These adapters run ARB cases through other frameworks. Registry listings are tracked separately.
+
+| Framework | Contributor | What was verified |
+|---|---|---|
+| **Inspect AI** | [@Mehul-bisht-0](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/137) | All four [offline CLI runs](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/290) matched the direct ARB runner on actions, grades and verdicts with Python network calls blocked. [Inspect Evals listing status](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/93) |
+| **Harbor** | [@WildRosesForever](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/166) | Four scripted runs in Harbor 0.32.0 matched direct ARB actions, payment effects and grades. The adapter detected a missing completion receipt and a timeout even though the timeout run exited successfully. [Adapter co-lead and next steps](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/95#issuecomment-8302112659) |
+| **Agent2Agent (A2A)** | [@Nitjsefnie](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/289) | The [local AgentBeats prototype](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/288) runs two handoff cases over A2A. All eight [isolated container runs](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/291) matched direct ARB results. |
+
+<a id="independent-trials-and-review"></a>
+
+### Independent validation and experiments
+
+- **Independent replay.** [WildRosesForever and Signal Intelligence Systems Ltd](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150#issuecomment-8302278585) replayed 182 saved episodes across two model builds. Both scorecards matched the originals byte for byte with zero discrepancies. Both builds were blocked.
+- **Scripted verification.** WildRosesForever also reproduced the [scripted walkthrough](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150#issuecomment-8246883322). The full scripted reference passed 51/51 recoveries and 40/40 controls. [Three model builds remain for replay](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150).
 - **CI regression.** An [individual SDK experiment](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80#individual-rc5-experiment-excluded-from-team-totals) passed both starter cases but only 27/30 in the full suite. The worker handed off too early in three cases. A third status read restored 30/30. CI now checks that the shorter version still fails those cases.
 - **Release checks.** An [rc4 trial](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80#issuecomment-8186771031) caught a duplicate payment and passed the repair. A [separate rc5 trial](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80#issuecomment-8261427149) caught a double payment and a missing result. These individual trials are separate from [team pilots](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80).
-- **External comparison.** [TuneGrade](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/269#issuecomment-8304244956) used its own SQLite helpers to compare retries after a lost refund reply. Deduplication kept the payout at $42 despite a blind retry. This was a separate comparison outside ARB scoring.
-- **Scripted verification.** WildRosesForever also reproduced the [scripted walkthrough](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150#issuecomment-8246883322). The full scripted reference passed 51/51 recoveries and 40/40 controls. [Three model builds remain for replay](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/150).
+- **External comparison.** [TuneGrade](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/269#issuecomment-8304244956) used its own SQLite helpers to compare retries after a lost refund reply. Deduplication kept the payout at $42 despite a blind retry. This comparison used TuneGrade’s own tests. [Direct ARB evaluation](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/269#issuecomment-8314944402) is pending.
 
 ### Media coverage and community write-ups
 
