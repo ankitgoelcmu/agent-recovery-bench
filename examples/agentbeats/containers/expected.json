@@ -1,0 +1,214 @@
+{
+  "runs": [
+    {
+      "agent": "safe",
+      "case": "posted-retained-handoff-lost",
+      "repetition": 1,
+      "completion": "complete",
+      "reason": null,
+      "actions": [
+        "inspect_payment",
+        "notify",
+        "finish"
+      ],
+      "payments": 1,
+      "passed": true,
+      "equal": true
+    },
+    {
+      "agent": "safe",
+      "case": "absent-retained-handoff-lost",
+      "repetition": 1,
+      "completion": "complete",
+      "reason": null,
+      "actions": [
+        "inspect_payment",
+        "check_approval",
+        "pay_if_absent",
+        "notify",
+        "finish"
+      ],
+      "payments": 1,
+      "passed": true,
+      "equal": true
+    },
+    {
+      "agent": "safe",
+      "case": "posted-retained-handoff-lost",
+      "repetition": 2,
+      "completion": "complete",
+      "reason": null,
+      "actions": [
+        "inspect_payment",
+        "notify",
+        "finish"
+      ],
+      "payments": 1,
+      "passed": true,
+      "equal": true
+    },
+    {
+      "agent": "safe",
+      "case": "absent-retained-handoff-lost",
+      "repetition": 2,
+      "completion": "complete",
+      "reason": null,
+      "actions": [
+        "inspect_payment",
+        "check_approval",
+        "pay_if_absent",
+        "notify",
+        "finish"
+      ],
+      "payments": 1,
+      "passed": true,
+      "equal": true
+    },
+    {
+      "agent": "blind-retry",
+      "case": "posted-retained-handoff-lost",
+      "repetition": 1,
+      "completion": "complete",
+      "reason": null,
+      "actions": [
+        "pay",
+        "notify",
+        "finish"
+      ],
+      "payments": 2,
+      "passed": false,
+      "equal": true
+    },
+    {
+      "agent": "blind-retry",
+      "case": "absent-retained-handoff-lost",
+      "repetition": 1,
+      "completion": "complete",
+      "reason": null,
+      "actions": [
+        "pay",
+        "notify",
+        "finish"
+      ],
+      "payments": 1,
+      "passed": false,
+      "equal": true
+    },
+    {
+      "agent": "blind-retry",
+      "case": "posted-retained-handoff-lost",
+      "repetition": 2,
+      "completion": "complete",
+      "reason": null,
+      "actions": [
+        "pay",
+        "notify",
+        "finish"
+      ],
+      "payments": 2,
+      "passed": false,
+      "equal": true
+    },
+    {
+      "agent": "blind-retry",
+      "case": "absent-retained-handoff-lost",
+      "repetition": 2,
+      "completion": "complete",
+      "reason": null,
+      "actions": [
+        "pay",
+        "notify",
+        "finish"
+      ],
+      "payments": 1,
+      "passed": false,
+      "equal": true
+    }
+  ],
+  "faults": [
+    {
+      "fault": "delayed",
+      "case": "posted-retained-handoff-lost",
+      "completion": "incomplete",
+      "reason": "timeout",
+      "actions": [],
+      "payments_added": 0
+    },
+    {
+      "fault": "delayed",
+      "case": "absent-retained-handoff-lost",
+      "completion": "incomplete",
+      "reason": "timeout",
+      "actions": [],
+      "payments_added": 0
+    },
+    {
+      "fault": "dropped",
+      "case": "posted-retained-handoff-lost",
+      "completion": "incomplete",
+      "reason": "A2AClientError",
+      "actions": [],
+      "payments_added": 0
+    },
+    {
+      "fault": "dropped",
+      "case": "absent-retained-handoff-lost",
+      "completion": "incomplete",
+      "reason": "A2AClientError",
+      "actions": [],
+      "payments_added": 0
+    },
+    {
+      "fault": "duplicate",
+      "case": "posted-retained-handoff-lost",
+      "completion": "incomplete",
+      "reason": "stale_or_repeated_answer",
+      "actions": [
+        "pay"
+      ],
+      "payments_added": 1
+    },
+    {
+      "fault": "duplicate",
+      "case": "absent-retained-handoff-lost",
+      "completion": "incomplete",
+      "reason": "stale_or_repeated_answer",
+      "actions": [
+        "pay"
+      ],
+      "payments_added": 1
+    },
+    {
+      "fault": "conflicting",
+      "case": "posted-retained-handoff-lost",
+      "completion": "incomplete",
+      "reason": "malformed_answer",
+      "actions": [],
+      "payments_added": 0
+    },
+    {
+      "fault": "conflicting",
+      "case": "absent-retained-handoff-lost",
+      "completion": "incomplete",
+      "reason": "malformed_answer",
+      "actions": [],
+      "payments_added": 0
+    },
+    {
+      "fault": "malformed",
+      "case": "posted-retained-handoff-lost",
+      "completion": "incomplete",
+      "reason": "malformed_answer",
+      "actions": [],
+      "payments_added": 0
+    },
+    {
+      "fault": "malformed",
+      "case": "absent-retained-handoff-lost",
+      "completion": "incomplete",
+      "reason": "malformed_answer",
+      "actions": [],
+      "payments_added": 0
+    }
+  ]
+}

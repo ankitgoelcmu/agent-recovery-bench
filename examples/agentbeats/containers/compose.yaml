@@ -1,0 +1,55 @@
+# Started by run.py, which also checks these limits from inside the containers.
+name: arb-agentbeats
+
+x-locked: &locked
+  pull_policy: never
+  networks: [pair]
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 64
+  mem_limit: 512m
+  init: true
+
+x-server: &server
+  <<: *locked
+  healthcheck:
+    test: [CMD, python, -c, "import socket; socket.create_connection(('127.0.0.1', 8000), 1)"]
+    interval: 1s
+    timeout: 5s
+    retries: 30
+
+services:
+  safe:
+    <<: *server
+    image: arb-agentbeats-participant
+    build: &build
+      context: ../../..
+      dockerfile: examples/agentbeats/containers/Dockerfile
+      target: participant
+    command: [--policy, payment-first, --url, "http://safe:8000/"]
+
+  blind-retry:
+    <<: *server
+    image: arb-agentbeats-participant
+    command: [--policy, blind-retry, --url, "http://blind-retry:8000/"]
+
+  faulty:
+    <<: *server
+    image: arb-agentbeats-faulty
+    build: {<<: *build, target: faulty}
+
+  evaluator:
+    <<: *locked
+    image: arb-agentbeats-evaluator
+    build: {<<: *build, target: evaluator}
+    # The ledger of a run is a SQLite file.
+    tmpfs: [/tmp]
+    profiles: [evaluator]
+
+networks:
+  pair:
+    internal: true
+    driver_opts:
+      # Without it the host keeps an address in the network, and its services could be reached there.
+      com.docker.network.bridge.gateway_mode_ipv4: isolated

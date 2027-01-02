@@ -93,6 +93,20 @@ jobs:
           "$RUNNER_TEMP/a2a-v03/bin/python" -m examples.agentbeats.client_v03 --participant-python "$RUNNER_TEMP/a2a/bin/python"
           "$RUNNER_TEMP/a2a-v03/bin/python" -m unittest -v examples.agentbeats.test_client_v03
 
+  agentbeats-containers:
+    name: Retained pair in isolated containers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - name: Play the pair, lose and break replies, and check the limits from inside
+        run: python -m examples.agentbeats.containers.run
+
   langgraph:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

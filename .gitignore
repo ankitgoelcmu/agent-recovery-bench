@@ -11,6 +11,7 @@ dist/
 !examples/recovery-results/*.csv
 !examples/bluefold/refund-suppress.json
 !examples/access_approval/*.json
+!examples/agentbeats/containers/expected.json
 !examples/policy-gallery/*.json
 !examples/verdict-contract/manifest.json
 !examples/consumer/release_plan.json

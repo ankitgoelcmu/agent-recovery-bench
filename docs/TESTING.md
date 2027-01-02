@@ -168,6 +168,8 @@ python -m unittest examples.agentbeats.test_agentbeats
 
 Expect `8 of 8 runs equal direct ARB`. The tests send stale, repeated, malformed, disallowed, late and simultaneous answers, and answers of another episode, and count the payments after each. The check with the older A2A client that AgentBeats pins needs [a second environment](../examples/agentbeats/README.md#with-the-03-client-of-agentbeats).
 
+With Docker, `python3 -m examples.agentbeats.containers.run` plays the same pair [between isolated containers](../examples/agentbeats/README.md#in-isolated-containers) and checks the isolation from inside. CI runs it in a job of its own.
+
 ## One restarted refund, side by side
 
 Did the resumed graph pay again, or did a node only run again? This [read-only example](../examples/restart_explainer.py) puts one refund from a simulator report beside the same refund from a LangGraph report. Only the graph run needs the [optional setup](#optional-langgraph).

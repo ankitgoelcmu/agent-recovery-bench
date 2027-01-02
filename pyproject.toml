@@ -39,7 +39,7 @@ source-include = [
     "docs/*.md", "docs/archive/**", "arb_recovery_lab/*.md", "legacy/*.py", "examples/*.py",
     "tests/*.py", "scripts/*.py", "scripts/required_tests.txt", "experiments/*.json",
     "experiments/arb-agent-ollama-five-pairs/README.md",
-    "examples/agentbeats/*.py", "examples/agentbeats/README.md",
+    "examples/agentbeats/*.py", "examples/agentbeats/README.md", "examples/agentbeats/containers/*",
     "examples/bluefold/*.py", "examples/bluefold/refund-suppress.json",
     "examples/access_approval/*.py", "examples/access_approval/*.json", "examples/node/*.mjs",
     "examples/consumer/*",

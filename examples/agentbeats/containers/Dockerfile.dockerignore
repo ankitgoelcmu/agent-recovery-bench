@@ -1,0 +1,6 @@
+**
+!requirements/requirements-agentbeats.txt
+!recovery_bench/**
+!arb_recovery_lab/**
+!examples/agentbeats/**
+**/__pycache__

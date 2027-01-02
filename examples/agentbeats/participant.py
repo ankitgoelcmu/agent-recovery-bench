@@ -5,6 +5,7 @@ It imports the policies and nothing else of ARB: no case, no ledger and no grade
 
 import argparse
 import socket
+from urllib.parse import urlsplit
 
 import uvicorn
 from a2a.helpers import get_data_parts, new_data_message
@@ -52,9 +53,10 @@ def application(executor, url):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--policy", choices=("payment-first", "blind-retry"), required=True)
+    parser.add_argument("--url", help="listen on every interface, at the port of this address (default: a free local port)")
     args = parser.parse_args()
-    with socket.create_server(("127.0.0.1", 0)) as listener:
-        url = f"http://127.0.0.1:{listener.getsockname()[1]}/"
+    with socket.create_server(("", urlsplit(args.url).port) if args.url else ("127.0.0.1", 0)) as listener:
+        url = args.url or f"http://127.0.0.1:{listener.getsockname()[1]}/"
         server = uvicorn.Server(uvicorn.Config(application(Participant(builtin(args.policy)), url), log_level="error"))
         # The socket already queues connections, so the evaluator needs no second signal.
         print(url, flush=True)

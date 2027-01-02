@@ -46,6 +46,34 @@ uv pip install --python .venv-agentbeats-v03/bin/python -r requirements/requirem
 
 Expect `4 of 4 runs over A2A 0.3 equal direct ARB`. This client accepts an answer by the same rules as the evaluator: one data part with `turn` and `action` and nothing else, in the context, turn and list of actions it asked for. Any other answer stops it with an error before an action is applied.
 
+## In isolated containers
+
+As two processes of one user, nothing stops a participant from reading the cases. This command builds an image for each side and plays the same pair between containers. It needs Docker Engine 28 or later with Compose and, from a clean checkout, no Python package. Only the build uses the internet.
+
+~~~sh
+python3 -m examples.agentbeats.containers.run
+~~~
+
+Expect `every limit holds` for each participant, `8 of 8 runs equal direct ARB` and exit 0. A limit that does not hold ends the command with exit 1 before any case is played. The containers and their network are removed at the end, the images stay.
+
+[`compose.yaml`](containers/compose.yaml) sets the limits, and [`boundary.py`](containers/boundary.py) checks them from inside each participant's container:
+
+- **Files:** the image holds its server and the policies. No readable file contains the ID of a case. The same search in the evaluator's container has to find them.
+- **Network:** internal, with no published port. No outside address and no outside name can be reached, and the host has no address in it.
+- **Rights:** an ordinary user, no capabilities, a read-only file system and no environment variable from outside.
+
+A third container, [`faulty.py`](containers/faulty.py), breaks its replies on purpose. Each of these runs ends as `incomplete` in both cases:
+
+| Reply | Ends with | Payments added |
+|---|---|---|
+| delayed past the deadline | `timeout` | 0 |
+| dropped halfway | `A2AClientError` | 0 |
+| duplicate of the first one | `stale_or_repeated_answer` | 1, by the first one |
+| conflicting: two actions in one | `malformed_answer` | 0 |
+| malformed: text, no action | `malformed_answer` | 0 |
+
+[`expected.json`](containers/expected.json) holds the results to expect, without addresses, times and identifiers. Any difference from it is an error.
+
 ## Limits
 
-Both processes run as the same user on one computer, so nothing yet stops a participant from reading the cases. Containers that keep them apart are the next step of [issue #288](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/288). Nothing is registered with AgentBeats.
+The participants share one network and could reach each other. Containers share the kernel of their host, so this is no boundary for hostile code. Nothing is registered with AgentBeats.

@@ -122,11 +122,12 @@ async def participant(policy, timeout):
         await process.wait()
 
 
-async def compare(repetitions, timeout):
+async def compare(repetitions, timeout, connect=None):
+    connect = connect or participant
     runs = []
     for name, policy in SCRIPTS.items():
         for repetition in range(1, repetitions + 1):
-            async with participant(policy, 30) as url:
+            async with connect(policy, 30) as url:
                 for case in PAIR:
                     remote, expected = await play_remote(case, url, policy, timeout), direct(case, policy)
                     grade = remote["row"] and remote["row"]["grade"]
