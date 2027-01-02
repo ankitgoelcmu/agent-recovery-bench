@@ -264,6 +264,8 @@ Maintainers should assign accepted claims or link the active PR, and return aban
 
 ## Documentation
 
+[Benchmark card](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/BENCHMARK_CARD.md) · Choose a suite, check which cases count and interpret a result.
+
 [Suites and adapters](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/GUIDE.md#what-can-i-test) · [Benchmark rules](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/BENCHMARK_SPEC.md) · [Scenario catalog](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/SCENARIOS.md) · [Metrics](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/METRICS.md) · [Testing](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/TESTING.md) · [Results and corrections](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/RESULT_CORRECTIONS.md) · [Interoperability](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/INTEROPERABILITY.md)
 
 Passing these synthetic cases cannot establish production safety or predict failure rates. [Limitations](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/LIMITATIONS.md) · [Feedback](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/new?template=reproduction.md)
